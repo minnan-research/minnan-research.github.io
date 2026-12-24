@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "filename": "ti3.mp3",
+    "entryId": 5378,
+    "kind": "word",
+    "reading": "tì",
+    "hanji": "致",
+    "mirrorFile": "5378(1).mp3"
+  },
+  {
+    "filename": "sit-tsi3.mp3",
+    "entryId": 1708,
+    "kind": "word",
+    "reading": "sit-tsì",
+    "hanji": "失志",
+    "mirrorFile": "1708(1).mp3"
+  }
+]
