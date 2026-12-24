@@ -3001,8 +3001,21 @@
 		try {
 			const repo = await ghFetch('');
 			const perms = repo.permissions || {};
+			if (cfg.pat && window.PasswordCredential && navigator.credentials && navigator.credentials.store) {
+				try {
+					const cred = new PasswordCredential({
+						id: cfg.owner,
+						password: cfg.pat,
+						name: `${cfg.owner}/${cfg.repo}`,
+					});
+					await navigator.credentials.store(cred);
+				} catch {
+					// Ignore if user dismissed or browser restricts Credential Management API
+				}
+			}
 			$('connResult').innerHTML = `<span style="color:var(--ok);">連線成功：${P.escapeHtml(repo.full_name)}（push=${Boolean(perms.push)}）</span>`;
-			showToast('GitHub 連線成功');
+			closeSettings();
+			showToast(`GitHub 連線成功（push=${Boolean(perms.push)}）`);
 			await loadRemoteData();
 		} catch (err) {
 			$('connResult').innerHTML = `<span style="color:var(--danger);">連線失敗：${P.escapeHtml(err.message)}</span>`;
