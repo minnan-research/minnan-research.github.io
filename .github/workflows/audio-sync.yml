@@ -1,0 +1,74 @@
+name: Sync and Normalize Audio
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "docs/mispronunciation/audio-queue.json"
+      - "docs/mispronunciation/audio-inbox/**"
+  workflow_dispatch:
+    inputs:
+      normalize_all:
+        description: "Re-normalize all existing audio files in docs/mispronunciation/audio/"
+        type: boolean
+        default: false
+      refresh_dict:
+        description: "Rebuild MOE dictionary index (dict-words.json / dict-examples.json)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: audio-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure ffmpeg is installed
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+
+      - name: Run audio sync and inbox normalization
+        run: python3 scripts/sync_audio.py
+
+      - name: Refresh MOE dictionary index
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh_dict == true }}
+        run: python3 scripts/build_dict_index.py
+
+      - name: Normalize all existing audio files
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.normalize_all == true }}
+        run: python3 scripts/normalize_audio.py --batch docs/mispronunciation/audio
+
+      - name: Commit and push updated assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/mispronunciation/audio docs/mispronunciation/audio-queue.json docs/mispronunciation/audio-list.json docs/mispronunciation/dict-words.json docs/mispronunciation/dict-examples.json
+          if [ -d docs/mispronunciation/audio-inbox ]; then
+            git add -A docs/mispronunciation/audio-inbox
+          fi
+          git diff --cached --quiet && { echo "No staged changes."; exit 0; }
+          git commit -m "chore(audio): sync and normalize audio [skip ci]"
+          git pull --rebase origin main
+          git push origin main
+          # Workflow commits made with GITHUB_TOKEN do not trigger branch-based Pages builds automatically.
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true

@@ -1,0 +1,3144 @@
+<!DOCTYPE html>
+<html lang="zh-hant">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<meta name="description" content="閩南語常見發音錯誤手機編輯器：新增與修改條目、查詢教育部台語辭典音檔、發佈至 GitHub Pages">
+	<meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+	<link rel="manifest" href="site.webmanifest">
+	<title>編輯器 · 閩南語常見發音錯誤</title>
+	<style>
+		@font-face {
+			font-family: 'JetBrains Mono';
+			src: url('../fonts/JetBrainsMono-Regular.woff2') format('woff2');
+			font-weight: 400;
+			font-style: normal;
+		}
+		@font-face {
+			font-family: 'tauhu-oo';
+			src: url('../fonts/TauhuOo20.05-Regular-subset.woff2') format('woff2');
+			font-weight: 400;
+			font-style: normal;
+			font-display: swap;
+		}
+
+		:root {
+			--bg: #f3f3f3;
+			--surface: #ffffff;
+			--surface-2: #eaeae8;
+			--surface-3: #e0e0dc;
+			--ink: #222220;
+			--ink-muted: #5a5a56;
+			--border: rgba(0, 0, 0, 0.11);
+			--border-strong: rgba(0, 0, 0, 0.22);
+			--accent: #0323a6;
+			--accent-ink: #ffffff;
+			--accent-soft: rgba(3, 35, 166, 0.1);
+			--danger: #b0182b;
+			--danger-soft: rgba(176, 24, 43, 0.1);
+			--ok: #0a6829;
+			--ok-soft: rgba(10, 104, 41, 0.12);
+			--warn: #8a5300;
+			--warn-soft: rgba(173, 104, 0, 0.14);
+			--c1: #0323a6;
+			--c2: #dc143c;
+			--c3: #006300;
+			--c4: #9620d3;
+			--c5: #a04020;
+			--c1-bg: rgba(3, 35, 166, 0.1);
+			--c2-bg: rgba(220, 20, 60, 0.1);
+			--c3-bg: rgba(0, 99, 0, 0.1);
+			--c4-bg: rgba(150, 32, 211, 0.1);
+			--c5-bg: rgba(160, 64, 32, 0.1);
+			--shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+			--shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.18);
+			--radius: 12px;
+			--radius-sm: 8px;
+			--font-ui: tauhu-oo, system-ui, -apple-system, sans-serif;
+			--font-mono: 'JetBrains Mono', ui-monospace, monospace;
+		}
+
+		@media (prefers-color-scheme: dark) {
+			:root {
+				--bg: #121211;
+				--surface: #1d1d1b;
+				--surface-2: #282825;
+				--surface-3: #33332f;
+				--ink: #ecece8;
+				--ink-muted: #a6a69e;
+				--border: rgba(255, 255, 255, 0.12);
+				--border-strong: rgba(255, 255, 255, 0.24);
+				--accent: #6e94ff;
+				--accent-ink: #0a1026;
+				--accent-soft: rgba(110, 148, 255, 0.18);
+				--danger: #ff7a8b;
+				--danger-soft: rgba(255, 122, 139, 0.18);
+				--ok: #63d485;
+				--ok-soft: rgba(99, 212, 133, 0.16);
+				--warn: #f0b85a;
+				--warn-soft: rgba(240, 184, 90, 0.16);
+				--c1: #7da2ff;
+				--c2: #ff788e;
+				--c3: #6cd67d;
+				--c4: #d396f7;
+				--c5: #f0a080;
+				--c1-bg: rgba(125, 162, 255, 0.18);
+				--c2-bg: rgba(255, 120, 142, 0.18);
+				--c3-bg: rgba(108, 214, 125, 0.18);
+				--c4-bg: rgba(211, 150, 247, 0.18);
+				--c5-bg: rgba(240, 160, 128, 0.18);
+				--shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+				--shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.55);
+			}
+		}
+
+		* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+		html, body {
+			margin: 0;
+			padding: 0;
+			background: var(--bg);
+			color: var(--ink);
+			font-family: var(--font-ui);
+			font-size: 16px;
+			line-height: 1.5;
+			overflow-x: hidden;
+		}
+
+		button, input, textarea, select {
+			font-family: inherit;
+			font-size: 16px;
+			color: inherit;
+		}
+
+		button {
+			cursor: pointer;
+			border: 1px solid var(--border);
+			background: var(--surface);
+			color: var(--ink);
+			border-radius: var(--radius-sm);
+			padding: 8px 12px;
+			min-height: 44px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			transition: background 0.12s, border-color 0.12s, transform 0.08s;
+		}
+		button:active { transform: scale(0.98); }
+		button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+		.btn-primary {
+			background: var(--accent);
+			color: var(--accent-ink);
+			border-color: transparent;
+			font-weight: 600;
+		}
+		.btn-danger {
+			background: var(--danger-soft);
+			color: var(--danger);
+			border-color: transparent;
+		}
+		.btn-ghost {
+			background: transparent;
+			border-color: transparent;
+		}
+		.btn-soft {
+			background: var(--surface-2);
+			border-color: var(--border);
+		}
+		.btn-sm {
+			min-height: 36px;
+			padding: 4px 10px;
+			font-size: 14px;
+		}
+		.btn-xs {
+			min-height: 32px;
+			padding: 2px 8px;
+			font-size: 13px;
+		}
+
+		input[type="text"], input[type="password"], input[type="search"], textarea, select {
+			width: 100%;
+			background: var(--surface);
+			border: 1px solid var(--border-strong);
+			border-radius: var(--radius-sm);
+			padding: 10px 12px;
+			min-height: 44px;
+			outline: none;
+		}
+		input:focus, textarea:focus, select:focus {
+			border-color: var(--accent);
+			box-shadow: 0 0 0 2px var(--accent-soft);
+		}
+		textarea {
+			min-height: 96px;
+			resize: vertical;
+			line-height: 1.6;
+		}
+
+		/* Top app bar */
+		.app-header {
+			position: sticky;
+			top: 0;
+			z-index: 20;
+			background: var(--surface);
+			border-bottom: 1px solid var(--border);
+			padding: 8px 12px;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.app-title {
+			font-size: 17px;
+			font-weight: 600;
+			margin: 0;
+			flex: 1;
+			min-width: 0;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.status-dot {
+			display: inline-block;
+			width: 9px;
+			height: 9px;
+			border-radius: 50%;
+			background: var(--ink-muted);
+			flex-shrink: 0;
+		}
+		.status-dot.connected { background: var(--ok); }
+		.status-dot.warn { background: var(--warn); }
+
+		/* Main container */
+		.container {
+			max-width: 780px;
+			margin: 0 auto;
+			padding: 12px 12px 110px;
+		}
+
+		/* Tabs */
+		.tabs {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			background: var(--surface-2);
+			padding: 4px;
+			border-radius: var(--radius);
+			margin-bottom: 12px;
+			gap: 4px;
+		}
+		.tab-btn {
+			min-height: 40px;
+			border: none;
+			background: transparent;
+			border-radius: 9px;
+			color: var(--ink-muted);
+			font-weight: 500;
+		}
+		.tab-btn.active {
+			background: var(--surface);
+			color: var(--ink);
+			box-shadow: var(--shadow);
+		}
+
+		/* Banner */
+		.banner {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			padding: 10px 12px;
+			margin-bottom: 12px;
+			font-size: 14px;
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+		}
+		.banner.warn { background: var(--warn-soft); border-color: transparent; color: var(--ink); }
+		.banner.ok { background: var(--ok-soft); border-color: transparent; }
+		.banner.danger { background: var(--danger-soft); border-color: transparent; }
+		.banner-row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+
+		/* Controls bar */
+		.controls {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			margin-bottom: 12px;
+		}
+		.controls-row {
+			display: flex;
+			gap: 8px;
+			align-items: center;
+		}
+		.controls-row input[type="search"] {
+			flex: 1;
+			min-width: 0;
+		}
+		.filter-chips {
+			display: flex;
+			gap: 6px;
+			overflow-x: auto;
+			padding-bottom: 2px;
+		}
+		.chip {
+			min-height: 36px;
+			padding: 4px 12px;
+			border-radius: 999px;
+			font-size: 14px;
+			white-space: nowrap;
+			background: var(--surface);
+			border: 1px solid var(--border);
+			color: var(--ink-muted);
+		}
+		.chip.active {
+			background: var(--accent-soft);
+			border-color: var(--accent);
+			color: var(--accent);
+			font-weight: 600;
+		}
+
+		/* Shared rendered entry styling (matches index.html) */
+		.entry-render {
+			line-height: 2.3;
+			word-break: keep-all;
+			font-size: 19px;
+		}
+		.entry-render p { margin: 0; }
+		.entry-render p + p { margin-top: 6px; }
+		.entry-render a {
+			color: inherit;
+			text-decoration: none;
+			border-bottom: 2px solid var(--ink-muted);
+			cursor: pointer;
+			white-space: nowrap;
+		}
+		.entry-render .desc {
+			word-break: normal;
+			line-height: 1.7;
+			border-left: 4px solid var(--border-strong);
+			font-size: 14.5px;
+			color: var(--ink-muted);
+			padding-left: 0.6em;
+			margin-top: 6px;
+		}
+		.entry-render s-w.sp { margin-right: 0.9em; }
+		.entry-render .note { font-size: 0.8em; margin-left: 0.2em; white-space: nowrap; }
+		.entry-render s-neq, .entry-render s-eq {
+			font-family: var(--font-mono);
+			padding-left: 0.55em;
+			padding-right: 0.55em;
+		}
+		.entry-render s-neq { color: var(--ink-muted); }
+		.entry-render s-eq { color: var(--ink-muted); opacity: 0.85; }
+		.entry-render s-c1, .entry-render s-c1 + rt { color: var(--c1); }
+		.entry-render s-c2, .entry-render s-c2 + rt { color: var(--c2); }
+		.entry-render s-c3, .entry-render s-c3 + rt { color: var(--c3); }
+		.entry-render s-c4, .entry-render s-c4 + rt { color: var(--c4); }
+		.entry-render s-c5, .entry-render s-c5 + rt { color: var(--c5); }
+		.entry-render rt { font-size: 0.68em; }
+		.entry-render .desc rt { font-size: 0.68em; }
+
+		/* Entry list cards */
+		.entry-list {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+		.section-divider {
+			font-size: 13px;
+			color: var(--ink-muted);
+			padding: 8px 4px 2px;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.section-divider::after {
+			content: "";
+			flex: 1;
+			height: 1px;
+			background: var(--border);
+		}
+		.entry-card {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			padding: 12px 12px 8px;
+			box-shadow: var(--shadow);
+		}
+		.entry-card-body {
+			cursor: pointer;
+			padding-bottom: 8px;
+		}
+		.entry-card-foot {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 6px;
+			border-top: 1px solid var(--border);
+			padding-top: 6px;
+		}
+		.entry-meta {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			font-size: 12px;
+			color: var(--ink-muted);
+			min-width: 0;
+		}
+		.badge {
+			display: inline-flex;
+			align-items: center;
+			padding: 2px 7px;
+			border-radius: 6px;
+			font-size: 12px;
+			background: var(--surface-2);
+			color: var(--ink-muted);
+			white-space: nowrap;
+		}
+		.badge.ok { background: var(--ok-soft); color: var(--ok); }
+		.badge.warn { background: var(--warn-soft); color: var(--warn); }
+		.badge.accent { background: var(--accent-soft); color: var(--accent); }
+		.badge.danger { background: var(--danger-soft); color: var(--danger); }
+		.card-actions {
+			display: flex;
+			gap: 4px;
+		}
+
+		/* Raw text tab */
+		.raw-toolbar {
+			display: flex;
+			gap: 6px;
+			overflow-x: auto;
+			padding: 6px 0 8px;
+			position: sticky;
+			top: 60px;
+			z-index: 10;
+			background: var(--bg);
+		}
+		.raw-toolbar button {
+			min-height: 38px;
+			padding: 4px 11px;
+			font-family: var(--font-mono);
+			font-size: 14px;
+			white-space: nowrap;
+		}
+		#rawTextarea {
+			font-family: var(--font-mono);
+			font-size: 14px;
+			line-height: 1.65;
+			min-height: 62vh;
+			white-space: pre;
+			overflow-wrap: normal;
+			overflow-x: auto;
+		}
+
+		/* Sticky bottom publish bar */
+		.bottom-bar {
+			position: fixed;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			z-index: 25;
+			background: var(--surface);
+			border-top: 1px solid var(--border-strong);
+			padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+			box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+		}
+		.bottom-bar-inner {
+			max-width: 780px;
+			margin: 0 auto;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.change-summary {
+			flex: 1;
+			min-width: 0;
+			font-size: 13.5px;
+			color: var(--ink-muted);
+			line-height: 1.3;
+		}
+		.change-summary strong { color: var(--ink); }
+
+		/* Modals / Sheets */
+		.modal-backdrop {
+			position: fixed;
+			inset: 0;
+			z-index: 50;
+			background: rgba(0, 0, 0, 0.45);
+			display: flex;
+			align-items: flex-end;
+			justify-content: center;
+		}
+		.modal-backdrop.hidden { display: none; }
+		.modal-sheet {
+			width: 100%;
+			max-width: 780px;
+			max-height: 94vh;
+			background: var(--bg);
+			border-radius: 16px 16px 0 0;
+			display: flex;
+			flex-direction: column;
+			box-shadow: var(--shadow-lg);
+			overflow: hidden;
+		}
+		@media (min-width: 720px) {
+			.modal-backdrop { align-items: center; padding: 20px; }
+			.modal-sheet { border-radius: 16px; max-height: 90vh; }
+		}
+		.modal-header {
+			background: var(--surface);
+			border-bottom: 1px solid var(--border);
+			padding: 10px 12px;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex-shrink: 0;
+		}
+		.modal-title {
+			font-size: 16px;
+			font-weight: 600;
+			margin: 0;
+			flex: 1;
+		}
+		.modal-body {
+			flex: 1;
+			overflow-y: auto;
+			padding: 12px;
+			-webkit-overflow-scrolling: touch;
+		}
+		.modal-footer {
+			background: var(--surface);
+			border-top: 1px solid var(--border);
+			padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+			display: flex;
+			gap: 8px;
+			justify-content: flex-end;
+			flex-shrink: 0;
+		}
+
+		/* Pinned live preview inside entry modal */
+		.preview-pin {
+			background: var(--surface);
+			border-bottom: 1px solid var(--border);
+			padding: 10px 14px;
+			flex-shrink: 0;
+			max-height: 28vh;
+			overflow-y: auto;
+		}
+		.preview-label {
+			font-size: 11.5px;
+			color: var(--ink-muted);
+			margin-bottom: 2px;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		/* Builder structure */
+		.para-block {
+			background: var(--surface-2);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			padding: 10px;
+			margin-bottom: 12px;
+		}
+		.para-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 13px;
+			color: var(--ink-muted);
+			margin-bottom: 8px;
+		}
+		.row-block {
+			background: var(--bg);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+			padding: 8px;
+			margin-bottom: 8px;
+		}
+		.row-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 12.5px;
+			color: var(--ink-muted);
+			margin-bottom: 6px;
+		}
+		.group-card {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+			padding: 8px;
+			margin-bottom: 8px;
+		}
+		.group-head {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			margin-bottom: 8px;
+			flex-wrap: wrap;
+		}
+		.color-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			font-size: 12.5px;
+			font-weight: 600;
+			padding: 3px 9px;
+			border-radius: 999px;
+		}
+		.color-pill.c1 { color: var(--c1); background: var(--c1-bg); }
+		.color-pill.c2 { color: var(--c2); background: var(--c2-bg); }
+		.color-pill.c3 { color: var(--c3); background: var(--c3-bg); }
+		.color-pill.c4 { color: var(--c4); background: var(--c4-bg); }
+		.color-pill.c5 { color: var(--c5); background: var(--c5-bg); }
+
+		.word-chip-row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			align-items: center;
+		}
+		.word-pill {
+			background: var(--surface-2);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+			padding: 6px 10px;
+			min-height: 40px;
+			font-size: 15px;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+		}
+		.word-pill.active {
+			border-color: var(--accent);
+			background: var(--accent-soft);
+		}
+		.word-editor {
+			margin-top: 8px;
+			padding: 10px;
+			border-radius: var(--radius-sm);
+			background: var(--surface-2);
+			border: 1px solid var(--border-strong);
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+		.field-label {
+			display: block;
+			font-size: 13px;
+			color: var(--ink-muted);
+			margin-bottom: 4px;
+		}
+		.char-tiles {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+		}
+		.char-tile {
+			min-width: 42px;
+			min-height: 42px;
+			padding: 4px 8px;
+			font-size: 19px;
+			border: 1px solid var(--border-strong);
+			background: var(--surface);
+			border-radius: var(--radius-sm);
+		}
+		.char-tile.hl-1 { color: var(--c1); background: var(--c1-bg); border-color: var(--c1); font-weight: 700; }
+		.char-tile.hl-2 { color: var(--c2); background: var(--c2-bg); border-color: var(--c2); font-weight: 700; }
+		.char-tile.hl-3 { color: var(--c3); background: var(--c3-bg); border-color: var(--c3); font-weight: 700; }
+		.char-tile.hl-4 { color: var(--c4); background: var(--c4-bg); border-color: var(--c4); font-weight: 700; }
+		.char-tile.hl-5 { color: var(--c5); background: var(--c5-bg); border-color: var(--c5); font-weight: 700; }
+
+		.group-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			margin-top: 6px;
+		}
+		.inline-row {
+			display: flex;
+			gap: 8px;
+			align-items: center;
+			flex-wrap: wrap;
+		}
+		.check-row {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 14px;
+			min-height: 36px;
+		}
+		.check-row input[type="checkbox"] {
+			width: 20px;
+			height: 20px;
+			accent-color: var(--accent);
+		}
+
+		/* Dict picker */
+		.sub-tabs {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			margin-bottom: 10px;
+		}
+		.sub-tabs .chip {
+			flex: 1 1 auto;
+			padding: 4px 10px;
+			font-size: 13.5px;
+			min-height: 36px;
+			justify-content: center;
+		}
+		.dict-list {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			margin-top: 8px;
+		}
+		.dict-item {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+			padding: 8px 10px;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.dict-item-main {
+			flex: 1;
+			min-width: 0;
+		}
+		.dict-hanji { font-size: 16.5px; }
+		.dict-tailo { font-size: 13px; color: var(--ink-muted); font-family: var(--font-mono); word-break: break-all; }
+		.dict-confirm {
+			background: var(--accent-soft);
+			border: 1px solid var(--accent);
+			border-radius: var(--radius);
+			padding: 10px;
+			margin-bottom: 10px;
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+
+		/* Toast */
+		.toast {
+			position: fixed;
+			left: 50%;
+			bottom: 84px;
+			transform: translateX(-50%);
+			z-index: 90;
+			background: var(--ink);
+			color: var(--bg);
+			padding: 10px 16px;
+			border-radius: 999px;
+			font-size: 14px;
+			box-shadow: var(--shadow-lg);
+			max-width: 90vw;
+			text-align: center;
+			opacity: 0;
+			pointer-events: none;
+			transition: opacity 0.2s;
+		}
+		.toast.show { opacity: 1; }
+
+		.muted { color: var(--ink-muted); font-size: 13.5px; }
+		.mono { font-family: var(--font-mono); }
+		.hidden { display: none !important; }
+		.spacer-sm { height: 8px; }
+		.spacer-md { height: 14px; }
+		.divider { height: 1px; background: var(--border); margin: 12px 0; }
+		.code-box {
+			background: var(--surface-2);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+			padding: 8px 10px;
+			font-family: var(--font-mono);
+			font-size: 13px;
+			line-height: 1.5;
+		}
+	</style>
+</head>
+<body>
+
+<header class="app-header">
+	<h1 class="app-title">發音錯誤編輯器</h1>
+	<a href="index.html" style="text-decoration:none; border:none;">
+		<button type="button" class="btn-soft btn-sm" title="開啟正式頁面">瀏覽</button>
+	</a>
+	<button type="button" id="openSettingsBtn" class="btn-soft btn-sm" aria-label="GitHub 設定">
+		<span id="connDot" class="status-dot"></span>
+		設定
+	</button>
+</header>
+
+<main class="container">
+	<div id="statusBanner" class="banner hidden"></div>
+	<div id="queueBanner" class="banner warn hidden"></div>
+
+	<div class="tabs" role="tablist">
+		<button type="button" class="tab-btn active" id="tabListBtn" role="tab" aria-selected="true">條目列表 (<span id="entryCountBadge">0</span>)</button>
+		<button type="button" class="tab-btn" id="tabRawBtn" role="tab" aria-selected="false">純文字 entries.txt</button>
+	</div>
+
+	<section id="listPanel">
+		<div class="controls">
+			<div class="controls-row">
+				<input type="search" id="searchInput" placeholder="搜尋漢字、說明、檔名…">
+				<button type="button" id="newEntryBtn" class="btn-primary" style="white-space:nowrap;">＋ 新增</button>
+			</div>
+			<div class="filter-chips" id="sectionFilters">
+				<button type="button" class="chip active" data-filter="all">全部</button>
+				<button type="button" class="chip" data-filter="common">常見</button>
+				<button type="button" class="chip" data-filter="less">較不常見</button>
+			</div>
+		</div>
+		<div id="entryList" class="entry-list"></div>
+	</section>
+
+	<section id="rawPanel" class="hidden">
+		<div class="raw-toolbar" id="rawToolbar">
+			<button type="button" data-ins=" ≠ ">≠</button>
+			<button type="button" data-ins=" = ">=</button>
+			<button type="button" data-pre="*" data-post="*">*字*</button>
+			<button type="button" data-pre="*" data-post="|音*">*字|音*</button>
+			<button type="button" data-pre="[" data-post="](.mp3)">[詞](音檔)</button>
+			<button type="button" data-pre="{" data-post="}">{(註)}</button>
+			<button type="button" data-ins="> ">&gt; 說明</button>
+			<button type="button" data-ins="---">---</button>
+			<button type="button" id="rawDictBtn" class="btn-soft">🔍 辭典</button>
+		</div>
+		<textarea id="rawTextarea" spellcheck="false" aria-label="entries.txt 原始內容"></textarea>
+		<p class="muted" style="margin-top:8px;">提示：切換回「條目列表」時會自動套用這裡的修改。不同條目之間以空白行分隔，<code># 名稱</code> 為分類註解。</p>
+	</section>
+</main>
+
+<div class="bottom-bar">
+	<div class="bottom-bar-inner">
+		<div class="change-summary" id="changeSummary">尚未修改</div>
+		<button type="button" id="discardBtn" class="btn-soft btn-sm hidden">放棄</button>
+		<button type="button" id="publishBtn" class="btn-primary" disabled>發佈到 GitHub</button>
+	</div>
+</div>
+
+<!-- Entry Editor Modal -->
+<div class="modal-backdrop hidden" id="entryModal" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+	<div class="modal-sheet">
+		<div class="modal-header">
+			<h2 class="modal-title" id="entryModalTitle">新增條目</h2>
+			<button type="button" id="toggleEntryModeBtn" class="btn-soft btn-sm">原始語法</button>
+			<button type="button" id="closeEntryModalBtn" class="btn-ghost btn-sm" aria-label="關閉">✕</button>
+		</div>
+		<div class="preview-pin">
+			<div class="preview-label">
+				<span>即時預覽（點有底線的詞可試聽）</span>
+				<span id="previewAudioHint" class="mono"></span>
+			</div>
+			<div id="entryPreview" class="entry-render"></div>
+		</div>
+		<div class="modal-body" id="entryModalBody">
+			<div id="entryFormNotice" class="banner warn hidden"></div>
+
+			<div id="entryFormPane">
+				<div id="positionWrap" style="margin-bottom:12px;">
+					<label class="field-label" for="insertPositionSel">插入位置</label>
+					<select id="insertPositionSel">
+						<option value="common-end">「常見」區尾端（預設）</option>
+						<option value="top">最上方</option>
+						<option value="less-end">「較不常見」區尾端</option>
+					</select>
+				</div>
+				<div id="paragraphsBuilder"></div>
+				<div class="inline-row" style="margin-bottom:14px;">
+					<button type="button" id="addParagraphBtn" class="btn-soft btn-sm">＋ 新段落 (---)</button>
+				</div>
+				<div class="divider"></div>
+				<div>
+					<div class="banner-row" style="margin-bottom:4px;">
+						<label class="field-label" for="descInput" style="margin:0;">補充說明（選填）</label>
+						<div class="inline-row" style="gap:4px;">
+							<button type="button" class="btn-xs btn-soft" data-desc-pre="**" data-desc-post="**">粗體</button>
+							<button type="button" class="btn-xs btn-soft" data-desc-pre="{" data-desc-post="|音}">{字|音}</button>
+							<button type="button" class="btn-xs btn-soft" data-desc-pre="[" data-desc-post="](.mp3)">音檔</button>
+						</div>
+					</div>
+					<textarea id="descInput" placeholder="例如：「研讀」的「研」，發音應該跟「研究」的「研」一樣。"></textarea>
+				</div>
+			</div>
+
+			<div id="entryRawPane" class="hidden">
+				<div class="inline-row" style="margin-bottom:8px; gap:6px;">
+					<button type="button" class="btn-xs btn-soft" data-eraw-ins=" ≠ ">≠</button>
+					<button type="button" class="btn-xs btn-soft" data-eraw-ins=" = ">=</button>
+					<button type="button" class="btn-xs btn-soft" data-eraw-pre="*" data-eraw-post="|音*">*字|音*</button>
+					<button type="button" class="btn-xs btn-soft" data-eraw-pre="[" data-eraw-post="](.mp3)">[詞](音檔)</button>
+					<button type="button" class="btn-xs btn-soft" data-eraw-ins="> ">&gt; 說明</button>
+					<button type="button" id="entryRawDictBtn" class="btn-xs btn-soft">🔍 查辭典</button>
+				</div>
+				<textarea id="entryRawTextarea" class="mono" style="min-height:220px; font-size:14.5px;" spellcheck="false"></textarea>
+			</div>
+		</div>
+		<div class="modal-footer">
+			<button type="button" id="deleteInModalBtn" class="btn-danger hidden" style="margin-right:auto;">刪除</button>
+			<button type="button" id="cancelEntryBtn" class="btn-soft">取消</button>
+			<button type="button" id="saveEntryBtn" class="btn-primary">套用條目</button>
+		</div>
+	</div>
+</div>
+
+<!-- Dictionary & Audio Picker Sheet -->
+<div class="modal-backdrop hidden" id="audioModal" role="dialog" aria-modal="true" aria-labelledby="audioModalTitle">
+	<div class="modal-sheet">
+		<div class="modal-header">
+			<h2 class="modal-title" id="audioModalTitle">選擇音檔與台羅</h2>
+			<button type="button" id="closeAudioModalBtn" class="btn-ghost btn-sm" aria-label="關閉">✕</button>
+		</div>
+		<div class="modal-body">
+			<div class="sub-tabs" id="audioTabs">
+				<button type="button" class="chip active" data-atab="dict">教育部辭典</button>
+				<button type="button" class="chip" data-atab="url">貼上網址</button>
+				<button type="button" class="chip" data-atab="existing">已有音檔</button>
+				<button type="button" class="chip" data-atab="upload">手機上傳</button>
+			</div>
+
+			<div id="dictConfirmBox" class="dict-confirm hidden"></div>
+
+			<!-- Tab 1: MOE Dictionary -->
+			<div id="atab-dict">
+				<div class="controls-row">
+					<input type="search" id="dictSearchInput" placeholder="輸入漢字或台羅（例如：研究）">
+				</div>
+				<div class="banner-row" style="margin-top:6px;">
+					<label class="check-row">
+						<input type="checkbox" id="dictIncludeExamples">
+						含例句（較大，勾選時才載入）
+					</label>
+					<span id="dictStatus" class="muted"></span>
+				</div>
+				<div id="dictResults" class="dict-list"></div>
+			</div>
+
+			<!-- Tab 2: Direct URL -->
+			<div id="atab-url" class="hidden">
+				<label class="field-label" for="moeUrlInput">貼上教育部辭典詞目網址或 .mp3 網址</label>
+				<input type="text" id="moeUrlInput" placeholder="https://sutian.moe.edu.tw/zh-hant/su/5329/">
+				<div class="spacer-sm"></div>
+				<label class="field-label" for="moeUrlFilename">存檔檔名（建議數字調台羅）</label>
+				<input type="text" id="moeUrlFilename" class="mono" placeholder="gian2-kiu3.mp3">
+				<div class="spacer-sm"></div>
+				<label class="field-label" for="moeUrlReading">台羅讀音（選填，用來分辨多音詞條）</label>
+				<input type="text" id="moeUrlReading" placeholder="gián-kiù">
+				<div class="spacer-md"></div>
+				<button type="button" id="applyUrlBtn" class="btn-primary" style="width:100%;">加入待抓佇列並套用</button>
+				<p class="muted" style="margin-top:8px;">發佈後會由 GitHub Actions 直連教育部官網抓取，並自動統一音量（-16 LUFS 單聲道 MP3）。</p>
+			</div>
+
+			<!-- Tab 3: Existing audio -->
+			<div id="atab-existing" class="hidden">
+				<input type="search" id="existingSearchInput" placeholder="搜尋檔名（例如：gian2、tiau3）">
+				<div id="existingStatus" class="muted" style="margin-top:6px;"></div>
+				<div id="existingResults" class="dict-list"></div>
+			</div>
+
+			<!-- Tab 4: Phone upload -->
+			<div id="atab-upload" class="hidden">
+				<label class="field-label" for="uploadFileInput">從手機選擇音檔（mp3 / wav / m4a / ogg）</label>
+				<input type="file" id="uploadFileInput" accept="audio/*" style="width:100%; padding:8px 0;">
+				<div id="uploadPreviewWrap" class="hidden" style="margin:8px 0;">
+					<audio id="uploadPreviewAudio" controls style="width:100%;"></audio>
+				</div>
+				<div class="spacer-sm"></div>
+				<label class="field-label" for="uploadFilenameInput">目標檔名（發佈後 Actions 會統一轉成單聲道 MP3 並調整音量）</label>
+				<input type="text" id="uploadFilenameInput" class="mono" placeholder="my-word.mp3">
+				<div class="spacer-md"></div>
+				<button type="button" id="applyUploadBtn" class="btn-primary" style="width:100%;">暫存此音檔並套用</button>
+				<p class="muted" style="margin-top:8px;">注意：上傳的音檔先暫存於本機記憶體，按「發佈到 GitHub」前請勿關閉或重新整理頁面。</p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+	<div class="modal-sheet">
+		<div class="modal-header">
+			<h2 class="modal-title" id="settingsTitle">GitHub 連線設定</h2>
+			<button type="button" id="closeSettingsBtn" class="btn-ghost btn-sm" aria-label="關閉">✕</button>
+		</div>
+		<div class="modal-body">
+			<label class="field-label" for="patInput">GitHub Fine-grained Personal Access Token</label>
+			<input type="password" id="patInput" class="mono" placeholder="github_pat_..." autocomplete="off">
+			<p class="muted" style="margin-top:6px;">Token 只會儲存在這支手機瀏覽器的 <code>localStorage</code>，不會寫入任何網頁或 repo。</p>
+
+			<div class="spacer-sm"></div>
+			<div class="inline-row">
+				<div style="flex:1; min-width:120px;">
+					<label class="field-label" for="ownerInput">Owner</label>
+					<input type="text" id="ownerInput" class="mono">
+				</div>
+				<div style="flex:1.4; min-width:150px;">
+					<label class="field-label" for="repoInput">Repository</label>
+					<input type="text" id="repoInput" class="mono">
+				</div>
+				<div style="flex:0.7; min-width:90px;">
+					<label class="field-label" for="branchInput">Branch</label>
+					<input type="text" id="branchInput" class="mono">
+				</div>
+			</div>
+			<div class="spacer-md"></div>
+			<div class="inline-row">
+				<button type="button" id="testConnBtn" class="btn-primary">測試並儲存連線</button>
+				<button type="button" id="reloadRemoteBtn" class="btn-soft">重新載入資料</button>
+				<button type="button" id="clearPatBtn" class="btn-danger btn-sm">清除 Token</button>
+			</div>
+			<div id="connResult" class="muted" style="margin-top:10px;"></div>
+
+			<div class="divider"></div>
+			<details>
+				<summary style="cursor:pointer; font-weight:600; padding:4px 0;">如何建立 Fine-grained PAT？（只需做一次）</summary>
+				<ol style="padding-left:20px; font-size:14px; line-height:1.75; color:var(--ink-muted);">
+					<li>前往 GitHub → 頭像 → <strong>Settings</strong> → <strong>Developer settings</strong> → <strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong> → <strong>Generate new token</strong>。</li>
+					<li>Repository access 選擇 <strong>Only select repositories</strong>，只勾選 <code>minnan-research.github.io</code>。</li>
+					<li>Permissions → Repository permissions → <strong>Contents</strong> 設為 <strong>Read and write</strong>（若想自動看 Actions 狀態，可再把 <strong>Actions</strong> 設為 Read-only）。</li>
+					<li>複製產生的 <code>github_pat_...</code> 貼到上方欄位並按「測試並儲存連線」。</li>
+					<li>在 Android Chrome 點右上角選單 → <strong>加到主畫面</strong>，以後就能像 App 一鍵開啟。</li>
+				</ol>
+			</details>
+		</div>
+	</div>
+</div>
+
+<audio id="previewAudio"></audio>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="parser.js"></script>
+<script>
+(() => {
+	'use strict';
+
+	const P = window.MispronunciationParser;
+	const CFG_KEY = 'misp_editor_cfg_v1';
+	const DRAFT_KEY = 'misp_editor_draft_v1';
+	const DEFAULT_CFG = {
+		owner: 'minnan-research',
+		repo: 'minnan-research.github.io',
+		branch: 'main',
+		pat: '',
+	};
+	const ENTRIES_PATH = 'docs/mispronunciation/entries.txt';
+	const AUDIO_LIST_PATH = 'docs/mispronunciation/audio-list.json';
+	const AUDIO_QUEUE_PATH = 'docs/mispronunciation/audio-queue.json';
+	const INBOX_DIR = 'docs/mispronunciation/audio-inbox';
+	const FALLBACK_MIRROR_BASE = 'https://chhoetaigi.github.io/KipSutianDataMirror/public/20261019-0109';
+	const AUDIO_EXT_RE = /\.(mp3|wav|ogg|m4a|flac|aac|webm)$/i;
+
+	// App state
+	let cfg = loadCfg();
+	let loadedCommitSha = '';
+	let baseEntriesText = '';
+	let blocks = []; // [{ _id, type: 'section'|'entry', raw, section?, title?, html? }]
+	let nextBlockId = 1;
+	let audioList = [];
+	let audioSet = new Set();
+	let remoteQueue = [];
+	let pendingJobs = {}; // filename -> job object
+	let stagedUploads = {}; // targetMp3Name -> { inboxName, base64, size, file }
+	let dirty = false;
+	let currentSectionFilter = 'all';
+	let activeTab = 'list';
+	let pollTimer = null;
+
+	// Dict lazy cache
+	let dictWords = null;
+	let dictExamples = null;
+	let mirrorBase = FALLBACK_MIRROR_BASE;
+
+	// Entry modal state
+	let editingBlockId = null; // null = new entry
+	let entryModalMode = 'form'; // 'form' | 'raw'
+	let entryForm = null;
+	let activeWordLoc = null; // { pi, ri, gi, wi }
+	let rawInsertTarget = null; // textarea element when opening audio picker from raw mode
+
+	// Audio picker state
+	let audioPickerTarget = null; // { mode: 'form', loc } | { mode: 'raw', textarea }
+	let pendingDictCandidate = null;
+	let uploadObjectUrl = '';
+
+	// DOM shortcuts
+	const $ = (id) => document.getElementById(id);
+	const previewAudio = $('previewAudio');
+	let currentEndedHandler = null;
+
+	// ------------------------------------------------------------
+	// Utilities
+	// ------------------------------------------------------------
+	function loadCfg() {
+		try {
+			const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+			return { ...DEFAULT_CFG, ...saved };
+		} catch {
+			return { ...DEFAULT_CFG };
+		}
+	}
+
+	function saveCfg() {
+		localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+		updateConnDot();
+	}
+
+	function updateConnDot() {
+		const dot = $('connDot');
+		dot.classList.remove('connected', 'warn');
+		if (cfg.pat) dot.classList.add('connected');
+	}
+
+	let toastTimer = null;
+	function showToast(msg, ms = 2600) {
+		const el = $('toast');
+		el.textContent = msg;
+		el.classList.add('show');
+		clearTimeout(toastTimer);
+		toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+	}
+
+	function setBanner(elId, type, html) {
+		const el = $(elId);
+		if (!html) {
+			el.classList.add('hidden');
+			el.innerHTML = '';
+			return;
+		}
+		el.className = `banner ${type}`;
+		el.innerHTML = html;
+	}
+
+	function playAudioSrc(src, srcEx, fallbackSrc) {
+		if (currentEndedHandler) {
+			previewAudio.removeEventListener('ended', currentEndedHandler);
+			currentEndedHandler = null;
+		}
+		previewAudio.onerror = null;
+		if (fallbackSrc) {
+			previewAudio.onerror = () => {
+				previewAudio.onerror = null;
+				previewAudio.src = fallbackSrc;
+				previewAudio.play().catch(() => showToast('無法播放音檔'));
+			};
+		} else {
+			previewAudio.onerror = () => {
+				previewAudio.onerror = null;
+				showToast('尚無音檔或無法播放');
+			};
+		}
+		previewAudio.src = src;
+		previewAudio.play().catch(() => {
+			if (fallbackSrc) {
+				previewAudio.onerror = null;
+				previewAudio.src = fallbackSrc;
+				previewAudio.play().catch(() => showToast('無法播放音檔'));
+			} else {
+				showToast('無法播放音檔（若為新抓音檔，發佈後 Actions 會抓取）');
+			}
+		});
+		if (srcEx) {
+			currentEndedHandler = () => {
+				previewAudio.removeEventListener('ended', currentEndedHandler);
+				currentEndedHandler = null;
+				previewAudio.onerror = null;
+				previewAudio.src = srcEx;
+				previewAudio.play().catch(() => {});
+			};
+			previewAudio.addEventListener('ended', currentEndedHandler);
+		}
+	}
+
+	function playRepoAudio(href, hrefEx) {
+		if (!href) return;
+		const norm = P.normalizeAudioFilename(href);
+		const normEx = hrefEx ? P.normalizeAudioFilename(hrefEx) : '';
+		if (stagedUploads[norm] && stagedUploads[norm].file) {
+			const url = URL.createObjectURL(stagedUploads[norm].file);
+			playAudioSrc(url);
+			return;
+		}
+		const job = pendingJobs[norm] || remoteQueue.find((j) => j.filename === norm);
+		if (!audioSet.has(norm) && job) {
+			const url = getJobPreviewUrl(job);
+			const fb = getJobFallbackUrl(job);
+			if (url) {
+				playAudioSrc(url, '', fb);
+				return;
+			}
+		}
+		playAudioSrc('audio/' + encodeURI(norm), normEx ? 'audio/' + encodeURI(normEx) : '');
+	}
+
+	function getJobPreviewUrl(job) {
+		if (!job) return '';
+		if (job.url && job.url.toLowerCase().endsWith('.mp3')) return job.url;
+		if (job.mirrorFile) {
+			const sub = job.kind === 'example' ? 'leku' : 'sutiau';
+			const fname = job.mirrorFile.endsWith('.mp3') ? job.mirrorFile : job.mirrorFile + '.mp3';
+			return `${mirrorBase}/imtong/${sub}/${encodeURIComponent(fname)}`;
+		}
+		if (job.entryId && job.kind !== 'example') {
+			return `https://sutian.moe.edu.tw/media/senn/mp3/imtong/subak/${Math.floor(job.entryId / 1000)}/${job.entryId}.mp3`;
+		}
+		return '';
+	}
+
+	function getJobFallbackUrl(job) {
+		if (job && job.entryId && job.kind !== 'example') {
+			return `https://sutian.moe.edu.tw/media/senn/mp3/imtong/subak/${Math.floor(job.entryId / 1000)}/${job.entryId}.mp3`;
+		}
+		return '';
+	}
+
+	function b64DecodeUtf8(b64) {
+		const bin = atob(b64.replace(/\s+/g, ''));
+		const bytes = new Uint8Array(bin.length);
+		for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+		return new TextDecoder('utf-8').decode(bytes);
+	}
+
+	function b64EncodeUtf8(str) {
+		const bytes = new TextEncoder().encode(str);
+		let bin = '';
+		const chunk = 0x8000;
+		for (let i = 0; i < bytes.length; i += chunk) {
+			bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+		}
+		return btoa(bin);
+	}
+
+	function arrayBufferToBase64(buf) {
+		const bytes = new Uint8Array(buf);
+		let bin = '';
+		const chunk = 0x8000;
+		for (let i = 0; i < bytes.length; i += chunk) {
+			bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+		}
+		return btoa(bin);
+	}
+
+	function stripMp3Ext(name) {
+		return String(name || '').trim().replace(/\.mp3$/i, '');
+	}
+
+	function ensureMp3Ext(name) {
+		const t = String(name || '').trim().replace(/[\\/]+/g, '');
+		if (!t) return '';
+		const stem = t.replace(AUDIO_EXT_RE, '');
+		return stem ? stem + '.mp3' : '';
+	}
+
+	function isSafeFilename(name) {
+		return Boolean(name) && !/[\\/\0]/.test(name) && !name.includes('..');
+	}
+
+	function saveDraft() {
+		try {
+			const payload = {
+				savedAt: Date.now(),
+				baseEntriesText,
+				entriesText: P.serializeBlocks(blocks),
+				pendingJobs,
+			};
+			localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+		} catch {
+			// Ignore quota errors
+		}
+	}
+
+	function clearDraft() {
+		localStorage.removeItem(DRAFT_KEY);
+	}
+
+	// ------------------------------------------------------------
+	// GitHub API
+	// ------------------------------------------------------------
+	async function ghFetch(path, opts = {}) {
+		const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}${path}`;
+		const headers = {
+			Accept: 'application/vnd.github+json',
+			'X-GitHub-Api-Version': '2022-11-28',
+			...(opts.headers || {}),
+		};
+		if (cfg.pat) headers.Authorization = `Bearer ${cfg.pat}`;
+		const resp = await fetch(url, { ...opts, headers });
+		const text = await resp.text();
+		let data = null;
+		try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+		if (!resp.ok) {
+			const msg = (data && data.message) ? data.message : `HTTP ${resp.status}`;
+			const err = new Error(msg);
+			err.status = resp.status;
+			throw err;
+		}
+		return data;
+	}
+
+	async function ghReadFile(repoPath) {
+		const data = await ghFetch(`/contents/${repoPath}?ref=${encodeURIComponent(cfg.branch)}`);
+		return b64DecodeUtf8(data.content || '');
+	}
+
+	async function loadRemoteData({ ignoreDraft = false } = {}) {
+		setBanner('statusBanner', '', '');
+		try {
+			let entriesText = '';
+			let listData = [];
+			let queueData = [];
+
+			if (cfg.pat) {
+				const ref = await ghFetch(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`);
+				loadedCommitSha = ref.object.sha;
+				const [et, al, aq] = await Promise.all([
+					ghReadFile(ENTRIES_PATH),
+					ghReadFile(AUDIO_LIST_PATH).catch(() => '[]'),
+					ghReadFile(AUDIO_QUEUE_PATH).catch(() => '[]'),
+				]);
+				entriesText = et;
+				listData = JSON.parse(al || '[]');
+				queueData = JSON.parse(aq || '[]');
+			} else {
+				loadedCommitSha = '';
+				const [etResp, alResp, aqResp] = await Promise.all([
+					fetch('entries.txt', { cache: 'no-cache' }),
+					fetch('audio-list.json', { cache: 'no-cache' }).catch(() => null),
+					fetch('audio-queue.json', { cache: 'no-cache' }).catch(() => null),
+				]);
+				if (!etResp.ok) throw new Error(`無法載入 entries.txt (HTTP ${etResp.status})`);
+				entriesText = await etResp.text();
+				if (alResp && alResp.ok) listData = await alResp.json().catch(() => []);
+				if (aqResp && aqResp.ok) queueData = await aqResp.json().catch(() => []);
+			}
+
+			baseEntriesText = entriesText;
+			audioList = Array.isArray(listData) ? listData : [];
+			audioSet = new Set(audioList);
+			remoteQueue = Array.isArray(queueData) ? queueData : [];
+			pendingJobs = {};
+			stagedUploads = {};
+			dirty = false;
+			setBlocksFromText(entriesText);
+
+			// Restore unsaved draft if present
+			if (!ignoreDraft) {
+				const draftRaw = localStorage.getItem(DRAFT_KEY);
+				if (draftRaw) {
+					try {
+						const draft = JSON.parse(draftRaw);
+						const hasChanges = (draft.entriesText && draft.entriesText !== baseEntriesText)
+							|| (draft.pendingJobs && Object.keys(draft.pendingJobs).length > 0);
+						if (hasChanges) {
+							setBanner('statusBanner', 'warn',
+								`<div class="banner-row"><span>偵測到上次尚未發佈的草稿</span>` +
+								`<span class="inline-row" style="gap:6px;">` +
+								`<button type="button" class="btn-xs btn-primary" id="restoreDraftBtn">還原草稿</button>` +
+								`<button type="button" class="btn-xs btn-soft" id="dropDraftBtn">捨棄</button>` +
+								`</span></div>`
+							);
+							$('restoreDraftBtn').onclick = () => {
+								if (draft.entriesText) setBlocksFromText(draft.entriesText);
+								if (draft.pendingJobs) pendingJobs = draft.pendingJobs;
+								dirty = true;
+								setBanner('statusBanner', '', '');
+								renderAll();
+								showToast('已還原草稿');
+							};
+							$('dropDraftBtn').onclick = () => {
+								clearDraft();
+								setBanner('statusBanner', '', '');
+							};
+						}
+					} catch {
+						clearDraft();
+					}
+				}
+			}
+
+			if (!cfg.pat) {
+				setBanner('statusBanner', 'ok',
+					`<div class="banner-row"><span>目前已載入最新資料（預覽模式）。要直接發佈請先設定 GitHub Token。</span>` +
+					`<button type="button" class="btn-xs btn-primary" id="inlineSetupBtn">設定</button></div>`
+				);
+				$('inlineSetupBtn').onclick = openSettings;
+			}
+
+			renderAll();
+		} catch (err) {
+			setBanner('statusBanner', 'danger', `載入失敗：${P.escapeHtml(err.message)}`);
+			console.error(err);
+		}
+	}
+
+	function setBlocksFromText(text) {
+		const parsed = P.parseEntries(text);
+		let section = '';
+		blocks = parsed.map((b) => {
+			if (b.type === 'section') {
+				section = b.title;
+				return { _id: nextBlockId++, type: 'section', title: b.title, raw: b.raw };
+			}
+			return { _id: nextBlockId++, type: 'entry', section, raw: b.raw, html: b.html };
+		});
+		recomputeSections();
+	}
+
+	function recomputeSections() {
+		let cur = '';
+		for (const b of blocks) {
+			if (b.type === 'section') cur = b.title;
+			else b.section = cur;
+		}
+	}
+
+	// ------------------------------------------------------------
+	// Rendering Main Views
+	// ------------------------------------------------------------
+	function renderAll() {
+		const entries = blocks.filter((b) => b.type === 'entry');
+		$('entryCountBadge').textContent = entries.length;
+		renderQueueBanner();
+		renderEntryList();
+		if (activeTab === 'raw') {
+			$('rawTextarea').value = P.serializeBlocks(blocks);
+		}
+		updateBottomBar();
+	}
+
+	function renderQueueBanner() {
+		if (!remoteQueue.length) {
+			setBanner('queueBanner', '', '');
+			return;
+		}
+		const errs = remoteQueue.filter((j) => j.error);
+		const waiting = remoteQueue.length - errs.length;
+		let msg = '';
+		if (waiting > 0) msg += `有 ${waiting} 個音檔在 GitHub Actions 待抓佇列中`;
+		if (errs.length > 0) {
+			if (msg) msg += '；';
+			msg += `<strong style="color:var(--danger);">${errs.length} 個抓取失敗</strong>`;
+		}
+		const detail = errs.slice(0, 3).map((e) =>
+			`<div class="muted mono" style="font-size:12px;">${P.escapeHtml(e.filename)}: ${P.escapeHtml(e.error)}</div>`
+		).join('');
+		setBanner('queueBanner', errs.length ? 'danger' : 'warn',
+			`<div class="banner-row"><span>${msg}</span>` +
+			`<button type="button" class="btn-xs btn-soft" id="refreshQueueBtn">刷新狀態</button></div>${detail}`
+		);
+		$('refreshQueueBtn').onclick = () => checkLatestActionRun(true);
+	}
+
+	function updateBottomBar() {
+		const currentText = activeTab === 'raw' ? $('rawTextarea').value : P.serializeBlocks(blocks);
+		const textChanged = baseEntriesText !== '' && currentText.trim() !== baseEntriesText.trim();
+		const jobCount = Object.keys(pendingJobs).length;
+		const uploadCount = Object.keys(stagedUploads).length;
+		const hasChanges = dirty || textChanged || jobCount > 0 || uploadCount > 0;
+
+		const parts = [];
+		if (textChanged || dirty) parts.push('條目已變更');
+		if (jobCount > 0) parts.push(`待抓 ${jobCount} 音檔`);
+		if (uploadCount > 0) parts.push(`待上傳 ${uploadCount} 音檔`);
+
+		if (hasChanges) {
+			$('changeSummary').innerHTML = `<strong>尚未發佈：</strong>${parts.join('、')}`;
+			$('discardBtn').classList.remove('hidden');
+			$('publishBtn').disabled = false;
+		} else {
+			$('changeSummary').textContent = '與 GitHub 同步，尚未修改';
+			$('discardBtn').classList.add('hidden');
+			$('publishBtn').disabled = true;
+		}
+	}
+
+	function renderEntryList() {
+		const kw = $('searchInput').value.trim().toLowerCase();
+		const listEl = $('entryList');
+		const frag = document.createDocumentFragment();
+		let shownCount = 0;
+
+		blocks.forEach((b, idx) => {
+			if (b.type === 'section') {
+				if (kw) return;
+				if (currentSectionFilter === 'common') return;
+				const div = document.createElement('div');
+				div.className = 'section-divider';
+				div.textContent = b.title;
+				frag.appendChild(div);
+				return;
+			}
+			const isLess = b.section.includes('不常見');
+			if (currentSectionFilter === 'common' && isLess) return;
+			if (currentSectionFilter === 'less' && !isLess) return;
+			if (kw && !b.raw.toLowerCase().includes(kw)) return;
+
+			shownCount += 1;
+			const card = document.createElement('article');
+			card.className = 'entry-card';
+
+			const body = document.createElement('div');
+			body.className = 'entry-card-body entry-render';
+			body.innerHTML = b.html || P.renderEntryHtml(b.raw);
+			body.addEventListener('click', (e) => {
+				const a = e.target.closest('a[data-href]');
+				if (a) {
+					e.preventDefault();
+					e.stopPropagation();
+					playRepoAudio(a.dataset.href, a.dataset.hrefEx);
+					return;
+				}
+				openEntryModal(b._id);
+			});
+
+			const foot = document.createElement('div');
+			foot.className = 'entry-card-foot';
+
+			const meta = document.createElement('div');
+			meta.className = 'entry-meta';
+			const secBadge = document.createElement('span');
+			secBadge.className = 'badge';
+			secBadge.textContent = isLess ? '較不常見' : '常見';
+			meta.appendChild(secBadge);
+
+			// Check audio tags in entry
+			const audioRefs = [...(b.html || '').matchAll(/data-href(?:-ex)?="([^"]+)"/g)].map((m) => m[1]);
+			const pendingRef = audioRefs.some((f) => pendingJobs[f] || remoteQueue.some((j) => j.filename === f));
+			const uploadRef = audioRefs.some((f) => stagedUploads[f]);
+			const missingRef = audioRefs.some((f) => !audioSet.has(f) && !pendingJobs[f] && !stagedUploads[f] && !remoteQueue.some((j) => j.filename === f));
+			if (uploadRef) {
+				const badge = document.createElement('span');
+				badge.className = 'badge accent';
+				badge.textContent = '待上傳';
+				meta.appendChild(badge);
+			} else if (pendingRef) {
+				const badge = document.createElement('span');
+				badge.className = 'badge warn';
+				badge.textContent = '待抓音檔';
+				meta.appendChild(badge);
+			} else if (missingRef && audioSet.size > 0) {
+				const badge = document.createElement('span');
+				badge.className = 'badge danger';
+				badge.textContent = '缺音檔';
+				meta.appendChild(badge);
+			}
+
+			const actions = document.createElement('div');
+			actions.className = 'card-actions';
+
+			const upBtn = document.createElement('button');
+			upBtn.type = 'button';
+			upBtn.className = 'btn-xs btn-soft';
+			upBtn.textContent = '↑';
+			upBtn.title = '上移';
+			upBtn.disabled = idx === 0;
+			upBtn.onclick = () => moveEntry(b._id, -1);
+
+			const downBtn = document.createElement('button');
+			downBtn.type = 'button';
+			downBtn.className = 'btn-xs btn-soft';
+			downBtn.textContent = '↓';
+			downBtn.title = '下移';
+			downBtn.disabled = idx === blocks.length - 1;
+			downBtn.onclick = () => moveEntry(b._id, 1);
+
+			const editBtn = document.createElement('button');
+			editBtn.type = 'button';
+			editBtn.className = 'btn-xs btn-soft';
+			editBtn.textContent = '編輯';
+			editBtn.onclick = () => openEntryModal(b._id);
+
+			actions.append(upBtn, downBtn, editBtn);
+			foot.append(meta, actions);
+			card.append(body, foot);
+			frag.appendChild(card);
+		});
+
+		listEl.innerHTML = '';
+		if (shownCount === 0) {
+			const empty = document.createElement('p');
+			empty.className = 'muted';
+			empty.style.textAlign = 'center';
+			empty.style.padding = '32px 0';
+			empty.textContent = '找不到符合的條目。';
+			listEl.appendChild(empty);
+		} else {
+			listEl.appendChild(frag);
+		}
+	}
+
+	function moveEntry(blockId, delta) {
+		const idx = blocks.findIndex((b) => b._id === blockId);
+		if (idx === -1) return;
+		const target = idx + delta;
+		if (target < 0 || target >= blocks.length) return;
+		const [item] = blocks.splice(idx, 1);
+		blocks.splice(target, 0, item);
+		recomputeSections();
+		dirty = true;
+		saveDraft();
+		renderAll();
+	}
+
+	// ------------------------------------------------------------
+	// Form <-> Raw Conversion
+	// ------------------------------------------------------------
+	function emptyWord(text = '') {
+		return {
+			text,
+			hlIndices: [], // sorted unique char indices (code points)
+			rt: '',
+			colorOverride: 0,
+			note: '',
+			audio: '',
+			audioEx: '',
+			audioScope: 'word',
+			dictReadings: [],
+		};
+	}
+
+	function emptyForm() {
+		return {
+			paragraphs: [[[{ op: null, words: [emptyWord(''), ] }, { op: '≠', words: [emptyWord('')] }]]],
+			desc: '',
+		};
+	}
+
+	function codePoints(str) {
+		return Array.from(str || '');
+	}
+
+	function splitAudioSpec(spec) {
+		const parts = String(spec || '').split('+').map((s) => s.trim()).filter(Boolean);
+		return {
+			audio: parts[0] ? ensureMp3Ext(parts[0]) : '',
+			audioEx: parts[1] ? ensureMp3Ext(parts[1]) : '',
+		};
+	}
+
+	function parseHighlightContent(spec) {
+		let colorOverride = 0;
+		let body = spec;
+		const cm = body.match(/^([1-5]):([\s\S]*)$/);
+		if (cm) {
+			colorOverride = Number(cm[1]);
+			body = cm[2];
+		}
+		const pipeIdx = body.indexOf('|');
+		if (pipeIdx !== -1) {
+			return { text: body.slice(0, pipeIdx), rt: body.slice(pipeIdx + 1), colorOverride };
+		}
+		return { text: body, rt: '', colorOverride };
+	}
+
+	function parseSingleWordToObj(token) {
+		let s = token.trim();
+		let note = '';
+		// Optional trailing {note}
+		const noteMatch = s.match(/\{([^{}]*)\}$/);
+		if (noteMatch) {
+			note = noteMatch[1];
+			s = s.slice(0, noteMatch.index);
+		}
+		// Reject leftover {note}
+		if (s.includes('{') || s.includes('}')) return null;
+
+		let audio = '';
+		let audioEx = '';
+		let audioScope = 'word';
+		let inner = s;
+
+		// Case 1: entire word wrapped in [inner](audio)
+		const fullLink = s.match(/^\[([^\[\]]+)\]\(([^()]+)\)$/);
+		if (fullLink) {
+			inner = fullLink[1];
+			const sp = splitAudioSpec(fullLink[2]);
+			audio = sp.audio;
+			audioEx = sp.audioEx;
+			audioScope = 'word';
+		} else {
+			// Case 2: partial link wrapping only the highlighted segment: pre[*hl*](audio)post
+			const partLink = s.match(/^([^\[\]*]*)\[(\*[^*]+\*)\]\(([^()]+)\)([^\[\]*]*)$/);
+			if (partLink) {
+				inner = partLink[1] + partLink[2] + partLink[4];
+				const sp = splitAudioSpec(partLink[3]);
+				audio = sp.audio;
+				audioEx = sp.audioEx;
+				audioScope = 'hl';
+			} else if (s.includes('[') || s.includes('](')) {
+				return null;
+			}
+		}
+
+		// Now parse highlights in inner. Support up to 1 highlight run cleanly.
+		const stars = [...inner.matchAll(/\*([^*]+)\*/g)];
+		if (stars.length > 1) return null;
+		const word = emptyWord('');
+		word.note = note;
+		word.audio = audio;
+		word.audioEx = audioEx;
+		word.audioScope = audioScope;
+
+		if (stars.length === 0) {
+			if (inner.includes('*')) return null;
+			word.text = inner;
+		} else {
+			const m = stars[0];
+			const before = inner.slice(0, m.index);
+			const after = inner.slice(m.index + m[0].length);
+			const hl = parseHighlightContent(m[1]);
+			const beforeLen = codePoints(before).length;
+			const hlLen = codePoints(hl.text).length;
+			word.text = before + hl.text + after;
+			word.rt = hl.rt;
+			word.colorOverride = hl.colorOverride;
+			word.hlIndices = [];
+			for (let k = 0; k < hlLen; k += 1) word.hlIndices.push(beforeLen + k);
+		}
+		return word;
+	}
+
+	function rawToForm(raw) {
+		const lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n');
+		const paragraphs = [];
+		let curPara = [];
+		const descLines = [];
+		let seenDesc = false;
+
+		for (const rawLine of lines) {
+			const t = rawLine.trim();
+			if (!t || t.startsWith('# ')) continue;
+			if (t === '---') {
+				if (seenDesc) return { ok: false };
+				if (curPara.length) { paragraphs.push(curPara); curPara = []; }
+				continue;
+			}
+			if (t === '>' || t.startsWith('> ')) {
+				seenDesc = true;
+				descLines.push(t === '>' ? '' : t.slice(2));
+				continue;
+			}
+			if (seenDesc) return { ok: false };
+
+			const tokens = P.tokenizeComparisonLine(t);
+			const groups = [];
+			let curGroup = { op: null, words: [] };
+			for (const tok of tokens) {
+				if (tok.type === 'op') {
+					if (curGroup.words.length > 0 || curGroup.op !== null) {
+						groups.push(curGroup);
+					}
+					curGroup = { op: tok.value, words: [] };
+				} else {
+					const wObj = parseSingleWordToObj(tok.value);
+					if (!wObj) return { ok: false };
+					curGroup.words.push(wObj);
+				}
+			}
+			groups.push(curGroup);
+			curPara.push(groups);
+		}
+		if (curPara.length) paragraphs.push(curPara);
+		if (paragraphs.length === 0) paragraphs.push([[{ op: null, words: [emptyWord('')] }]]);
+		return {
+			ok: true,
+			form: {
+				paragraphs,
+				desc: descLines.join('\n'),
+			},
+		};
+	}
+
+	function buildWordAudioSpec(w) {
+		if (!w.audio) return '';
+		let spec = stripMp3Ext(w.audio);
+		if (w.audioEx) spec += '+' + stripMp3Ext(w.audioEx);
+		return spec;
+	}
+
+	function wordObjToRaw(w) {
+		const chars = codePoints(w.text);
+		const hlSet = new Set((w.hlIndices || []).filter((i) => i >= 0 && i < chars.length));
+		const sortedHl = [...hlSet].sort((a, b) => a - b);
+		const prefix = w.colorOverride >= 1 && w.colorOverride <= 5 ? `${w.colorOverride}:` : '';
+		const noteTok = w.note ? `{${w.note}}` : '';
+		const audioSpec = buildWordAudioSpec(w);
+
+		let body = '';
+		if (sortedHl.length === 0) {
+			body = audioSpec ? `[${w.text}](${audioSpec})` : w.text;
+			return body + noteTok;
+		}
+
+		// Group contiguous highlight indices
+		const runs = [];
+		let curStart = -1;
+		let curEnd = -1;
+		for (const i of sortedHl) {
+			if (curStart === -1) { curStart = i; curEnd = i; }
+			else if (i === curEnd + 1) { curEnd = i; }
+			else { runs.push([curStart, curEnd]); curStart = i; curEnd = i; }
+		}
+		runs.push([curStart, curEnd]);
+
+		let cursor = 0;
+		const pieces = [];
+		runs.forEach(([s, e], runIdx) => {
+			if (s > cursor) pieces.push(chars.slice(cursor, s).join(''));
+			const seg = chars.slice(s, e + 1).join('');
+			const rtPart = (runIdx === 0 && w.rt) ? `|${w.rt}` : '';
+			const hlTok = `*${prefix}${seg}${rtPart}*`;
+			if (audioSpec && w.audioScope === 'hl' && runIdx === 0) {
+				pieces.push(`[${hlTok}](${audioSpec})`);
+			} else {
+				pieces.push(hlTok);
+			}
+			cursor = e + 1;
+		});
+		if (cursor < chars.length) pieces.push(chars.slice(cursor).join(''));
+		body = pieces.join('');
+
+		if (audioSpec && w.audioScope !== 'hl') {
+			body = `[${body}](${audioSpec})`;
+		}
+		return body + noteTok;
+	}
+
+	function formToRaw(form) {
+		const paraStrs = [];
+		for (const para of form.paragraphs) {
+			const rowStrs = [];
+			for (const groups of para) {
+				const segs = [];
+				for (const g of groups) {
+					const wordsRaw = g.words.filter((w) => w.text.trim().length > 0).map(wordObjToRaw).join('  ');
+					if (!wordsRaw) continue;
+					if (segs.length === 0) {
+						segs.push(wordsRaw);
+					} else {
+						const op = g.op || '≠';
+						segs.push(` ${op} ${wordsRaw}`);
+					}
+				}
+				if (segs.length) rowStrs.push(segs.join(''));
+			}
+			if (rowStrs.length) paraStrs.push(rowStrs.join('\n'));
+		}
+		let raw = paraStrs.join('\n---\n');
+		if (form.desc && form.desc.trim()) {
+			const dLines = form.desc.replace(/\r\n?/g, '\n').split('\n').map((l) => (l ? `> ${l}` : '>'));
+			raw = raw ? `${raw}\n${dLines.join('\n')}` : dLines.join('\n');
+		}
+		return raw;
+	}
+
+	function getAutoColorForGroup(groups, targetGi) {
+		let c = 1;
+		for (let gi = 0; gi <= targetGi; gi += 1) {
+			if (gi > 0 && groups[gi].op !== '=') {
+				c = Math.min(5, c + 1);
+			}
+		}
+		return c;
+	}
+
+	// ------------------------------------------------------------
+	// Entry Modal (Add / Edit)
+	// ------------------------------------------------------------
+	function openEntryModal(blockId) {
+		editingBlockId = blockId;
+		activeWordLoc = null;
+		$('entryFormNotice').classList.add('hidden');
+
+		if (blockId === null) {
+			$('entryModalTitle').textContent = '新增條目';
+			$('positionWrap').classList.remove('hidden');
+			$('deleteInModalBtn').classList.add('hidden');
+			entryForm = emptyForm();
+			entryModalMode = 'form';
+			activeWordLoc = { pi: 0, ri: 0, gi: 0, wi: 0 };
+			$('entryRawTextarea').value = '';
+		} else {
+			const b = blocks.find((x) => x._id === blockId);
+			if (!b) return;
+			$('entryModalTitle').textContent = '編輯條目';
+			$('positionWrap').classList.add('hidden');
+			$('deleteInModalBtn').classList.remove('hidden');
+			$('entryRawTextarea').value = b.raw;
+			const parsed = rawToForm(b.raw);
+			if (parsed.ok) {
+				entryForm = parsed.form;
+				entryModalMode = 'form';
+			} else {
+				entryForm = emptyForm();
+				entryModalMode = 'raw';
+				setBanner('entryFormNotice', 'warn', '此條目包含較特殊的巢狀語法，已自動切換為「單筆原始語法」以確保內容不會遺失。仍可點「🔍 查辭典」快速插入音檔。');
+			}
+		}
+
+		syncEntryModalModeUI();
+		renderEntryBuilder();
+		updateEntryPreview();
+		$('entryModal').classList.remove('hidden');
+	}
+
+	function closeEntryModal() {
+		$('entryModal').classList.add('hidden');
+		editingBlockId = null;
+		activeWordLoc = null;
+	}
+
+	function syncEntryModalModeUI() {
+		const isForm = entryModalMode === 'form';
+		$('entryFormPane').classList.toggle('hidden', !isForm);
+		$('entryRawPane').classList.toggle('hidden', isForm);
+		$('toggleEntryModeBtn').textContent = isForm ? '原始語法' : '表單模式';
+	}
+
+	function toggleEntryModalMode() {
+		if (entryModalMode === 'form') {
+			$('entryRawTextarea').value = formToRaw(entryForm);
+			entryModalMode = 'raw';
+			$('entryFormNotice').classList.add('hidden');
+		} else {
+			const parsed = rawToForm($('entryRawTextarea').value);
+			if (!parsed.ok) {
+				showToast('此原始語法較特殊，無法轉回表單模式，請直接編輯文字');
+				return;
+			}
+			entryForm = parsed.form;
+			entryModalMode = 'form';
+			$('entryFormNotice').classList.add('hidden');
+			renderEntryBuilder();
+		}
+		syncEntryModalModeUI();
+		updateEntryPreview();
+	}
+
+	function currentEntryRaw() {
+		return entryModalMode === 'form' ? formToRaw(entryForm) : $('entryRawTextarea').value;
+	}
+
+	function updateEntryPreview() {
+		const raw = currentEntryRaw();
+		const html = P.renderEntryHtml(raw);
+		$('entryPreview').innerHTML = html || '<span class="muted">（輸入詞語後會即時預覽）</span>';
+		const refs = [...html.matchAll(/data-href="([^"]+)"/g)].map((m) => m[1]);
+		$('previewAudioHint').textContent = refs.length ? `${refs.length} 個音檔` : '';
+	}
+
+	function getWordAudioBadge(filename) {
+		if (!filename) return '';
+		if (stagedUploads[filename]) return '<span class="badge accent">待上傳</span>';
+		if (pendingJobs[filename]) return '<span class="badge warn">待 Actions 抓</span>';
+		if (audioSet.has(filename)) return '<span class="badge ok">已有音檔 ✓</span>';
+		if (remoteQueue.some((j) => j.filename === filename)) return '<span class="badge warn">佇列中</span>';
+		return '<span class="badge danger">尚未入庫</span>';
+	}
+
+	function renderEntryBuilder() {
+		const wrap = $('paragraphsBuilder');
+		wrap.innerHTML = '';
+		$('descInput').value = entryForm.desc || '';
+
+		entryForm.paragraphs.forEach((para, pi) => {
+			const pEl = document.createElement('div');
+			pEl.className = 'para-block';
+
+			if (entryForm.paragraphs.length > 1) {
+				const ph = document.createElement('div');
+				ph.className = 'para-head';
+				ph.innerHTML = `<span>段落 ${pi + 1}</span>`;
+				const rmP = document.createElement('button');
+				rmP.type = 'button';
+				rmP.className = 'btn-xs btn-danger';
+				rmP.textContent = '移除段落';
+				rmP.onclick = () => {
+					entryForm.paragraphs.splice(pi, 1);
+					activeWordLoc = null;
+					renderEntryBuilder();
+					updateEntryPreview();
+				};
+				ph.appendChild(rmP);
+				pEl.appendChild(ph);
+			}
+
+			para.forEach((groups, ri) => {
+				const rEl = document.createElement('div');
+				rEl.className = 'row-block';
+
+				const rh = document.createElement('div');
+				rh.className = 'row-head';
+				rh.innerHTML = `<span>第 ${ri + 1} 行</span>`;
+				if (para.length > 1) {
+					const rmR = document.createElement('button');
+					rmR.type = 'button';
+					rmR.className = 'btn-xs btn-ghost';
+					rmR.textContent = '刪除此行';
+					rmR.onclick = () => {
+						para.splice(ri, 1);
+						activeWordLoc = null;
+						renderEntryBuilder();
+						updateEntryPreview();
+					};
+					rh.appendChild(rmR);
+				}
+				rEl.appendChild(rh);
+
+				groups.forEach((g, gi) => {
+					const autoColor = getAutoColorForGroup(groups, gi);
+					const gEl = document.createElement('div');
+					gEl.className = 'group-card';
+
+					const gh = document.createElement('div');
+					gh.className = 'group-head';
+					if (gi > 0) {
+						const opSel = document.createElement('select');
+						opSel.style.width = 'auto';
+						opSel.style.minHeight = '34px';
+						opSel.style.padding = '2px 8px';
+						['≠', '=', '/'].forEach((sym) => {
+							const opt = document.createElement('option');
+							opt.value = sym;
+							opt.textContent = sym === '≠' ? '≠ 不同音' : sym === '=' ? '= 同音' : '/ 異讀';
+							if (g.op === sym) opt.selected = true;
+							opSel.appendChild(opt);
+						});
+						opSel.onchange = () => {
+							g.op = opSel.value;
+							renderEntryBuilder();
+							updateEntryPreview();
+						};
+						gh.appendChild(opSel);
+					}
+					const pill = document.createElement('span');
+					pill.className = `color-pill c${autoColor}`;
+					pill.textContent = `色 ${autoColor}`;
+					gh.appendChild(pill);
+
+					const addWordBtn = document.createElement('button');
+					addWordBtn.type = 'button';
+					addWordBtn.className = 'btn-xs btn-soft';
+					addWordBtn.style.marginLeft = 'auto';
+					addWordBtn.textContent = '＋ 詞';
+					addWordBtn.onclick = () => {
+						g.words.push(emptyWord(''));
+						activeWordLoc = { pi, ri, gi, wi: g.words.length - 1 };
+						renderEntryBuilder();
+						updateEntryPreview();
+					};
+					gh.appendChild(addWordBtn);
+
+					if (groups.length > 1) {
+						const rmG = document.createElement('button');
+						rmG.type = 'button';
+						rmG.className = 'btn-xs btn-ghost';
+						rmG.textContent = '✕';
+						rmG.title = '移除此組';
+						rmG.onclick = () => {
+							groups.splice(gi, 1);
+							if (groups[0]) groups[0].op = null;
+							activeWordLoc = null;
+							renderEntryBuilder();
+							updateEntryPreview();
+						};
+						gh.appendChild(rmG);
+					}
+					gEl.appendChild(gh);
+
+					// Word pills
+					const wRow = document.createElement('div');
+					wRow.className = 'word-chip-row';
+					let activeWordObj = null;
+
+					g.words.forEach((w, wi) => {
+						const isActive = activeWordLoc &&
+							activeWordLoc.pi === pi && activeWordLoc.ri === ri &&
+							activeWordLoc.gi === gi && activeWordLoc.wi === wi;
+						if (isActive) activeWordObj = { w, wi };
+
+						const wp = document.createElement('button');
+						wp.type = 'button';
+						wp.className = `word-pill${isActive ? ' active' : ''}`;
+						const labelText = w.text || '（點此輸入）';
+						const audioIcon = w.audio ? ' 🔊' : '';
+						wp.innerHTML = `<span>${P.escapeHtml(labelText)}${audioIcon}</span>`;
+						wp.onclick = () => {
+							activeWordLoc = isActive ? null : { pi, ri, gi, wi };
+							renderEntryBuilder();
+						};
+						wRow.appendChild(wp);
+					});
+					gEl.appendChild(wRow);
+
+					// Expanded inline word editor
+					if (activeWordObj) {
+						gEl.appendChild(buildWordEditor(activeWordObj.w, g, pi, ri, gi, activeWordObj.wi, autoColor));
+					}
+
+					rEl.appendChild(gEl);
+				});
+
+				// Row footer actions
+				const ga = document.createElement('div');
+				ga.className = 'group-actions';
+				const addNeq = document.createElement('button');
+				addNeq.type = 'button';
+				addNeq.className = 'btn-xs btn-soft';
+				addNeq.textContent = '＋ ≠ 不同音';
+				addNeq.onclick = () => {
+					groups.push({ op: '≠', words: [emptyWord('')] });
+					activeWordLoc = { pi, ri, gi: groups.length - 1, wi: 0 };
+					renderEntryBuilder();
+					updateEntryPreview();
+				};
+				const addEq = document.createElement('button');
+				addEq.type = 'button';
+				addEq.className = 'btn-xs btn-soft';
+				addEq.textContent = '＋ = 同音';
+				addEq.onclick = () => {
+					groups.push({ op: '=', words: [emptyWord('')] });
+					activeWordLoc = { pi, ri, gi: groups.length - 1, wi: 0 };
+					renderEntryBuilder();
+					updateEntryPreview();
+				};
+				ga.append(addNeq, addEq);
+				rEl.appendChild(ga);
+				pEl.appendChild(rEl);
+			});
+
+			const addRowBtn = document.createElement('button');
+			addRowBtn.type = 'button';
+			addRowBtn.className = 'btn-xs btn-soft';
+			addRowBtn.textContent = '＋ 換行 (<br>)';
+			addRowBtn.onclick = () => {
+				para.push([{ op: null, words: [emptyWord('')] }, { op: '≠', words: [emptyWord('')] }]);
+				activeWordLoc = { pi, ri: para.length - 1, gi: 0, wi: 0 };
+				renderEntryBuilder();
+				updateEntryPreview();
+			};
+			pEl.appendChild(addRowBtn);
+			wrap.appendChild(pEl);
+		});
+	}
+
+	function buildWordEditor(w, group, pi, ri, gi, wi, autoColor) {
+		const effColor = w.colorOverride >= 1 ? w.colorOverride : autoColor;
+		const ed = document.createElement('div');
+		ed.className = 'word-editor';
+
+		// Word text input
+		const textWrap = document.createElement('div');
+		const textLab = document.createElement('label');
+		textLab.className = 'field-label';
+		textLab.textContent = '詞語文字';
+		const textIn = document.createElement('input');
+		textIn.type = 'text';
+		textIn.value = w.text;
+		textIn.placeholder = '例如：研究';
+		textIn.oninput = () => {
+			w.text = textIn.value;
+			const maxLen = codePoints(w.text).length;
+			w.hlIndices = (w.hlIndices || []).filter((i) => i < maxLen);
+			refreshTiles();
+			updateEntryPreview();
+			// Keep pill label synced without losing focus
+			const pills = ed.parentElement.querySelectorAll('.word-pill');
+			if (pills[wi]) {
+				pills[wi].querySelector('span').textContent = (w.text || '（點此輸入）') + (w.audio ? ' 🔊' : '');
+			}
+		};
+		textWrap.append(textLab, textIn);
+		ed.appendChild(textWrap);
+
+		// Character highlight tiles
+		const hlWrap = document.createElement('div');
+		const hlLab = document.createElement('label');
+		hlLab.className = 'field-label';
+		hlLab.textContent = '點字標記重點色（可點多個）';
+		const tilesBox = document.createElement('div');
+		tilesBox.className = 'char-tiles';
+
+		function refreshTiles() {
+			tilesBox.innerHTML = '';
+			const chars = codePoints(w.text);
+			if (chars.length === 0) {
+				tilesBox.innerHTML = '<span class="muted">先輸入上方詞語</span>';
+				return;
+			}
+			const hlSet = new Set(w.hlIndices || []);
+			chars.forEach((ch, idx) => {
+				const btn = document.createElement('button');
+				btn.type = 'button';
+				btn.className = `char-tile${hlSet.has(idx) ? ` hl-${effColor}` : ''}`;
+				btn.textContent = ch;
+				btn.onclick = () => {
+					if (hlSet.has(idx)) hlSet.delete(idx);
+					else hlSet.add(idx);
+					w.hlIndices = [...hlSet].sort((a, b) => a - b);
+					refreshTiles();
+					updateEntryPreview();
+				};
+				tilesBox.appendChild(btn);
+			});
+		}
+		refreshTiles();
+		hlWrap.append(hlLab, tilesBox);
+		ed.appendChild(hlWrap);
+
+		// RT + Color override row
+		const rtRow = document.createElement('div');
+		rtRow.className = 'inline-row';
+		const rtCol = document.createElement('div');
+		rtCol.style.flex = '2';
+		rtCol.style.minWidth = '130px';
+		const rtLab = document.createElement('label');
+		rtLab.className = 'field-label';
+		rtLab.textContent = '拼音標注 <rt>（選填）';
+		const rtIn = document.createElement('input');
+		rtIn.type = 'text';
+		rtIn.className = 'mono';
+		rtIn.value = w.rt || '';
+		rtIn.placeholder = '例如：gián';
+		rtIn.oninput = () => { w.rt = rtIn.value.trim(); updateEntryPreview(); };
+		rtCol.append(rtLab, rtIn);
+
+		const cCol = document.createElement('div');
+		cCol.style.flex = '1';
+		cCol.style.minWidth = '96px';
+		const cLab = document.createElement('label');
+		cLab.className = 'field-label';
+		cLab.textContent = '顏色覆寫';
+		const cSel = document.createElement('select');
+		[[0, `自動(${autoColor})`], [1, '色1 藍'], [2, '色2 紅'], [3, '色3 綠'], [4, '色4 紫'], [5, '色5 褐']].forEach(([val, lbl]) => {
+			const opt = document.createElement('option');
+			opt.value = String(val);
+			opt.textContent = lbl;
+			if ((w.colorOverride || 0) === val) opt.selected = true;
+			cSel.appendChild(opt);
+		});
+		cSel.onchange = () => {
+			w.colorOverride = Number(cSel.value);
+			renderEntryBuilder();
+			updateEntryPreview();
+		};
+		cCol.append(cLab, cSel);
+		rtRow.append(rtCol, cCol);
+		ed.appendChild(rtRow);
+
+		// Quick syllable chips from MOE dictionary
+		if (w.dictReadings && w.dictReadings.length > 0) {
+			const chipWrap = document.createElement('div');
+			chipWrap.className = 'inline-row';
+			chipWrap.style.gap = '6px';
+			const hint = document.createElement('span');
+			hint.className = 'muted';
+			hint.style.fontSize = '12px';
+			hint.textContent = '快速填入音節：';
+			chipWrap.appendChild(hint);
+			w.dictReadings.forEach((syl) => {
+				const sb = document.createElement('button');
+				sb.type = 'button';
+				sb.className = 'btn-xs btn-soft mono';
+				sb.textContent = syl;
+				sb.onclick = () => {
+					w.rt = syl;
+					rtIn.value = syl;
+					updateEntryPreview();
+				};
+				chipWrap.appendChild(sb);
+			});
+			ed.appendChild(chipWrap);
+		}
+
+		// Note input
+		const noteWrap = document.createElement('div');
+		const noteLab = document.createElement('label');
+		noteLab.className = 'field-label';
+		noteLab.textContent = '備註（選填，例：(準備) 或 [文音]）';
+		const noteIn = document.createElement('input');
+		noteIn.type = 'text';
+		noteIn.value = w.note || '';
+		noteIn.placeholder = '(準備)';
+		noteIn.oninput = () => { w.note = noteIn.value; updateEntryPreview(); };
+		noteWrap.append(noteLab, noteIn);
+		ed.appendChild(noteWrap);
+
+		// Audio section
+		const auWrap = document.createElement('div');
+		const auLab = document.createElement('label');
+		auLab.className = 'field-label';
+		auLab.textContent = '發音音檔';
+		auWrap.appendChild(auLab);
+
+		const auRow = document.createElement('div');
+		auRow.className = 'inline-row';
+		const findBtn = document.createElement('button');
+		findBtn.type = 'button';
+		findBtn.className = 'btn-primary btn-sm';
+		findBtn.textContent = '🔍 查教育部辭典／選音檔';
+		findBtn.onclick = () => openAudioPicker({ mode: 'form', loc: { pi, ri, gi, wi } }, w.text);
+		auRow.appendChild(findBtn);
+
+		if (w.audio) {
+			const playBtn = document.createElement('button');
+			playBtn.type = 'button';
+			playBtn.className = 'btn-soft btn-sm';
+			playBtn.textContent = '▶ 試聽';
+			playBtn.onclick = () => playRepoAudio(w.audio, w.audioEx);
+			const clrBtn = document.createElement('button');
+			clrBtn.type = 'button';
+			clrBtn.className = 'btn-ghost btn-sm';
+			clrBtn.textContent = '清除';
+			clrBtn.onclick = () => {
+				w.audio = '';
+				w.audioEx = '';
+				w.audioScope = 'word';
+				renderEntryBuilder();
+				updateEntryPreview();
+			};
+			auRow.append(playBtn, clrBtn);
+		}
+		auWrap.appendChild(auRow);
+
+		if (w.audio) {
+			const info = document.createElement('div');
+			info.className = 'inline-row';
+			info.style.marginTop = '6px';
+			info.innerHTML = `<span class="mono" style="font-size:13px;">${P.escapeHtml(w.audio)}${w.audioEx ? ' + ' + P.escapeHtml(w.audioEx) : ''}</span> ${getWordAudioBadge(w.audio)}`;
+			auWrap.appendChild(info);
+
+			const scopeRow = document.createElement('label');
+			scopeRow.className = 'check-row';
+			const scopeCb = document.createElement('input');
+			scopeCb.type = 'checkbox';
+			scopeCb.checked = w.audioScope === 'hl';
+			scopeCb.onchange = () => {
+				w.audioScope = scopeCb.checked ? 'hl' : 'word';
+				updateEntryPreview();
+			};
+			scopeRow.append(scopeCb, document.createTextNode('只把底線套用在重點字（例：呼[召]）'));
+			auWrap.appendChild(scopeRow);
+		}
+		ed.appendChild(auWrap);
+
+		// Word footer actions
+		const wf = document.createElement('div');
+		wf.className = 'inline-row';
+		wf.style.justifyContent = 'space-between';
+		if (group.words.length > 1) {
+			const rmW = document.createElement('button');
+			rmW.type = 'button';
+			rmW.className = 'btn-danger btn-xs';
+			rmW.textContent = '刪除此詞';
+			rmW.onclick = () => {
+				group.words.splice(wi, 1);
+				activeWordLoc = null;
+				renderEntryBuilder();
+				updateEntryPreview();
+			};
+			wf.appendChild(rmW);
+		} else {
+			wf.appendChild(document.createElement('span'));
+		}
+		const doneW = document.createElement('button');
+		doneW.type = 'button';
+		doneW.className = 'btn-soft btn-xs';
+		doneW.textContent = '收合';
+		doneW.onclick = () => { activeWordLoc = null; renderEntryBuilder(); };
+		wf.appendChild(doneW);
+		ed.appendChild(wf);
+
+		return ed;
+	}
+
+	function saveEntryModal() {
+		const raw = currentEntryRaw().trim();
+		if (!raw) {
+			showToast('請先輸入條目內容');
+			return;
+		}
+		const html = P.renderEntryHtml(raw);
+		if (!html) {
+			showToast('條目內容格式不完整');
+			return;
+		}
+
+		if (editingBlockId === null) {
+			const pos = $('insertPositionSel').value;
+			const newBlock = { _id: nextBlockId++, type: 'entry', section: '', raw, html };
+			if (pos === 'top') {
+				blocks.unshift(newBlock);
+			} else if (pos === 'less-end') {
+				blocks.push(newBlock);
+			} else {
+				const lessIdx = blocks.findIndex((b) => b.type === 'section' && b.title.includes('不常見'));
+				if (lessIdx !== -1) blocks.splice(lessIdx, 0, newBlock);
+				else blocks.push(newBlock);
+			}
+		} else {
+			const b = blocks.find((x) => x._id === editingBlockId);
+			if (b) {
+				b.raw = raw;
+				b.html = html;
+			}
+		}
+
+		recomputeSections();
+		dirty = true;
+		saveDraft();
+		closeEntryModal();
+		renderAll();
+		showToast('已暫存條目（記得按下方「發佈到 GitHub」）');
+	}
+
+	function deleteEntryModal() {
+		if (editingBlockId === null) return;
+		if (!confirm('確定要刪除這筆條目嗎？')) return;
+		blocks = blocks.filter((b) => b._id !== editingBlockId);
+		dirty = true;
+		saveDraft();
+		closeEntryModal();
+		renderAll();
+		showToast('已刪除條目（尚未發佈）');
+	}
+
+	// ------------------------------------------------------------
+	// Dictionary & Audio Picker Sheet
+	// ------------------------------------------------------------
+	function openAudioPicker(target, prefillQuery = '') {
+		audioPickerTarget = target;
+		pendingDictCandidate = null;
+		$('dictConfirmBox').classList.add('hidden');
+		$('dictConfirmBox').innerHTML = '';
+		$('dictSearchInput').value = String(prefillQuery || '').trim();
+		$('moeUrlFilename').value = '';
+		$('moeUrlInput').value = '';
+		$('moeUrlReading').value = '';
+		switchAudioTab('dict');
+		$('audioModal').classList.remove('hidden');
+		ensureDictWordsLoaded().then(() => runDictSearch());
+	}
+
+	function closeAudioPicker() {
+		$('audioModal').classList.add('hidden');
+		audioPickerTarget = null;
+		pendingDictCandidate = null;
+	}
+
+	function switchAudioTab(tab) {
+		document.querySelectorAll('#audioTabs .chip').forEach((c) => {
+			c.classList.toggle('active', c.dataset.atab === tab);
+		});
+		['dict', 'url', 'existing', 'upload'].forEach((t) => {
+			$(`atab-${t}`).classList.toggle('hidden', t !== tab);
+		});
+		if (tab === 'existing') runExistingSearch();
+	}
+
+	async function ensureDictWordsLoaded() {
+		if (dictWords) return;
+		$('dictStatus').textContent = '載入辭典索引中…';
+		try {
+			const resp = await fetch('dict-words.json');
+			if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+			const data = await resp.json();
+			dictWords = Array.isArray(data.items) ? data.items : [];
+			if (data.mirrorBase) mirrorBase = data.mirrorBase;
+			$('dictStatus').textContent = `已載入 ${dictWords.length.toLocaleString()} 筆詞目`;
+		} catch (err) {
+			$('dictStatus').textContent = `載入失敗：${err.message}`;
+			dictWords = [];
+		}
+	}
+
+	async function ensureDictExamplesLoaded() {
+		if (dictExamples) return;
+		$('dictStatus').textContent = '載入例句索引中…';
+		try {
+			const resp = await fetch('dict-examples.json');
+			if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+			const data = await resp.json();
+			dictExamples = Array.isArray(data.items) ? data.items : [];
+			if (data.mirrorBase) mirrorBase = data.mirrorBase;
+			$('dictStatus').textContent = `詞目 ${(dictWords || []).length.toLocaleString()}＋例句 ${dictExamples.length.toLocaleString()}`;
+		} catch (err) {
+			$('dictStatus').textContent = `例句載入失敗：${err.message}`;
+			dictExamples = [];
+		}
+	}
+
+	function runDictSearch() {
+		const box = $('dictResults');
+		box.innerHTML = '';
+		const q = $('dictSearchInput').value.trim();
+		if (!q) {
+			box.innerHTML = '<p class="muted" style="text-align:center; padding:18px 0;">輸入漢字（例如「研究」）或台羅即可查詢教育部辭典。</p>';
+			return;
+		}
+		if (!dictWords) return;
+		const ql = q.toLowerCase();
+		const qNum = P.tailoToNumeric(q);
+		const incEx = $('dictIncludeExamples').checked && Array.isArray(dictExamples);
+
+		const exact = [];
+		const prefix = [];
+		const mid = [];
+		const MAX = 40;
+
+		function pushMatch(kind, item) {
+			const [id, hanji, tailo, mirrorFile] = item;
+			const hl = hanji.toLowerCase();
+			const tl = tailo.toLowerCase();
+			const rec = { kind, id, hanji, tailo, mirrorFile };
+			if (hl === ql || tl === ql) exact.push(rec);
+			else if (hl.startsWith(ql) || tl.startsWith(ql)) {
+				if (prefix.length < MAX) prefix.push(rec);
+			} else if (hl.includes(ql) || tl.includes(ql) || (qNum && qNum.length >= 2 && P.tailoToNumeric(tailo).includes(qNum))) {
+				if (mid.length < MAX) mid.push(rec);
+			}
+		}
+
+		for (let i = 0; i < dictWords.length; i += 1) {
+			pushMatch('word', dictWords[i]);
+			if (exact.length >= MAX) break;
+		}
+		if (incEx && exact.length < MAX) {
+			for (let i = 0; i < dictExamples.length; i += 1) {
+				pushMatch('example', dictExamples[i]);
+				if (exact.length + prefix.length >= MAX * 2) break;
+			}
+		}
+
+		const results = [...exact, ...prefix, ...mid].slice(0, MAX);
+		if (results.length === 0) {
+			box.innerHTML = '<p class="muted" style="text-align:center; padding:18px 0;">找不到符合項目。可勾選「含例句」、改用單字查詢，或改用「貼上網址」／「手機上傳」。</p>';
+			return;
+		}
+
+		const frag = document.createDocumentFragment();
+		results.forEach((rec) => {
+			const row = document.createElement('div');
+			row.className = 'dict-item';
+
+			const badge = document.createElement('span');
+			badge.className = `badge${rec.kind === 'example' ? ' accent' : ''}`;
+			badge.textContent = rec.kind === 'example' ? '例' : '詞';
+
+			const main = document.createElement('div');
+			main.className = 'dict-item-main';
+			main.innerHTML = `<div class="dict-hanji">${P.escapeHtml(rec.hanji)}</div><div class="dict-tailo">${P.escapeHtml(rec.tailo)}</div>`;
+
+			const playBtn = document.createElement('button');
+			playBtn.type = 'button';
+			playBtn.className = 'btn-soft btn-sm';
+			playBtn.textContent = '▶';
+			playBtn.title = '試聽';
+			playBtn.onclick = () => {
+				const sub = rec.kind === 'example' ? 'leku' : 'sutiau';
+				const mUrl = `${mirrorBase}/imtong/${sub}/${encodeURIComponent(rec.mirrorFile + '.mp3')}`;
+				const moeFb = rec.kind === 'word'
+					? `https://sutian.moe.edu.tw/media/senn/mp3/imtong/subak/${Math.floor(rec.id / 1000)}/${rec.id}.mp3`
+					: '';
+				playAudioSrc(mUrl, '', moeFb);
+			};
+
+			const pickBtn = document.createElement('button');
+			pickBtn.type = 'button';
+			pickBtn.className = 'btn-primary btn-sm';
+			pickBtn.textContent = '套用';
+			pickBtn.onclick = () => showDictConfirm(rec);
+
+			row.append(badge, main, playBtn, pickBtn);
+			frag.appendChild(row);
+		});
+		box.appendChild(frag);
+	}
+
+	function showDictConfirm(rec) {
+		pendingDictCandidate = rec;
+		const suggestedStem = P.tailoToNumeric(rec.tailo) || `moe-${rec.id}`;
+		const suggestedName = ensureMp3Ext(suggestedStem);
+		const alreadyExists = audioSet.has(suggestedName);
+		const box = $('dictConfirmBox');
+		box.classList.remove('hidden');
+		box.innerHTML =
+			`<div class="banner-row"><strong>${P.escapeHtml(rec.hanji)}</strong><span class="mono muted">${P.escapeHtml(rec.tailo)}</span></div>` +
+			`<div><label class="field-label" for="confirmAudioName">存檔檔名（可修改）</label>` +
+			`<input type="text" id="confirmAudioName" class="mono" value="${P.escapeHtml(suggestedName)}"></div>` +
+			`<div id="confirmAudioStatus" class="muted"></div>` +
+			`<label class="check-row"><input type="checkbox" id="confirmFillRt">一併帶入台羅標注（若為多音節可於套用後點音節鈕）</label>` +
+			`<div class="inline-row" style="justify-content:flex-end;">` +
+			`<button type="button" class="btn-soft btn-sm" id="cancelDictConfirmBtn">取消</button>` +
+			`<button type="button" class="btn-primary btn-sm" id="okDictConfirmBtn">確認套用</button></div>`;
+
+		const updateStatus = () => {
+			const fn = ensureMp3Ext($('confirmAudioName').value);
+			if (!isSafeFilename(fn)) {
+				$('confirmAudioStatus').innerHTML = '<span style="color:var(--danger);">檔名不合法</span>';
+			} else if (audioSet.has(fn)) {
+				$('confirmAudioStatus').innerHTML = '<span style="color:var(--ok);">倉庫已有同名音檔，將直接沿用 ✓</span>';
+			} else {
+				$('confirmAudioStatus').innerHTML = '<span style="color:var(--warn);">發佈後將由 Actions 從教育部抓檔並 normalize</span>';
+			}
+		};
+		updateStatus();
+		$('confirmAudioName').oninput = updateStatus;
+		$('cancelDictConfirmBtn').onclick = () => { box.classList.add('hidden'); pendingDictCandidate = null; };
+		$('okDictConfirmBtn').onclick = () => {
+			const fn = ensureMp3Ext($('confirmAudioName').value);
+			if (!isSafeFilename(fn)) { showToast('請輸入合法的檔名'); return; }
+			const fillRt = $('confirmFillRt').checked;
+			let job = null;
+			if (!audioSet.has(fn)) {
+				job = {
+					filename: fn,
+					entryId: rec.id,
+					kind: rec.kind,
+					reading: rec.tailo,
+					hanji: rec.hanji,
+					mirrorFile: `${rec.mirrorFile}.mp3`,
+				};
+			}
+			const syllables = rec.tailo.split('/')[0].trim().split(/[-]+|\s+/).map((s) => s.trim()).filter(Boolean);
+			applyAudioResult({ filename: fn, job, syllables, fillRt, label: rec.hanji });
+		};
+	}
+
+	function runExistingSearch() {
+		const box = $('existingResults');
+		const q = $('existingSearchInput').value.trim().toLowerCase();
+		const filtered = audioList.filter((f) => !q || f.toLowerCase().includes(q));
+		$('existingStatus').textContent = `共 ${filtered.length} / ${audioList.length} 個音檔`;
+		box.innerHTML = '';
+		const frag = document.createDocumentFragment();
+		filtered.slice(0, 60).forEach((fn) => {
+			const row = document.createElement('div');
+			row.className = 'dict-item';
+			const main = document.createElement('div');
+			main.className = 'dict-item-main mono';
+			main.style.fontSize = '14px';
+			main.textContent = fn;
+			const playBtn = document.createElement('button');
+			playBtn.type = 'button';
+			playBtn.className = 'btn-soft btn-sm';
+			playBtn.textContent = '▶';
+			playBtn.onclick = () => playAudioSrc('audio/' + encodeURI(fn));
+			const pickBtn = document.createElement('button');
+			pickBtn.type = 'button';
+			pickBtn.className = 'btn-primary btn-sm';
+			pickBtn.textContent = '套用';
+			pickBtn.onclick = () => applyAudioResult({ filename: fn, job: null, syllables: [], fillRt: false });
+			row.append(main, playBtn, pickBtn);
+			frag.appendChild(row);
+		});
+		box.appendChild(frag);
+	}
+
+	function applyAudioResult({ filename, job, syllables = [], fillRt = false, label = '' }) {
+		if (job) {
+			pendingJobs[filename] = job;
+			dirty = true;
+			saveDraft();
+		}
+
+		if (audioPickerTarget && audioPickerTarget.mode === 'form') {
+			const { pi, ri, gi, wi } = audioPickerTarget.loc;
+			const w = entryForm.paragraphs[pi][ri][gi].words[wi];
+			w.audio = filename;
+			w.dictReadings = syllables;
+			if (fillRt && syllables.length > 0) {
+				const hlCount = (w.hlIndices || []).length;
+				if (hlCount === 1 && syllables.length === 1) w.rt = syllables[0];
+				else if (hlCount > 0 && hlCount === syllables.length) w.rt = syllables.join('-');
+				else w.rt = syllables[0];
+			}
+			renderEntryBuilder();
+			updateEntryPreview();
+		} else if (audioPickerTarget && audioPickerTarget.mode === 'raw' && audioPickerTarget.textarea) {
+			const ta = audioPickerTarget.textarea;
+			const stem = stripMp3Ext(filename);
+			const ins = `[${label || '詞'}](${stem})`;
+			insertAtCursor(ta, ins);
+			if (ta === $('entryRawTextarea')) updateEntryPreview();
+			else {
+				dirty = true;
+				updateBottomBar();
+			}
+		}
+
+		updateBottomBar();
+		closeAudioPicker();
+		showToast(job ? `已加入待抓音檔：${filename}` : `已套用音檔：${filename}`);
+	}
+
+	function insertAtCursor(ta, text) {
+		const start = ta.selectionStart ?? ta.value.length;
+		const end = ta.selectionEnd ?? ta.value.length;
+		ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
+		ta.selectionStart = ta.selectionEnd = start + text.length;
+		ta.focus();
+	}
+
+	function wrapSelection(ta, before, after) {
+		const start = ta.selectionStart ?? ta.value.length;
+		const end = ta.selectionEnd ?? ta.value.length;
+		const sel = ta.value.slice(start, end);
+		ta.value = ta.value.slice(0, start) + before + sel + after + ta.value.slice(end);
+		ta.selectionStart = start + before.length;
+		ta.selectionEnd = start + before.length + sel.length;
+		ta.focus();
+	}
+
+	// ------------------------------------------------------------
+	// Atomic GitHub Publish (Git Data API)
+	// ------------------------------------------------------------
+	async function publishToGitHub() {
+		if (!cfg.pat) {
+			openSettings();
+			showToast('請先填入 GitHub Token');
+			return;
+		}
+		if (activeTab === 'raw') {
+			setBlocksFromText($('rawTextarea').value);
+		}
+		const newEntriesText = P.serializeBlocks(blocks);
+		const jobKeys = Object.keys(pendingJobs);
+		const uploadKeys = Object.keys(stagedUploads);
+		const textChanged = newEntriesText.trim() !== baseEntriesText.trim();
+		if (!textChanged && jobKeys.length === 0 && uploadKeys.length === 0) {
+			showToast('沒有需要發佈的變更');
+			return;
+		}
+
+		const btn = $('publishBtn');
+		btn.disabled = true;
+		btn.textContent = '發佈中…';
+
+		try {
+			// 1. Check latest HEAD
+			const ref = await ghFetch(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`);
+			const latestSha = ref.object.sha;
+			if (loadedCommitSha && latestSha !== loadedCommitSha) {
+				const go = confirm('GitHub 上的資料剛被更新過（可能是 Actions 或其他裝置）。要重新載入嗎？（按「取消」會繼續強制以目前版本覆寫）');
+				if (go) {
+					btn.textContent = '發佈到 GitHub';
+					btn.disabled = false;
+					await loadRemoteData();
+					return;
+				}
+			}
+
+			const commitObj = await ghFetch(`/git/commits/${latestSha}`);
+			const baseTreeSha = commitObj.tree.sha;
+			const treeItems = [];
+
+			// 2. Entries file
+			if (textChanged) {
+				const blob = await ghFetch('/git/blobs', {
+					method: 'POST',
+					body: JSON.stringify({ content: newEntriesText, encoding: 'utf-8' }),
+				});
+				treeItems.push({ path: ENTRIES_PATH, mode: '100644', type: 'blob', sha: blob.sha });
+			}
+
+			// 3. Merge audio-queue.json
+			if (jobKeys.length > 0) {
+				let curQueue = [];
+				try {
+					curQueue = JSON.parse(await ghReadFile(AUDIO_QUEUE_PATH) || '[]');
+				} catch {
+					curQueue = [];
+				}
+				const mergedMap = new Map();
+				curQueue.forEach((j) => { if (j && j.filename) mergedMap.set(j.filename, j); });
+				jobKeys.forEach((k) => mergedMap.set(k, pendingJobs[k]));
+				const mergedQueue = Array.from(mergedMap.values());
+				const qBlob = await ghFetch('/git/blobs', {
+					method: 'POST',
+					body: JSON.stringify({ content: JSON.stringify(mergedQueue, null, 2) + '\n', encoding: 'utf-8' }),
+				});
+				treeItems.push({ path: AUDIO_QUEUE_PATH, mode: '100644', type: 'blob', sha: qBlob.sha });
+				remoteQueue = mergedQueue;
+			}
+
+			// 4. Staged uploads to audio-inbox/
+			for (const k of uploadKeys) {
+				const u = stagedUploads[k];
+				const uBlob = await ghFetch('/git/blobs', {
+					method: 'POST',
+					body: JSON.stringify({ content: u.base64, encoding: 'base64' }),
+				});
+				treeItems.push({ path: `${INBOX_DIR}/${u.inboxName}`, mode: '100644', type: 'blob', sha: uBlob.sha });
+			}
+
+			// 5. Create tree, commit, update ref
+			const newTree = await ghFetch('/git/trees', {
+				method: 'POST',
+				body: JSON.stringify({ base_tree: baseTreeSha, tree: treeItems }),
+			});
+			const msgParts = [];
+			if (textChanged) msgParts.push('entries');
+			if (jobKeys.length) msgParts.push(`${jobKeys.length} queued audio`);
+			if (uploadKeys.length) msgParts.push(`${uploadKeys.length} uploaded audio`);
+			const newCommit = await ghFetch('/git/commits', {
+				method: 'POST',
+				body: JSON.stringify({
+					message: `chore(mispronunciation): update ${msgParts.join(', ')}`,
+					tree: newTree.sha,
+					parents: [latestSha],
+				}),
+			});
+			await ghFetch(`/git/refs/heads/${encodeURIComponent(cfg.branch)}`, {
+				method: 'PATCH',
+				body: JSON.stringify({ sha: newCommit.sha }),
+			});
+
+			loadedCommitSha = newCommit.sha;
+			baseEntriesText = newEntriesText;
+			const hadAudioWork = jobKeys.length > 0 || uploadKeys.length > 0;
+			pendingJobs = {};
+			stagedUploads = {};
+			dirty = false;
+			clearDraft();
+			renderAll();
+
+			if (hadAudioWork) {
+				setBanner('statusBanner', 'ok',
+					`已發佈！GitHub Actions 正在抓取／調整音檔音量… <span id="actionPollMsg">排隊中</span>`
+				);
+				startActionPolling();
+			} else {
+				setBanner('statusBanner', 'ok', '已發佈到 GitHub！GitHub Pages 約 30 秒內自動更新。');
+			}
+			showToast('發佈成功 ✓');
+		} catch (err) {
+			setBanner('statusBanner', 'danger', `發佈失敗：${P.escapeHtml(err.message)}`);
+			showToast('發佈失敗：' + err.message, 4000);
+		} finally {
+			btn.textContent = '發佈到 GitHub';
+			updateBottomBar();
+		}
+	}
+
+	async function checkLatestActionRun(showToastOnDone = false) {
+		if (!cfg.pat) return;
+		try {
+			const data = await ghFetch('/actions/workflows/audio-sync.yml/runs?per_page=1');
+			const run = data.workflow_runs && data.workflow_runs[0];
+			const msgEl = $('actionPollMsg');
+			if (!run) {
+				if (msgEl) msgEl.textContent = '找不到執行紀錄';
+				return false;
+			}
+			const link = `<a href="${P.escapeHtml(run.html_url)}" target="_blank" rel="noopener" style="color:inherit;">查看紀錄</a>`;
+			if (run.status !== 'completed') {
+				if (msgEl) msgEl.innerHTML = `${run.status === 'queued' ? '排隊中' : '執行中'}… ${link}`;
+				return false;
+			}
+			if (run.conclusion === 'success') {
+				setBanner('statusBanner', 'ok', `音檔同步與音量調整完成 ✓（${link}）`);
+				if (showToastOnDone) showToast('Actions 已完成 ✓');
+				// Refresh audio-list & queue without losing edits
+				const [al, aq] = await Promise.all([
+					ghReadFile(AUDIO_LIST_PATH).catch(() => '[]'),
+					ghReadFile(AUDIO_QUEUE_PATH).catch(() => '[]'),
+				]);
+				audioList = JSON.parse(al || '[]');
+				audioSet = new Set(audioList);
+				remoteQueue = JSON.parse(aq || '[]');
+				const ref = await ghFetch(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`);
+				loadedCommitSha = ref.object.sha;
+				renderQueueBanner();
+				renderEntryList();
+				return true;
+			}
+			setBanner('statusBanner', 'danger', `Actions 執行結果：${P.escapeHtml(run.conclusion || 'unknown')}（${link}）`);
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
+	function startActionPolling() {
+		clearInterval(pollTimer);
+		let tries = 0;
+		pollTimer = setInterval(async () => {
+			tries += 1;
+			const done = await checkLatestActionRun(false);
+			if (done || tries >= 15) {
+				clearInterval(pollTimer);
+				pollTimer = null;
+			}
+		}, 6000);
+	}
+
+	// ------------------------------------------------------------
+	// Settings Modal
+	// ------------------------------------------------------------
+	function openSettings() {
+		$('patInput').value = cfg.pat;
+		$('ownerInput').value = cfg.owner;
+		$('repoInput').value = cfg.repo;
+		$('branchInput').value = cfg.branch;
+		$('connResult').textContent = '';
+		$('settingsModal').classList.remove('hidden');
+	}
+
+	function closeSettings() {
+		$('settingsModal').classList.add('hidden');
+	}
+
+	async function testAndSaveSettings() {
+		cfg.pat = $('patInput').value.trim();
+		cfg.owner = $('ownerInput').value.trim() || DEFAULT_CFG.owner;
+		cfg.repo = $('repoInput').value.trim() || DEFAULT_CFG.repo;
+		cfg.branch = $('branchInput').value.trim() || DEFAULT_CFG.branch;
+		saveCfg();
+		$('connResult').textContent = '測試連線中…';
+		try {
+			const repo = await ghFetch('');
+			const perms = repo.permissions || {};
+			$('connResult').innerHTML = `<span style="color:var(--ok);">連線成功：${P.escapeHtml(repo.full_name)}（push=${Boolean(perms.push)}）</span>`;
+			showToast('GitHub 連線成功');
+			await loadRemoteData();
+		} catch (err) {
+			$('connResult').innerHTML = `<span style="color:var(--danger);">連線失敗：${P.escapeHtml(err.message)}</span>`;
+		}
+	}
+
+	// ------------------------------------------------------------
+	// Wire Events
+	// ------------------------------------------------------------
+	$('openSettingsBtn').onclick = openSettings;
+	$('closeSettingsBtn').onclick = closeSettings;
+	$('testConnBtn').onclick = testAndSaveSettings;
+	$('reloadRemoteBtn').onclick = async () => { closeSettings(); await loadRemoteData({ ignoreDraft: true }); };
+	$('clearPatBtn').onclick = () => {
+		cfg.pat = '';
+		$('patInput').value = '';
+		saveCfg();
+		$('connResult').textContent = '已清除 Token';
+	};
+
+	$('tabListBtn').onclick = () => {
+		if (activeTab === 'raw') {
+			setBlocksFromText($('rawTextarea').value);
+			saveDraft();
+		}
+		activeTab = 'list';
+		$('tabListBtn').classList.add('active');
+		$('tabRawBtn').classList.remove('active');
+		$('listPanel').classList.remove('hidden');
+		$('rawPanel').classList.add('hidden');
+		renderAll();
+	};
+	$('tabRawBtn').onclick = () => {
+		activeTab = 'raw';
+		$('tabRawBtn').classList.add('active');
+		$('tabListBtn').classList.remove('active');
+		$('rawPanel').classList.remove('hidden');
+		$('listPanel').classList.add('hidden');
+		$('rawTextarea').value = P.serializeBlocks(blocks);
+	};
+
+	$('searchInput').addEventListener('input', renderEntryList);
+	$('sectionFilters').addEventListener('click', (e) => {
+		const btn = e.target.closest('.chip[data-filter]');
+		if (!btn) return;
+		currentSectionFilter = btn.dataset.filter;
+		document.querySelectorAll('#sectionFilters .chip').forEach((c) => c.classList.toggle('active', c === btn));
+		renderEntryList();
+	});
+
+	$('newEntryBtn').onclick = () => openEntryModal(null);
+	$('closeEntryModalBtn').onclick = closeEntryModal;
+	$('cancelEntryBtn').onclick = closeEntryModal;
+	$('toggleEntryModeBtn').onclick = toggleEntryModalMode;
+	$('saveEntryBtn').onclick = saveEntryModal;
+	$('deleteInModalBtn').onclick = deleteEntryModal;
+	$('addParagraphBtn').onclick = () => {
+		entryForm.paragraphs.push([[{ op: null, words: [emptyWord('')] }, { op: '≠', words: [emptyWord('')] }]]);
+		activeWordLoc = { pi: entryForm.paragraphs.length - 1, ri: 0, gi: 0, wi: 0 };
+		renderEntryBuilder();
+		updateEntryPreview();
+	};
+	$('descInput').addEventListener('input', () => {
+		if (entryForm) entryForm.desc = $('descInput').value;
+		updateEntryPreview();
+	});
+	$('entryRawTextarea').addEventListener('input', updateEntryPreview);
+	$('entryPreview').addEventListener('click', (e) => {
+		const a = e.target.closest('a[data-href]');
+		if (a) { e.preventDefault(); playRepoAudio(a.dataset.href, a.dataset.hrefEx); }
+	});
+
+	// Quick insert buttons in raw tab and raw entry modal
+	$('rawTextarea').addEventListener('input', () => {
+		dirty = true;
+		updateBottomBar();
+	});
+	$('rawToolbar').addEventListener('click', (e) => {
+		const b = e.target.closest('button');
+		if (!b) return;
+		if (b.id === 'rawDictBtn') {
+			openAudioPicker({ mode: 'raw', textarea: $('rawTextarea') }, '');
+			return;
+		}
+		if (b.dataset.ins) insertAtCursor($('rawTextarea'), b.dataset.ins);
+		else if (b.dataset.pre !== undefined) {
+			wrapSelection($('rawTextarea'), b.dataset.pre, b.dataset.post || '');
+		}
+		dirty = true;
+		updateBottomBar();
+	});
+	$('entryRawPane').addEventListener('click', (e) => {
+		const b = e.target.closest('button');
+		if (!b) return;
+		if (b.id === 'entryRawDictBtn') {
+			openAudioPicker({ mode: 'raw', textarea: $('entryRawTextarea') }, '');
+			return;
+		}
+		if (b.dataset.erawIns) { insertAtCursor($('entryRawTextarea'), b.dataset.erawIns); updateEntryPreview(); }
+		else if (b.dataset.erawPre !== undefined) {
+			wrapSelection($('entryRawTextarea'), b.dataset.erawPre, b.dataset.erawPost || '');
+			updateEntryPreview();
+		}
+	});
+	$('entryFormPane').addEventListener('click', (e) => {
+		const b = e.target.closest('button[data-desc-pre]');
+		if (!b) return;
+		wrapSelection($('descInput'), b.dataset.descPre, b.dataset.descPost || '');
+		entryForm.desc = $('descInput').value;
+		updateEntryPreview();
+	});
+
+	// Audio picker events
+	$('closeAudioModalBtn').onclick = closeAudioPicker;
+	$('audioTabs').addEventListener('click', (e) => {
+		const b = e.target.closest('.chip[data-atab]');
+		if (b) switchAudioTab(b.dataset.atab);
+	});
+	let dictDebounce = null;
+	$('dictSearchInput').addEventListener('input', () => {
+		clearTimeout(dictDebounce);
+		dictDebounce = setTimeout(runDictSearch, 120);
+	});
+	$('dictIncludeExamples').addEventListener('change', async () => {
+		if ($('dictIncludeExamples').checked) await ensureDictExamplesLoaded();
+		runDictSearch();
+	});
+	$('existingSearchInput').addEventListener('input', runExistingSearch);
+
+	$('moeUrlInput').addEventListener('input', () => {
+		const m = $('moeUrlInput').value.match(/\/su\/(\d+)/);
+		if (m && !$('moeUrlFilename').value) {
+			$('moeUrlFilename').value = `moe-${m[1]}.mp3`;
+		}
+	});
+	$('applyUrlBtn').onclick = () => {
+		const url = $('moeUrlInput').value.trim();
+		const fn = ensureMp3Ext($('moeUrlFilename').value);
+		const reading = $('moeUrlReading').value.trim();
+		if (!/^https:\/\/sutian\.moe\.edu\.tw\//.test(url)) {
+			showToast('請貼上 https://sutian.moe.edu.tw/ 開頭的網址');
+			return;
+		}
+		if (!isSafeFilename(fn)) {
+			showToast('請輸入合法的目標檔名（例如 gian2-kiu3.mp3）');
+			return;
+		}
+		const m = url.match(/\/su\/(\d+)/);
+		const job = {
+			filename: fn,
+			entryId: m ? Number(m[1]) : null,
+			kind: 'word',
+			reading,
+			url,
+		};
+		applyAudioResult({ filename: fn, job, syllables: reading ? reading.split(/[-\s]+/).filter(Boolean) : [] });
+	};
+
+	$('uploadFileInput').addEventListener('change', () => {
+		const f = $('uploadFileInput').files && $('uploadFileInput').files[0];
+		if (!f) { $('uploadPreviewWrap').classList.add('hidden'); return; }
+		if (uploadObjectUrl) URL.revokeObjectURL(uploadObjectUrl);
+		uploadObjectUrl = URL.createObjectURL(f);
+		$('uploadPreviewAudio').src = uploadObjectUrl;
+		$('uploadPreviewWrap').classList.remove('hidden');
+		if (!$('uploadFilenameInput').value) {
+			$('uploadFilenameInput').value = ensureMp3Ext(f.name.replace(/\s+/g, '-'));
+		}
+	});
+	$('applyUploadBtn').onclick = () => {
+		const f = $('uploadFileInput').files && $('uploadFileInput').files[0];
+		if (!f) { showToast('請先選擇音檔'); return; }
+		const fn = ensureMp3Ext($('uploadFilenameInput').value);
+		if (!isSafeFilename(fn)) { showToast('請輸入合法的檔名'); return; }
+		const origExtMatch = f.name.match(AUDIO_EXT_RE);
+		const origExt = origExtMatch ? origExtMatch[0].toLowerCase() : '.mp3';
+		const inboxName = stripMp3Ext(fn) + origExt;
+		const reader = new FileReader();
+		reader.onload = () => {
+			const base64 = arrayBufferToBase64(reader.result);
+			stagedUploads[fn] = { inboxName, base64, size: f.size, file: f };
+			applyAudioResult({ filename: fn, job: null, syllables: [] });
+		};
+		reader.readAsArrayBuffer(f);
+	};
+
+	// Bottom bar
+	$('discardBtn').onclick = () => {
+		if (!confirm('確定放棄所有尚未發佈的修改與暫存音檔？')) return;
+		setBlocksFromText(baseEntriesText);
+		pendingJobs = {};
+		stagedUploads = {};
+		dirty = false;
+		clearDraft();
+		renderAll();
+		showToast('已還原為遠端版本');
+	};
+	$('publishBtn').onclick = publishToGitHub;
+
+	window.addEventListener('beforeunload', (e) => {
+		if (Object.keys(stagedUploads).length > 0) {
+			e.preventDefault();
+			e.returnValue = '';
+		}
+	});
+
+	// Close modals on backdrop tap
+	['entryModal', 'audioModal', 'settingsModal'].forEach((id) => {
+		$(id).addEventListener('click', (e) => {
+			if (e.target.id === id) {
+				if (id === 'entryModal') closeEntryModal();
+				else if (id === 'audioModal') closeAudioPicker();
+				else closeSettings();
+			}
+		});
+	});
+
+	// Init
+	updateConnDot();
+	loadRemoteData();
+})();
+</script>
+</body>
+</html>

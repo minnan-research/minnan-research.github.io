@@ -7,7 +7,6 @@
 	<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 	<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 	<link rel="manifest" href="site.webmanifest">
-	<!--<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=headphones">-->
 	<title>閩南語常見發音錯誤</title>
 	<style>
 		@font-face {
@@ -77,18 +76,17 @@
 			padding-left: 0.5em;
 			margin-top: -0.4em;
 		}
-		/*
-		#content a::after {
-			content: "\f01f";
-  			font-family: 'Material Symbols Outlined';
-			font-size: 70%;
-			color: #808080;
+		s-w.sp {
+			margin-right: 1.15em;
 		}
-		*/
-		.note { font-size: 85%; margin-left: 0.25em;}
+		.note {
+			font-size: 85%;
+			margin-left: 0.25em;
+			white-space: nowrap;
+		}
 		s-neq, s-eq {
 			font-family: "JetBrains Mono", monospace;
-			padding-left: 0.8em; padding-right: 0.8em
+			padding-left: 0.8em; padding-right: 0.8em;
 		}
 		s-neq { color: #4c4c4c; }
 		s-eq { color: #696969; }
@@ -97,10 +95,16 @@
 		s-c3, s-c3 + rt { color: #006300; }
 		s-c4, s-c4 + rt { color: #9620d3; }
 		s-c5, s-c5 + rt { color: #a04020; }
-		span::after, span::before, s-neq::after, s-neq::before, s-eq::after, s-eq::before, s-c1::after, s-c2::before, s-c2::after, s-c2::before, s-c3::after, s-c3::before, s-c4::after, s-c4::before, s-c5::after, s-c5::before { content: "\2060"; }
+		.note::after, .note::before, s-neq::after, s-neq::before, s-eq::after, s-eq::before, s-c1::after, s-c2::before, s-c2::after, s-c3::after, s-c3::before, s-c4::after, s-c4::before, s-c5::after, s-c5::before { content: "\2060"; }
 		rt { font-size: 0.75em; }
 		.desc rt { font-size: 0.7em; }
-		
+		.load-error {
+			line-height: 1.8;
+			color: #8b0000;
+			padding: 0.75em 1em;
+			border-left: 5px solid #8b0000;
+		}
+
 		@media (prefers-color-scheme: dark) {
 			html {
 				background-color: #0c0c0c;
@@ -131,485 +135,139 @@
 <hr>
 <audio id="audio"></audio>
 <div style="margin-bottom: 1.7em;">輸入關鍵字進行搜尋：<input type="text" id="searchBox"></div>
-<div id="content">
-<div>
-<p><a data-href="gian2-kiu3.wav"><ruby><s-c1>研</s-c1><rt>gián</rt></ruby>究</a>    <a data-href="gian2-thok8.wav"><ruby><s-c1>研</s-c1><rt>gián</rt></ruby>讀</a><wbr><s-neq>≠</s-neq><a data-href="gian5-gi2.wav"><ruby><s-c2>言</s-c2><rt>giân</rt></ruby>語</a><wbr><s-neq>≠</s-neq><a data-href="ian5-loo7.wav"><ruby><s-c3>沿</s-c3><rt>iân</rt></ruby>路</a>    <a data-href="ian5-koo3.wav"><ruby><s-c3>緣</s-c3><rt>iân</rt></ruby>故</a></p>
-<p><a data-href="long2-thok8.wav">朗<ruby><s-c1>讀</s-c1><rt>tho̍k</rt></ruby></a>    <a data-href="gian2-thok8.wav">研<s-c1>讀</s-c1></a>    <a data-href="uat8-thok8.wav">閱<s-c1>讀</s-c1></a><wbr><s-neq>≠</s-neq>中<a data-href="tok8.wav"><ruby><s-c2>毒</s-c2><rt>to̍k</rt></ruby></a>    <a data-href="long5-tok8.wav">狼<s-c2>毒</s-c2></a>    <a data-href="siat-tok8.wav">褻<s-c2>瀆</s-c2></a></p>
-<p class="desc">「研讀」的「研」，發音應該跟「研究」的「研」一樣。<br>而「讀」的聲母則是 ㄊ&nbsp;[th]，不是 ㄉ&nbsp;[t]，讀錯就會變成「毒」或「瀆」。例如「朗讀」常誤讀成「攏毒」。又例如「細讀」這個國語詞組，如果照字讀又讀錯音，就會很像「褻瀆」。</p>
-</div>
-<div>
-<p><a data-href="tsong5-pai3.wav"><s-c1>崇</s-c1>拜</a>    <s-c1>崇</s-c1>高<wbr><s-neq>≠</s-neq><a data-href="tsiong5-lai5.wav"><s-c2>從</s-c2>來</a><br>尊<a data-href="tsong5.wav"><s-c1>崇</s-c1></a><wbr><s-neq>≠</s-neq>遵<a data-href="tsiong5.wav"><s-c2>從</s-c2></a></p>
-<p class="desc">近來常聽到「崇」被誤讀成「從」，可能是因為國語的發音相同導致。但兩者音義皆不同，若讀錯則意思改變，例如「尊崇」讀錯就變成「遵從」了。</p>
-</div>
-<div>
-<p><a data-href="khuan5-lik8.wav">權<s-c1>力</s-c1></a>    農<s-c1>曆</s-c1>    經<s-c1>歷</s-c1><wbr><s-neq>≠</s-neq><a data-href="khuan5-li7.wav">權<s-c2>利</s-c2></a><wbr><s-neq>≠</s-neq><a data-href="kian3-lip8.wav">建<s-c3>立</s-c3></a><wbr><s-neq>≠</s-neq><a data-href="loo5-le7.wav">奴<s-c4>隸</s-c4></a>    美<s-c4>麗</s-c4></p>
-<p class="desc">要小心不要把「權力」和「權利」搞混了，兩者的閩南語發音是不同的，意思也大不相同。例如：「你無權力審判別人。」「伊有權利受著公正的審判。」「伊有權利家己做決定；你無權力替伊做決定。」</p>
-</div>
-<div>
-<p>呼<a data-href="tiau3.wav"><s-c1>召</s-c1></a>    <a data-href="ting-tiau3.wav">徵<s-c1>召</s-c1></a>    拖<a data-href="tiau3.wav"><s-c1>吊</s-c1></a><wbr><s-neq>≠</s-neq><a data-href="hoo5-tsio.mp3">胡<s-c2>椒</s-c2></a><wbr><s-neq>≠</s-neq><a data-href="tiau.wav"><s-c3>刁</s-c3></a><wbr><s-neq>≠</s-neq>絕<a data-href="tsiau.wav"><s-c4>招</s-c4></a><br><a data-href="tiau3-tsip8.wav"><s-c1>召</s-c1>集</a>    呼<a data-href="tiau3-.wav"><s-c1>召</s-c1></a>罪人    <a data-href="tiau3-tshia.wav"><s-c1>吊</s-c1>車</a><wbr><s-neq>≠</s-neq><a data-href="tsio-kiann2-sai3.wav"><s-c2>招</s-c2>囝婿</a><wbr><s-neq>≠</s-neq><a data-href="tiau-ti5.wav"><s-c3>刁</s-c3>持</a><wbr><s-neq>≠</s-neq><a data-href="tsiau-thai7.wav"><s-c4>招</s-c4>待</a></p>
-<p class="desc">「召」這個字常被誤讀成「招」、「刁」或其他的發音，它正確的發音跟「吊」一樣。<br>其實這個字並不少見，例如兵單或召集令，台語就是「召單」，望遠鏡就是「<a data-href="tiau3-kiann3.mp3">召鏡</a>」，把畫面拉近放大會說「畫面召近」。還有皇帝「召見」，「<a data-href="tiau3-khui.mp3">召開</a>」記者會等等。<br>此外，國語的「<ruby>召<rt>ㄓㄠˋ</rt></ruby>」跟「<ruby>招<rt>ㄓㄠ</rt></ruby>」發音也是不同的，不少人也會讀錯。</p>
-</div>
-<div>
-<p><a data-href="to7-su.wav"><s-c1>導</s-c1>師</a>    <s-c1>導</s-c1>遊    領<s-c1>導</s-c1>權<wbr><s-eq>=</s-eq><s-c1>道</s-c1>路<wbr><s-neq>≠</s-neq><s-c2>倒</s-c2>店<br>教<a data-href="to7.wav"><s-c1>導</s-c1></a>    傳<s-c1>道</s-c1><wbr><s-neq>≠</s-neq>跋<s-c2>倒</s-c2><br><a data-href="po3-to7.wav">報<s-c1>導</s-c1></a><wbr><s-neq>≠</s-neq><a data-href="po3-to3.wav">報<s-c3>到</s-c3></a></p>
-<p class="desc">「教導」有時會誤讀為「教倒」，把人「教倒」是不好的。</p>
-</div>
-<div>
-<p><a data-href="thuan5-to7.wav"><s-c1>傳</s-c1>道</a>    <a data-href="thuan5-suat.wav"><s-c1>傳</s-c1>說</a>    <s-c1>傳</s-c1>染<wbr><s-neq>≠</s-neq><s-c2>攢</s-c2>便便<br><s-c1>傳</s-c1>餅及酒<wbr><s-neq>≠</s-neq><s-c2>攢</s-c2>餅及酒<span class="note">(準備)</span></p>
-<p class="desc">「傳」的閩南語發音是 ㄊㄨㄢˇ，近年來大眾常受台灣國語的發音影響，而讀成 ㄘㄨㄢˇ 。但是這樣會變成另外一個字：「攢便便」的「攢」。<br>舉個例：「傳餅及酒」如果讀錯，就變成「攢<small>(準備)</small>餅及酒」，意思跑掉了。</p>
-</div>
-<div>
-<p><a data-href="si7-huan7.wav"><s-c1>示</s-c1>範</a>    <s-c1>示</s-c1>威<wbr><s-neq>≠</s-neq><a data-href="su7-bu7.wav"><s-c2>事</s-c2>務</a>    <s-c2>士</s-c2>兵</p>
-<p class="desc">「<strong>示</strong>範」可能受到國語同音字影響，常誤讀為「<strong>事</strong>範 / <strong>士</strong>範」。應該跟「<strong>示</strong>威抗議」一樣才對。</p>
-</div>
-<div>
-<p><a data-href="su7-but8.wav">事<s-c1>物</s-c1></a>    動<s-c1>物</s-c1><wbr><s-neq>≠</s-neq><a data-href="su7-bu7.wav">事<s-c2>務</s-c2></a>    任<s-c2>務</s-c2></p>
-<p class="desc">「事<strong>物</strong>」常有人誤讀為「事<strong>務</strong>」。可能因為國語發音相同不小心口誤了。</p>
-</div>
-<div>
-<p>敬<a data-href="ui3.wav"><ruby><s-c1>畏</s-c1><rt>uì</rt></ruby></a>    安<s-c1>慰</s-c1><wbr><s-neq>≠</s-neq>礙<ruby><s-c2>胃</s-c2><rt>uī</rt></ruby><br>敬<s-c1>畏</s-c1>⁠◻◻    驚<s-c1>畏</s-c1>人    <a data-href="ui3-kuann5.wav"><s-c1>畏</s-c1>寒</a><wbr><s-neq>≠</s-neq><s-c2>為</s-c2>什麼    <a data-href="ui7-khau2.wav"><s-c2>胃</s-c2>口</a></p>
-<p class="desc">「敬<strong>畏</strong>⁠◻◻」常有人誤讀為「敬<strong>為</strong>⁠◻◻」，可想想「<strong>畏</strong>寒」的發音。</p>
-</div>
-<div>
-<p><a data-href="i7-gian5.wav"><ruby><s-c1>預</s-c1><rt>ī/ū</rt></ruby>言</a>    <ruby><s-c1>預</s-c1><rt>ī/ū</rt></ruby>告<wbr><s-neq>≠</s-neq><ruby><s-c2>寓</s-c2><rt>gū</rt></ruby>言<wbr><s-neq>≠</s-neq><ruby><s-c3>義</s-c3><rt>gī</rt></ruby>人</p>
-<p class="desc">「預言」的「預 ī/ū」，並沒有濁音 g，如果讀成 gū，就會變成「<ruby>寓<rt>gū</rt></ruby>言」，意思完全不同了，真實的變成虛構的。</p>
-</div>
-<div>
-<p><a data-href="kok-lang5.wav"><ruby><s-c1>各</s-c1><rt>kok</rt></ruby>人</a>    <s-c1>各</s-c1>位<wbr><s-neq>≠</s-neq><a data-href="ko3-jin5.wav"><ruby><s-c2>個</s-c2><rt>koh</rt></ruby>人</a>    <s-c2>個</s-c2>性<br><s-c1>各</s-c1>種<ruby><s-c1>各</s-c1><rt>kok</rt></ruby>樣<wbr><s-neq>≠</s-neq><a data-href="koh-iunn7.wav"><ruby><s-c2>各</s-c2><rt>koh</rt></ruby>樣</a></p>
-<p class="desc">「各人」和「個人」也是常常讀音會互相搞混的詞語，但意思是有很大差別的。例如：「各人造業各人擔」，「這是我個人的見解」。<br>「各樣」是身體有異樣的意思。</p>
-</div>
-<div>
-<p>保<s-c1>庇</s-c1>    <a data-href="pi3-iu7.wav"><s-c1>庇</s-c1>佑</a>    <s-c1>庇</s-c1>護所<wbr><s-neq>≠</s-neq><s-c2>避</s-c2>雨所    <s-c2>避</s-c2>難    <s-c2>避</s-c2>免</p>
-<p class="desc">「庇」的聲母是 ㄅ，不是 ㄆ。「保庇」沒有人會讀錯，但「庇護所」的「庇」常被誤讀成國語的「屁」，或者是跟「避難所」搞混而亂讀成「避護所」。</p>
-</div>
-<div>
-<p><a data-href="kiong5-pik.wav">強<s-c1>迫</s-c1></a>    <a data-href="kiong5-pik.wav">強<s-c1>逼</s-c1></a><wbr><s-neq>≠</s-neq><a data-href="khi3-phik.mp3">氣<s-c2>魄</s-c2></a><br><a data-href="pik-hai7.wav"><s-c1>迫</s-c1>害</a>    <a data-href="pik-kin7.wav"><s-c1>迫</s-c1>近</a>    <a data-href="pik-kin7.wav"><s-c1>逼</s-c1>近</a><wbr><s-neq>≠</s-neq><a data-href="phik-lik8.wav"><s-c2>魄</s-c2>力</a></p>
-<p class="desc">閩南語的「迫」基本上跟「逼」同音<small>（聲母 ㄅ）</small>，意義也相近。跟「氣魄」的「魄」<small>（聲母 ㄆ）</small>發音並不同。</p>
-</div>
-<div>
-<p>考<ruby><s-c1>慮</s-c1><rt>lī/lū</rt></ruby>    憂<s-c1>慮</s-c1>    掛<s-c1>慮</s-c1><wbr><s-neq>≠</s-neq><a data-href="huat-lut8.mp3">法<ruby><s-c2>律</s-c2><rt>lu̍t</rt></ruby></a><wbr><s-eq>=</s-eq><a data-href="hau7-lut8.mp3">效<ruby><s-c2>率</s-c2><rt>lu̍t</rt></ruby></a></p>
-<p class="desc">不少人會把「憂慮」的「慮」讀成法律的「律」，但奇妙的是「考慮」則沒有人會讀錯。看來是因為台語極少會說「憂慮」這個詞，通常會說「操煩」。<br>另外，「法<strong>律</strong>&nbsp;lu̍t」是短促音第8調，由於北部腔第8調的音高接近第7調，如果「律&nbsp;lu̍t」沒有發好短促音，就會變成「法<strong>慮</strong>&nbsp;lū」。電視上年輕一代演員就常出現此現象。</p>
-</div>
-<div>
-<p><a data-href="kiu3-tsing3.wav"><s-c1>糾</s-c1>正</a>    <a data-href="kiu3-tua3.mp3"><s-c1>糾</s-c1>帶</a><span class="note">(鬆緊帶)</span>    <a data-href="kiu3-hun.mp3"><s-c1>糾</s-c1>紛</a><wbr><s-eq>=</s-eq><s-c1>救</s-c1>人<wbr><s-neq>≠</s-neq><a data-href="kiu-tsui2.mp3"><s-c2>勼</s-c2>水</a><span class="note">(縮水)</span></p>
-<p class="desc">「<strong>糾</strong>正」常被誤讀為「勼水」的「勼」，正確發音可以參考「<strong>糾</strong>帶」、「<strong>糾</strong>紛」。</p>
-</div>
-<div>
-<p>敬<s-c1>奉</s-c1>⁠◻◻<wbr><s-eq>=</s-eq><s-c1>奉</s-c1>⁠◻◻⁠的名<wbr>    <a data-href="hong7-te5.wav"><s-c1>奉</s-c1>茶</a>    <a data-href="hong7-hian3.wav"><s-c1>奉</s-c1>獻</a></p>
-<p class="desc">不常用的詞語常會受國語音調影響，例如「敬<strong>奉</strong>⁠◻◻」、「<strong>奉</strong>獻」就常受國語影響讀成國語的四聲。可參考其他常用詞調整讀音。</p>
-</div>
-<div>
-<p><a data-href="te7-sann-tsiunn.wav" data-href-ex="tsiong.wav">第三<s-c1>章</s-c1></a>    文<s-c1>章</s-c1><wbr><s-neq>≠</s-neq>緊<s-c2>張</s-c2>    一<s-c2>張</s-c2></p>
-<p class="desc">第幾章的「章」，應該跟文章的「章」一樣發音，不少人會誤讀成幾張紙的「張」。</p>
-</div>
-<div>
-<p>第一<a data-href="tsat.wav"><ruby><s-c1>節</s-c1><rt>tsat</rt></ruby></a><wbr><s-eq>=</s-eq>關<s-c1>節</s-c1><br>一<ruby><s-c1>節</s-c1><rt>tsat</rt></ruby>經文<wbr>    一<ruby><s-c1>節</s-c1><rt>tsat</rt></ruby>甘蔗<wbr><s-neq>≠</s-neq>一<ruby><s-c2>節</s-c2><rt>tsiat</rt></ruby>課</p>
-<p class="desc">「節」這個字用做單位時，有兩種發音：「一節甘蔗」的 tsat 以及「一節課」的 tsiat。差別是：tsat 是用在物品，tsiat 是用在時間。「節」用在經文的單位時，傳統習慣上是讀 <a data-href="tsat.wav">tsat</a>。</p>
-</div>
-<div>
-<p><s-c1>誘</s-c1>拐<wbr><s-eq>=</s-eq><s-c1>友</s-c1>情<br><a data-href="in2-iu2.wav" data-href-ex="in2-iu2-ex.wav">引<s-c1>誘</s-c1></a><wbr><s-eq>=</s-eq>朋<s-c1>友</s-c1><wbr><s-neq>≠</s-neq>白<s-c2>柚</s-c2><wbr><s-neq>≠</s-neq>手路真<s-c3>幼</s-c3></p>
-<p class="desc">「誘」跟「友」同音。從「<strong>誘</strong>拐」跟「<strong>友</strong>情」即可知。「引<strong>誘</strong>」因大眾不熟悉這個詞，常誤讀為「引<strong>柚</strong>」或「引<strong>幼</strong>」。</p>
-</div>
-<div><p>審<a data-href="tshat.wav"><s-c1>察</s-c1></a>    觀<s-c1>察</s-c1>    省<a data-href="tshat.wav"><s-c1>察</s-c1></a><wbr><s-neq>≠</s-neq><a data-href="sim2-tsa.wav">審<s-c2>查</s-c2></a>    調<s-c2>查</s-c2></p></div>
-<div><p>順<s-c1>服</s-c1>主人    <s-c1>服</s-c1>從<wbr><s-neq>≠</s-neq>祝<s-c2>福</s-c2>新人<wbr>    <s-c2>福</s-c2>氣    <a data-href="hok-im.wav"><s-c2>福</s-c2>音</a></p></div>
-<div>
-<p><a data-href="loo2-lik8.mp3">努<s-c1>力</s-c1></a><wbr><s-neq>≠</s-neq><a data-href="loo2-lat8.mp3">勞<s-c2>力</s-c2></a><span class="note">(謝謝)</span></p>
-<p class="desc">「力」這個字有兩種發音，用在不同的詞有各自固定習慣的發音，如果搞混了就可能像這個例子，變成不同的意思。</p>
-</div>
-<div>
-<p><a data-href="sin--siong7.wav"><s-c1>身上</s-c1></a><wbr><s-neq>≠</s-neq><s-c2>神像</s-c2></p>
-<p class="desc">「身上」一般習慣的讀法是「身」讀原調，類似「<strong>身</strong>騎白馬」這樣的讀法。這沒有絕對的規定。但是如果「身」變調的話，就會跟「神像」同音。</p>
-</div>
-<div><p><a data-href="sin--ui5.wav"><s-c1>身為</s-c1></a><wbr><s-neq>≠</s-neq><s-c2>成為</s-c2></p></div>
-<div>
-<p><a data-href="ling2-siu3.wav">領<ruby><s-c1>袖</s-c1><rt>siù</rt></ruby></a>    幼<s-c1>秀</s-c1>    <a data-href="ia2-siu3.wav">野<ruby><s-c1>獸</s-c1><rt>siù</rt></ruby></a><wbr><s-neq>≠</s-neq>夭<ruby><s-c2>壽</s-c2><rt>siū</rt></ruby>    鳥仔<s-c2>岫</s-c2><span class="note">(鳥巢)</span></p>
-<p class="desc">「野獸」常被誤讀為「野壽」，聽起來像「夭壽」。「領<strong>袖</strong>」也常被誤讀成「壽」或「岫」。</p>
-</div>
-<div>
-<p><a data-href="siat-tok8.wav" data-href-ex="siat-tok8 siong7-te3.wav"><ruby><s-c1>褻</s-c1><rt>siat</rt></ruby>瀆</a>    <s-c1>設</s-c1>局<wbr><s-neq>≠</s-neq><ruby><s-c2>謝</s-c2><rt>siā</rt></ruby>禮</p>
-<p class="desc">「褻瀆」常被誤讀為「謝瀆」。</p>
-</div>
-<div><p><a data-href="lau7-siap8.mp3">漏<s-c1>洩</s-c1></a><wbr><s-neq>≠</s-neq>多<s-c2>謝</s-c2></p></div>
-<div><p><a data-href="suan-poo3.wav">宣<s-c1>佈</s-c1></a><wbr><s-neq>≠</s-neq>通<a data-href="po3.mp3"><s-c2>報</s-c2></a></p></div>
-<div><p><a data-href="jim7-bing7.wav">任<ruby><s-c1>命</s-c1><rt>bīng</rt></ruby></a>    誡<s-c1>命</s-c1><wbr><s-neq>≠</s-neq><a data-href="jin7-mia7.wav">認<ruby><s-c2>命</s-c2><rt>miā</rt></ruby></a></p></div>
-<div>
-<p><a data-href="tse3-tsok.wav">製<ruby><s-c1>作</s-c1><rt>tsok</rt></ruby></a>    發<s-c1>作</s-c1>    創<s-c1>作</s-c1><wbr><s-neq>≠</s-neq><a data-href="tse3-tso7.wav">製<ruby><s-c2>造</s-c2><rt>tsō</rt></ruby></a>    創<s-c2>造</s-c2><wbr><s-neq>≠</s-neq><a data-href="tsing3-tsoh.wav">種<ruby><s-c3>作</s-c3><rt>tsoh</rt></ruby></a>    <s-c3>作</s-c3>穡</p>
-<p class="desc">「製作」跟「製造」音與義皆不同。比如一部電影是用心「製作」的，不是大量「製造」的。因此小心勿把「製作」誤讀成「製造」。</p>
-</div>
-<div>
-<p><a data-href="kiam3.wav"><s-c1>劍</s-c1></a><wbr><s-neq>≠</s-neq>弓<a data-href="tsinn3.wav"><s-c2>箭</s-c2></a>    <s-c2>糋</s-c2>雞排的<s-c2>糋</s-c2></p>
-<p class="desc">「劍」跟「箭」國語發音相同，閩南語卻不同，小心不要讀錯囉。</p>
-</div>
-<div>
-<p><a data-href="phing5-lun7.wav"><ruby><s-c1>評</s-c1><rt>phîng</rt></ruby>論</a>    <s-c1>評</s-c1>估    批<ruby><s-c1>評</s-c1><rt>phîng</rt></ruby><wbr><s-neq>≠</s-neq><ruby><s-c2>平</s-c2><rt>pîng</rt></ruby>安</p>
-<p class="desc">「評」的聲母跟國語一樣是 ㄆ，不是 ㄅ。「評論」常誤讀成「平論」。</p>
-</div>
-<div><p>改<ruby><s-c1>進</s-c1><rt>tsìn</rt></ruby><wbr><s-neq>≠</s-neq>無<ruby><s-c2>盡</s-c2><rt>tsīn</rt></ruby><wbr><s-neq>≠</s-neq>親<ruby><s-c3>近</s-c3><rt>kīn/kūn</rt></ruby><wbr><s-neq>≠</s-neq>監<ruby><s-c4>禁</s-c4><rt>kìm</rt></ruby><wbr><s-neq>≠</s-neq>受<ruby><s-c5>浸</s-c5><rt>tsìm</rt></ruby></p></div>
-<div><p><a data-href="tshiok-tsin3 ho5-bok8.wav">促<s-c1>進</s-c1>和睦</a><wbr>    <a data-href="tshiok-tsin3-ex.wav">促<s-c1>進</s-c1>胃腸運動</a><wbr>    <s-c1>進</s-c1>步<wbr><s-neq>≠</s-neq><s-c2>盡</s-c2>量</p></div>
-<div>
-<p>親<s-c1>近</s-c1>⁠◻◻<wbr>    將<s-c1>近</s-c1>一千萬<wbr>    <s-c1>近</s-c1>視</p>
-<p class="desc">「親<strong>近</strong>⁠◻◻」有時音調會受國語影響，誤讀成國語的四聲。正確發音應該跟「<strong>近</strong>視」一樣。</p>
-</div>
-<div>
-<p><a data-href="sit8-tsian7.wav">實<s-c1>踐</s-c1></a>    臭<s-c1>賤</s-c1>    手<s-c1>賤</s-c1><wbr><s-neq>≠</s-neq>改<s-c2>建</s-c2>    意<s-c2>見</s-c2><wbr><s-neq>≠</s-neq><a data-href="thui-tsian3.wav">推<s-c3>薦</s-c3></a>    挑<s-c3>戰</s-c3></p>
-<p class="desc">「實<strong>踐</strong>」常誤讀為「實<strong>建/見</strong>」或「實<strong>薦</strong>」。因為這幾個字國語同音，不小心會搞混。</p>
-</div>
-<div><p><a data-href="koo-thong.wav"><ruby><s-c1>溝</s-c1><rt>koo</rt></ruby>通</a><wbr><s-neq>≠</s-neq><ruby><s-c2>交</s-c2><rt>kau</rt></ruby>通</p></div>
-<div>
-<p>以賽<a data-href="a.wav"><s-c1>亞</s-c1></a><wbr>    馬利<a data-href="a.wav"><s-c1>亞</s-c1></a>    烏西<a data-href="a.wav"><s-c1>亞</s-c1></a><wbr><s-neq>≠</s-neq><a data-href="bun5-nga2.wav">文<s-c2>雅</s-c2></a>    西番<s-c2>雅</s-c2>    烏西<s-c2>雅</s-c2></p>
-<p class="desc">「亞」和「雅」也是經常會搞混的兩個字。</p>
-</div>
-<div><p><a data-href="soo2-i2.mp3"><s-c1>所</s-c1>以</a>    <s-c1>所</s-c1>羅門    <s-c1>所</s-c1>多瑪<wbr><s-neq>≠</s-neq><s-c2>鎖</s-c2>門    <s-c2>瑣</s-c2>珥</p></div>
-<div>
-<p>所羅<a data-href="bun5.wav"><s-c1>門</s-c1></a>    專<a data-href="bun5.wav"><s-c1>門</s-c1></a><wbr><s-neq>≠</s-neq>開<s-c2>門</s-c2><br><s-c1>門</s-c1>徒<wbr><s-eq>=</s-eq><s-c1>文</s-c1>章</p>
-<p class="desc">小心不要把「所羅門」讀成「鎖⁠◻⁠門」了。「門」有分文讀音及白讀音，人名應該用文讀音，跟「文」一樣發音。</p>
-</div>
-<div><p>約<a data-href="han7.wav"><ruby><s-c1>翰</s-c1><rt>hān</rt></ruby></a><wbr><s-neq>≠</s-neq><a data-href="tua7-han3.mp3">大<ruby><s-c2>漢</s-c2><rt>hàn</rt></ruby></a></p></div>
-<div><p><ruby><s-c1>路</s-c1><rt>lōo</rt></ruby>加<wbr><s-neq>≠</s-neq><ruby><s-c2>錄</s-c2><rt>lo̍k</rt></ruby>音</p></div>
-<div><p><s-c1>呂</s-c1>底亞    <s-c1>呂</s-c1>布    <s-c1>呂</s-c1>洞賓<wbr><s-neq>≠</s-neq><s-c2>旅</s-c2>行</p></div>
-<div>
-<p>哈巴<a data-href="kok.wav"><s-c1>谷</s-c1></a>    山<s-c1>谷</s-c1>    五<s-c1>榖</s-c1><wbr><s-neq>≠</s-neq>講<s-c2>古</s-c2>    七<s-c2>股</s-c2></p>
-<p class="desc">經常有人會把「谷」誤讀成「古」，看來是受到國語同音的影響。</p>
-</div>
-<div><p>約<a data-href="sik.wav"><s-c1>瑟</s-c1></a>    彩<s-c1>色</s-c1><wbr><s-neq>≠</s-neq>饒<s-c2>赦</s-c2><wbr><s-neq>≠</s-neq><s-c3>澀</s-c3></p></div>
-<div><p><a data-href="kiam2-sik.wav">檢<s-c1>索</s-c1></a><wbr><s-neq>≠</s-neq><a data-href="suann3-soh.mp3">線<s-c2>索</s-c2></a></p></div>
-<div><p>拿<s-c1>但</s-c1>業<wbr><s-eq>=</s-eq><s-c1>但</s-c1>是</p></div>
-<div><p>約<s-c1>旦</s-c1>河<wbr><s-eq>=</s-eq>文<s-c1>旦</s-c1>柚</p></div>
-<div>
-<p>創世<a data-href="ki3.wav"><s-c2>記</s-c2></a>    利未<a data-href="ki3.wav"><s-c2>記</s-c2></a>    筆<s-c2>記</s-c2><wbr><s-neq>≠</s-neq><a data-href="se3-ki2.wav">世<s-c3>紀</s-c3></a>    年<s-c3>紀</s-c3></p>
-<p class="desc">「創世記」的「記」可能是受國語的「<ruby>記<rt>ㄐㄧˋ</rt></ruby>」或是「世紀」的發音影響，常有人誤讀為國語的 4 聲，正確發音應該跟其他書名一樣。</p>
-</div>
-<div><p>使徒行<a data-href="tuan7.wav"><s-c1>傳</s-c1></a><wbr><s-eq>=</s-eq>不<s-c1>斷</s-c1></p></div>
-<div><p><ruby><s-c1>箴</s-c1><rt>tsim</rt></ruby>言<wbr><s-eq>=</s-eq><s-c1>斟</s-c1>酌</p></div>
-<div><p>腓立<a data-href="pi2.wav"><ruby><s-c1>比</s-c1><rt>pí</rt></ruby></a><wbr><s-neq>≠</s-neq><a data-href="pit.wav"><ruby><s-c2>筆</s-c2><rt>pit</rt></ruby></a><wbr><s-neq>≠</s-neq>威士<s-c3>比</s-c3><br>巴<s-c1>比</s-c1>倫    <s-c1>比</s-c1>較<wbr><s-neq>≠</s-neq><s-c2>筆</s-c2>記    <s-c2>必</s-c2>巡<span class="note">(裂縫)</span></p></div>
-<div><p>以<ruby><s-c1>弗</s-c1><rt>hut</rt></ruby>所<wbr><s-neq>≠</s-neq><ruby><s-c2>佛</s-c2><rt>hu̍t/pu̍t</rt></ruby>教</p></div>
-<div><p>歷代<s-c1>志</s-c1>下    <s-c1>志</s-c1>願<wbr><s-neq>≠</s-neq>列王<s-c2>記</s-c2>下    <s-c2>記</s-c2>錄</p></div>
-<div><p>撒<s-c1>督</s-c1><wbr><s-eq>=</s-eq>基<s-c1>督</s-c1></p></div>
-<div>
-<p>以<a data-href="so3.wav"><ruby><s-c1>掃</s-c1><rt>sò</rt></ruby></a><span class="note">[文音]</span><wbr><s-eq>=</s-eq>糞<s-c1>埽</s-c1><wbr><s-neq>≠</s-neq>摒<s-c2>掃</s-c2><wbr><s-neq>≠</s-neq><s-c3>嫂</s-c3>    <s-c3>鎖</s-c3><br><s-c1>掃</s-c1>羅<wbr><s-eq>=</s-eq>糞<s-c1>埽</s-c1>桶</p>
-<p class="desc">這裡舉出的是正音讀法，但「以掃」許多人俗唸做「以索」（線索的「索」），「掃羅」則俗唸做「鎖羅」。</p>
-</div>
-<div><p>摩<s-c1>押</s-c1><wbr><s-eq>=</s-eq>血<s-c1>壓</s-c1><wbr><s-neq>≠</s-neq><s-c2>鴨</s-c2></p></div>
-<div><p>以<ruby><s-c1>撒</s-c1><rt>sat</rt></ruby><wbr><s-eq>=</s-eq>塗<s-c1>虱</s-c1>    狗<s-c1>蝨</s-c1></p></div>
-<div><p><ruby><s-c1>敘</s-c1><rt>sū</rt></ruby>利亞<wbr><s-eq>=</s-eq><s-c1>事</s-c1>先<wbr><s-neq>≠</s-neq><ruby><s-c2>旭</s-c2><rt>hiok</rt></ruby></p></div>
-<div>
-<p>拉<a data-href="kiat.mp3"><ruby><s-c1>吉</s-c1><rt>kiat</rt></ruby></a>    哈米<ruby><s-c1>吉</s-c1><rt>kiat</rt></ruby>多頓<wbr><s-neq>≠</s-neq>攻<a data-href="kik.wav"><ruby><s-c2>擊</s-c2><rt>kik</rt></ruby></a><wbr><s-neq>≠</s-neq>第一<a data-href="tsip8.mp3"><ruby><s-c3>集</s-c3><rt>tsi̍p</rt></ruby></a><wbr><s-neq>≠</s-neq><a data-href="i2-kip8.mp3">以<ruby><s-c4>及</s-c4><rt>ki̍p</rt></ruby></a>    普<ruby><s-c4>及</s-c4><rt>ki̍p</rt></ruby></p>
-<p class="desc">這幾個字國語都是ㄐㄧˊ，台語發音卻都不同。</p>
-</div>
-<div><p>攻<a data-href="kik.wav"><s-c1>擊</s-c1></a>    感<s-c1>激</s-c1>    改<s-c1>革</s-c1>    歌<a data-href="kik.wav"><s-c1>革</s-c1></a><wbr><s-neq>≠</s-neq>品<s-c2>格</s-c2></p></div>
-<div><p><ruby><s-c1>潔</s-c1><rt>kiat</rt></ruby>淨    <s-c1>結</s-c1>論<wbr><s-neq>≠</s-neq><ruby><s-c2>節</s-c2><rt>tsiat</rt></ruby>目</p></div>
-<div><p>潔<ruby><s-c1>淨</s-c1><rt>tsīng</rt></ruby>    安<s-c1>靜</s-c1><wbr><s-neq>≠</s-neq><a data-href="sio-king7.wav">相<ruby><s-c2>楗</s-c2><rt>kīng</rt></ruby></a><wbr><s-neq>≠</s-neq>保<ruby><s-c3>證</s-c3><rt>tsìng</rt></ruby></p></div>
-<div><p><a data-href="u7-lat8.wav"><s-c1>有</s-c1>力</a><wbr><s-neq>≠</s-neq><a data-href="iu2-li7.wav"><s-c2>有</s-c2>利</a></p></div>
-<div><p>讀萬<s-c1>卷</s-c1>書    第二<a data-href="kuan3.wav" data-href-ex="te7-ji7 kuan3.mp3"><s-c1>卷</s-c1></a><span class="note">(文書)</span><wbr><s-neq>≠</s-neq><a data-href="tsit8 kng2 ue7-sing-tsua2.mp3">一<s-c2>卷</s-c2>衛生紙</a>    雞卵<s-c2>卷</s-c2></p></div>
-<div>
-<div><p><a data-href="lue7-iong5.wav">內<ruby><s-c1>容</s-c1><rt>iông</rt></ruby></a>    <a data-href="iong5-in2.mp3"><s-c1>容</s-c1>允</a>    <a data-href="iong5-i7.wav"><s-c1>容</s-c1>易</a><wbr><s-neq>≠</s-neq><a data-href="liong5.wav"><ruby><s-c2>龍</s-c2><rt>liông</rt></ruby></a><wbr><s-neq>≠</s-neq><a data-href="ing5.wav"><ruby><s-c3>榮</s-c3><rt>îng</rt></ruby></a>    <s-c3>閒</s-c3></p></div>
-<p><a data-href="iong5-i7.wav">容<ruby><s-c1>易</s-c1><rt>ī</rt></ruby></a>    差<ruby><s-c1>異</s-c1><rt>ī</rt></ruby><wbr><s-neq>≠</s-neq>龍<ruby><s-c2>椅</s-c2><rt>í</rt></ruby><wbr><s-neq>≠</s-neq>佮<ruby><s-c3>意</s-c3><rt>ì</rt></ruby><wbr><s-neq>≠</s-neq><a data-href="hue5-ik.wav">回<ruby><s-c4>憶</s-c4><rt>ik</rt></ruby></a>    一<s-c4>億</s-c4></p>
-<p class="desc">「容易」許多人受國語發音影響而讀成「龍椅」，兩個字都讀錯了。</p>
-</div>
-<div>
-<p>短<a data-href="tsiam7.wav"><s-c1>暫</s-c1></a><wbr><s-neq>≠</s-neq><a data-href="te2-tsam7.wav" data-href-ex="te2-tsam7-ex.wav">短<s-c2>站</s-c2></a><span class="note">(短程)</span></p>
-<p class="desc">「暫」跟「站」的發音是不同的。如果要照字讀「短暫」，要小心讀成「短站」。但「站」也有時間的意思，如「這站仔」，因此也有人用「短站」來表示短時間的意思。不過，根據教育部辭典，「短站」是短程、短途的意思。</p>
-</div>
-<div><p><a data-href="phing5-koo2.mp3">評<s-c1>估</s-c1></a><wbr><s-neq>≠</s-neq><a data-href="bu5-koo.mp3">無<s-c2>辜</s-c2></a><br><a data-href="koo2-ke3.mp3"><s-c1>估</s-c1>價</a>    評<s-c1>估</s-c1>損失<wbr><s-neq>≠</s-neq><a data-href="koo-hu7.mp3"><s-c2>辜</s-c2>負</a></p></div>
-<div><p><a data-href="kuan2-hat.wav">管<ruby><s-c1>轄</s-c1><rt>hat</rt></ruby></a>    哥<s-c1>轄</s-c1><wbr><s-neq>≠</s-neq><ruby><s-c2>縖</s-c2><rt>hâ</rt></ruby>皮帶</p></div>
-<div>
-<p><a data-href="tsng-thann7.wav">妝<ruby><s-c1>娗</s-c1><rt>thānn</rt></ruby></a><wbr><s-neq>≠</s-neq><a data-href="phoo5-thann2.wav">扶<s-c2>挺</s-c2></a><wbr><s-neq>≠</s-neq><ruby><s-c3>疊</s-c3><rt>tha̍h</rt></ruby><wbr><s-neq>≠</s-neq><ruby><s-c4>塔</s-c4><rt>thah</rt></ruby></p>
-<p class="desc">「妝娗」的「娗」因為幾乎沒有同音的字，所以不容易讀，常被誤讀為「妝塔」或「妝疊」。請點一下聽發音。</p>
-</div>
-<div><p><s-c1>絆</s-c1>腳石    <a data-href="tinn5-kha-puann3-tshiu2.wav">纏跤<s-c1>絆</s-c1>手</a><wbr><s-eq>=</s-eq><s-c1>半</s-c1>路    <s-c1>半</s-c1>暝<wbr><s-neq>≠</s-neq><a data-href="puann7-mi5-tsioh-phue7.mp3"><s-c2>拌</s-c2>棉襀被</a></p></div>
-<div><p><a data-href="sik-in2.wav"><s-c1>索</s-c1>引</a><wbr><s-eq>=</s-eq><s-c1>色</s-c1>彩<wbr><s-neq>≠</s-neq><s-c2>索</s-c2>仔<span class="note">(繩子)</span></p></div>
-<div>
-<p>這<ruby><s-c1>片</s-c1><rt>phiàn</rt></ruby>土地<wbr><s-neq>≠</s-neq>這<ruby><s-c2>片</s-c2><rt>phìnn</rt></ruby>紙</p>
-<p class="desc">「片」：大面積或成群的的讀做 phiàn，音同「騙」，例如：「一片厝」(成群的房子)、「歸片攏咧種蕃薯」。小面積的片狀物，才是用 phìnn，如：「一片雪花」、「一片枋仔」。</p>
-</div>
-<div>
-<p><s-c1>施</s-c1>行    <s-c1>施</s-c1>展<wbr><s-neq>≠</s-neq><s-c2>實</s-c2>行</p>
-<p class="desc">不知為何「施行奇蹟」常被誤讀為「實行奇蹟」。</p>
-</div>
-<div>
-<p>寶<ruby><s-c1>藏</s-c1><rt>tsōng</rt></ruby>    心<s-c1>臟</s-c1><wbr><s-neq>≠</s-neq><s-c2>葬</s-c2></p>
-<p class="desc">「寶藏」常被誤讀為「寶葬」。</p>
-</div>
-<div><p><ruby><s-c1>這</s-c1><rt>tsit</rt></ruby>幾个<wbr><s-neq>≠</s-neq><ruby><s-c2>這</s-c2><rt>tse</rt></ruby>攏是</p></div>
-<div><p><ruby><s-c1>彼</s-c1><rt>hit</rt></ruby>禮拜<wbr><s-neq>≠</s-neq><ruby><s-c2>彼</s-c2><rt>he</rt></ruby>是我的</p></div>
-<div><p><a data-href="kah.mp3"><s-c1>甲</s-c1></a><wbr><s-neq>≠</s-neq>放<s-c2>假</s-c2></p></div>
-<div><p><a data-href="it.mp3"><s-c1>乙</s-c1></a><wbr><s-eq>=</s-eq>第<s-c1>一</s-c1><wbr><s-neq>≠</s-neq><a data-href="soo2-i2.mp3">所<s-c2>以</s-c2></a>    <a data-href="put-tik-i2.mp3">不得<s-c2>已</s-c2></a></p></div>
-<div><p>反<ruby><s-c1>省</s-c1><rt>síng</rt></ruby><wbr><s-neq>≠</s-neq>受<ruby><s-c2>審</s-c2><rt>sím</rt></ruby><br><ruby><s-c1>省</s-c1><rt>síng</rt></ruby>察自我    <s-c1>省</s-c1>事<wbr><s-neq>≠</s-neq><ruby><s-c2>審</s-c2><rt>sím</rt></ruby>察人心    <s-c2>審</s-c2>判</p></div>
-<div>
-<p>猶太<s-c1>裔</s-c1>    <a data-href="hua5-e3.wav">華<s-c1>裔</s-c1></a><wbr><s-neq>≠</s-neq>災<s-c2>厄</s-c2>    拍<s-c2>呃</s-c2><span class="note">(打嗝)</span></p>
-<p class="desc">「裔」這個字也有各種各樣的誤讀，例如「億」。請參考「華裔」的發音，點一下聽聽看。</p>
-</div>
-<div><p>恩<a data-href="tian2.wav"><s-c1>典</s-c1></a><wbr><s-neq>≠</s-neq>重<s-c2>點</s-c2></p></div>
-<div><p><a data-href="soo-hut.wav">疏<ruby><s-c1>忽</s-c1><rt>hut</rt></ruby></a>    <s-c1>忽</s-c1>然    <s-c1>忽</s-c1>略<wbr><s-neq>≠</s-neq>歡<s-c2>呼</s-c2>    <s-c2>呼</s-c2>求</p></div>
-<div>
-<p><a data-href="tsu-sin3.wav">資<ruby><s-c1>訊</s-c1><rt>sìn</rt></ruby></a>    <s-c1>訊</s-c1>號<wbr><s-eq>=</s-eq>相<s-c1>信</s-c1>    <s-c1>信</s-c1>心<wbr><s-neq>≠</s-neq>受<ruby><s-c2>訓</s-c2><rt>hùn</rt></ruby>    <s-c2>訓</s-c2>練<wbr><s-neq>≠</s-neq>謙<ruby><s-c3>遜</s-c3><rt>sùn</rt></ruby></p>
-<p class="desc">「訊」這個字跟「信」同音，但因為大家較不熟悉，可能讀成「訓」或「遜」。</p>
-</div>
-<div>
-<p><s-c1>鏟</s-c1>除<wbr><s-eq>=</s-eq><s-c1>產</s-c1>業<wbr><s-neq>≠</s-neq><a data-href="tshiam2-a2.mp3"><s-c2>攕</s-c2>仔</a><span class="note">(叉子)</span></p>
-<p class="desc">「鏟」這個字跟「產」同音，但因為台語很少說「鏟除」，結果可能受國語發音影響，許多人讀成叉子的「攕」。用叉子是不能把惡勢力鏟除的。</p>
-</div>
-<div>
-<p><a data-href="tsip-hing5.wav"><ruby><s-c1>執</s-c1><rt>tsip</rt></ruby>行</a>    <s-c1>執</s-c1>照    <s-c1>執</s-c1>政<wbr><s-neq>≠</s-neq><ruby><s-c2>集</s-c2><rt>tsi̍p</rt></ruby>合<wbr><s-neq>≠</s-neq><ruby><s-c2>職</s-c2><rt>tsit</rt></ruby>位</p>
-<p class="desc">「執行」不知為何常誤讀為「集行」或「職行」。但「執照」、「執政」等大家都不會讀錯。</p>
-</div>
-<div>
-<p><a data-href="kuan-kun.mp3"><s-c1>冠</s-c1>軍</a>    <s-c1>冠</s-c1>冕    <s-c1>冠</s-c1>狀病毒<wbr><s-eq>=</s-eq><s-c1>關</s-c1>心<wbr><s-neq>≠</s-neq><s-c2>罐</s-c2>頭<br>花<a data-href="kuan.mp3"><s-c1>冠</s-c1></a><wbr><s-eq>=</s-eq>相<s-c1>關</s-c1><wbr><s-neq>≠</s-neq>一<s-c2>罐</s-c2></p>
-<p class="desc">「冠」跟「關」同音，例如「冠軍」跟「關心」。但不熟悉的詞如「冠狀病毒」可能就會讀錯，變成「罐狀病毒」。</p>
-</div>
-<div>
-<p><a data-href="thi2-tshio3.wav"><s-c1>恥</s-c1>笑</a><wbr><s-neq>≠</s-neq><s-c2>齒</s-c2>膏</p>
-<p class="desc">「恥笑」有時會聽到被誤讀成「齒笑」。</p>
-</div>
-<div>
-<p>羅<a data-href="bang7.wav"><ruby><s-c1>網</s-c1><rt>bāng</rt></ruby></a>    補破<a data-href="bang7.wav"><ruby><s-c1>網</s-c1><rt>bāng</rt></ruby></a><wbr><s-neq>/</s-neq>羅<a data-href="bong2.wav"><ruby><s-c2>網</s-c2><rt>bóng</rt></ruby></a><span class="note">[文音]</span><wbr>    <a data-href="thian-lo5-te7-bong2.wav">天羅地<ruby><s-c2>網</s-c2><rt>bóng</rt></ruby></a><wbr><s-neq>≠</s-neq>拍<a data-href="bang2.wav"><ruby><s-c3>蠓</s-c3><rt>báng</rt></ruby></a><span class="note">(蚊子)</span><br><a data-href="bang7-loo7.wav"><s-c1>網</s-c1>路</a><wbr><s-neq>≠</s-neq><a data-href="bang2-thang5.wav"><s-c3>蠓</s-c3>蟲</a></p>
-<p class="desc">「網」跟蚊子的「蠓 báng」發音是不同的。有首歌叫「補破網 bāng」，熟悉台語的人一定不會讀錯。但不熟悉的詞如「羅網」就可能讀成「羅蠓」。如果是成語「天羅地網」則要文讀 bóng，因此「羅網」也可文讀為 bóng。<br>另外，「網路」許多人會讀成「蠓路」，但現代 90% 的人都這樣說，已積非成是，約定俗成了。</p>
-</div>
-<div><p><a data-href="ui2-jim7.wav">委<ruby><s-c1>任</s-c1><rt>jīm</rt></ruby></a><wbr><s-neq>≠</s-neq><a data-href="sing5-jin7.wav">承<ruby><s-c2>認</s-c2><rt>jīn</rt></ruby></a><br><a data-href="jim7-ho5.wav"><ruby><s-c1>任</s-c1><rt>jīm</rt></ruby>何</a><wbr><s-neq>≠</s-neq><ruby><s-c2>認</s-c2><rt>jīn</rt></ruby>路</p></div>
-<div><p>徵<a data-href="siong7.wav"><s-c1>象</s-c1></a>    大<s-c1>像</s-c1>    偶<s-c1>像</s-c1><wbr><s-neq>≠</s-neq><a data-href="tsin-siong3.wav">真<s-c2>相</s-c2></a>    宰<s-c2>相</s-c2><wbr><s-neq>≠</s-neq>大<ruby><s-c3>象</s-c3><rt>tshiūnn</rt></ruby></p></div>
-<div>
-<p><a data-href="hiat-thong2.wav"><s-c1>血</s-c1>統</a>    <s-c1>血</s-c1>脈    <s-c1>血</s-c1>緣<wbr><s-neq>≠</s-neq><s-c2>血</s-c2>壓    <s-c2>血</s-c2>管</p>
-<p class="desc">「血統」「血脈」「血緣」這幾個詞的「血」都要讀文讀音 hiat。</p>
-</div>
-<div><p><s-c1>榜</s-c1>樣    放<s-c1>榜</s-c1><wbr><s-neq>≠</s-neq><s-c2>綁</s-c2>票</p></div>
-<div><p>堅定不<a data-href="i5.wav"><ruby><s-c1>移</s-c1><rt>î</rt></ruby></a><wbr><s-neq>≠</s-neq>堅信不<a data-href="gi5.wav"><ruby><s-c2>疑</s-c2><rt>gî</rt></ruby></a>    友<a data-href="gi5.wav"><s-c2>誼</s-c2></a></p></div>
-<div><p><a data-href="tsong-kau3.mp3"><ruby><s-c1>宗</s-c1><rt>tsong</rt></ruby>教</a>    <ruby><s-c1>宗</s-c1><rt>tsong</rt></ruby>旨<wbr><s-neq>≠</s-neq><ruby><s-c2>終</s-c2><rt>tsiong</rt></ruby>止</p></div>
-<div><p><a data-href="kian3-tiok8.wav">建<s-c1>築</s-c1></a><wbr><s-neq>≠</s-neq><s-c2>足</s-c2><wbr><s-neq>≠</s-neq>郵<s-c3>局</s-c3></p></div>
-<div><p><a data-href="khing7.wav"><ruby><s-c1>虹</s-c1><rt>khīng</rt></ruby></a><wbr><s-neq>≠</s-neq><ruby><s-c2>框</s-c2><rt>khing</rt></ruby></p></div>
-<div><p>忠<s-c1>僕</s-c1><wbr><s-eq>=</s-eq>刻<s-c1>薄</s-c1><br><s-c1>僕</s-c1>人<wbr><s-eq>=</s-eq><s-c1>爆</s-c1>炸</p></div>
-<div><p><a data-href="biau5-sut8.wav">描<s-c1>述</s-c1></a>    亞<s-c1>述</s-c1><wbr><s-eq>=</s-eq>手<s-c1>術</s-c1><wbr><s-neq>≠</s-neq><a data-href="siok8.wav"><s-c2>俗</s-c2></a></p></div>
-<div><p>記<s-c1>載</s-c1>古代的歷史<wbr><s-eq>=</s-eq><s-c1>載</s-c1>人</p></div>
-<div><p><a data-href="bing5-ti3.wav">明<s-c1>智</s-c1></a>    失<s-c1>智</s-c1><wbr><s-eq>=</s-eq>一<s-c1>致</s-c1><wbr><s-eq>=</s-eq>位<s-c1>置</s-c1>    <a data-href="tshu2-ti3.mp3">處<s-c1>置</s-c1></a><wbr><s-neq>≠</s-neq>明<a data-href="ti7.mp3"><s-c2>治</s-c2></a>    處<a data-href="ti7.mp3"><s-c2>治</s-c2></a>    醫<a data-href="ti7.mp3"><s-c2>治</s-c2></a></p></div>
-<div><p><a data-href="guan5-in.wav">原<ruby><s-c1>因</s-c1><rt>in</rt></ruby></a>    婚<s-c1>姻</s-c1><wbr><s-neq>≠</s-neq>聲<ruby><s-c2>音</s-c2><rt>im</rt></ruby>    <a data-href="hok-im.wav">福<s-c2>音</s-c2></a></p></div>
-<div><p><ruby><s-c1>灰</s-c1><rt>hue</rt></ruby>心<wbr><s-neq>≠</s-neq><ruby><s-c2>非</s-c2><rt>hui</rt></ruby>常</p></div>
-<div><p><ruby><s-c1>種</s-c1><rt>tsíng</rt></ruby>族    <s-c1>種</s-c1>著𪜶老爸<wbr><s-neq>≠</s-neq><ruby><s-c2>種</s-c2><rt>tsióng</rt></ruby>類    兩<s-c2>種</s-c2>物件</p></div>
-<div>
-<p><a data-href="koo2-tshui.mp3">鼓<ruby><s-c1>吹</s-c1><rt>tshui</rt></ruby></a>錯誤思想<wbr><s-neq>≠</s-neq>歕<a data-href="koo2-tshue.mp3">鼓<ruby><s-c2>吹</s-c2><rt>tshue</rt></ruby></a></p>
-<p class="desc">「鼓吹」用作動詞跟用作名詞，發音是不同的。</p>
-</div>
-<div><p><a data-href="gu5-kang2.wav">牛<s-c1>犅</s-c1></a><span class="note">(雄性牛羊)</span><wbr><s-neq>≠</s-neq>狗<s-c2>公</s-c2></p></div>
-<div>
-<p><s-c1>妥</s-c1>協<wbr><s-eq>=</s-eq><s-c1>妥</s-c1>當<wbr><s-neq>≠</s-neq><s-c2>討</s-c2>論</p>
-<p class="desc">「妥協」不知為何常誤讀為「討協」。請想想「妥當」的發音，就可以知道正確發音了。</p>
-</div>
-<div>
-<p><a data-href="kua-khik.wav">歌<s-c1>曲</s-c1></a><wbr><s-neq>≠</s-neq>歪<a data-href="khiok.mp3"><s-c2>曲</s-c2></a>    <a data-href="niu2-khiok.wav">扭<s-c2>曲</s-c2></a><wbr><s-neq>≠</s-neq><a data-href="uan-khiau.mp3">彎<s-c3>曲</s-c3></a>    <a data-href="oo7-kue2-khiau.mp3">芋粿<s-c3>曲</s-c3></a></p>
-<p class="desc">「曲」這個破音字有多種讀音，苦了正在學台語的人。</p>
-</div>
-<div><p><a data-href="tap-an3.wav"><ruby><s-c1>答</s-c1><rt>tap</rt></ruby>案</a>    <s-c1>答</s-c1>喙鼓    回<s-c1>答</s-c1><wbr><s-neq>≠</s-neq><s-c2>貼</s-c2>紙</p></div>
-<div><p><ruby><s-c1>睿</s-c1><rt>juē/luē</rt></ruby>智<wbr><s-neq>≠</s-neq><ruby><s-c2>類</s-c2><rt>luī</rt></ruby>似<wbr><s-neq>≠</s-neq><ruby><s-c3>瑞</s-c3><rt>suī</rt></ruby>芳</p></div>
-<div><p>矛<a data-href="tun2.wav"><s-c1>盾</s-c1></a><wbr><s-eq>=</s-eq><a data-href="tun2.wav"><s-c1>囤</s-c1></a><br><s-c1>盾</s-c1>牌<wbr><s-eq>=</s-eq><s-c1>囤</s-c1>貨</p></div>
-<div><p><a data-href="khu-hik8.wav" data-href-ex="ik8.wav">區<ruby><s-c1>域</s-c1><rt>hi̍k/i̍k</rt></ruby></a><wbr><s-neq>≠</s-neq>教<s-c2>育</s-c2></p></div>
-<div><p><a data-href="iong2-tsong3.wav">勇<ruby><s-c1>壯</s-c1><rt>tsòng</rt></ruby></a><wbr><s-neq>≠</s-neq>形<ruby><s-c2>狀</s-c2><rt>tsōng</rt></ruby></p></div>
-<div><p><s-c1>喪</s-c1>禮    <a data-href="song-su7.mp3"><s-c1>喪</s-c1>事</a><wbr><s-neq>≠</s-neq><a data-href="song3-sing.mp3"><s-c2>喪</s-c2>生</a>    <s-c2>喪</s-c2>失</p></div>
-<div><p><a data-href="sio-thin7.wav">相<ruby><s-c1>伨</s-c1><rt>thīn</rt></ruby></a></p></div>
-<div><p>災<s-c1>禍</s-c1><wbr><s-neq>≠</s-neq>王<s-c2>后</s-c2></p></div>
-<div>
-<p>釋<ruby><s-c1>放</s-c1><rt>hòng</rt></ruby><wbr><s-neq>≠</s-neq>敨<ruby><s-c2>放</s-c2><rt>pàng</rt></ruby></p>
-<p class="desc">「放」有兩個音，有趣的是，有個慣用語「<ruby>放放放<rt>pàng-hòng-hòng</rt></ruby>」兩種音都用到了。</p>
-</div>
-<div><p><s-c1>百</s-c1>合花<wbr><s-neq>≠</s-neq><s-c2>百</s-c2>姓<wbr><s-neq>≠</s-neq><s-c3>百</s-c3>萬</p></div>
-<div><p>仝<s-c1>輩</s-c1>    長<s-c1>輩</s-c1><wbr><s-neq>≠</s-neq>反<s-c2>背</s-c2></p></div>
-<div><p><a data-href="thi5-khau3.wav"><ruby><s-c1>啼</s-c1><rt>thî</rt></ruby>哭</a><wbr><s-neq>≠</s-neq><s-c2>提</s-c2>案</p></div>
-<div><p>茂<a data-href="sing7.wav"><ruby><s-c1>盛</s-c1><rt>sīng</rt></ruby></a>    強<s-c1>盛</s-c1><wbr><s-neq>≠</s-neq>好<s-c2>勝</s-c2><br><a data-href="sing7-tai7.mp3"><s-c1>盛</s-c1>大</a><wbr><s-neq>≠</s-neq><a data-href="sing3-li7.mp3"><s-c2>勝</s-c2>利</a></p></div>
-<div><p><ruby><s-c1>茂</s-c1><rt>bōo</rt></ruby>盛<wbr><s-neq>≠</s-neq><ruby><s-c2>冒</s-c2><rt>mōo</rt></ruby>犯</p></div>
-<div><p><s-c1>果</s-c1>然    <s-c1>果</s-c1>實<wbr><s-neq>≠</s-neq><s-c2>果</s-c2>子</p></div>
-<div><p><a data-href="tsan5-khok.wav">殘<s-c1>酷</s-c1></a><wbr><s-eq>=</s-eq>後<s-c1>擴</s-c1><span class="note">(後腦杓)</span><wbr><s-neq>≠</s-neq>穿<s-c2>褲</s-c2></p></div>
-<div><p>忠<a data-href="tsing.wav"><s-c1>貞</s-c1></a><wbr><s-eq>=</s-eq>時<s-c1>鐘</s-c1><wbr><s-neq>≠</s-neq><a data-href="tsin.wav"><s-c2>真</s-c2></a></p></div>
-<div><p><a data-href="sim7-tsi3.wav"><s-c1>甚</s-c1>至</a><wbr><s-neq>≠</s-neq><s-c2>腎</s-c2></p></div>
-<div><p><a data-href="sip8-kuan3.mp3"><s-c1>習</s-c1>慣</a><wbr><s-neq>≠</s-neq><s-c2>實</s-c2>在</p></div>
-<div><p><a data-href="tiat-hak8.wav"><s-c1>哲</s-c1>學</a><wbr><s-neq>≠</s-neq><s-c2>折</s-c2>磨</p></div>
-<div><p><s-c1>詔</s-c1>書<wbr><s-eq>=</s-eq><s-c1>照</s-c1>顧</p></div>
-<div><p>信<ruby><s-c1>息</s-c1><rt>sit</rt></ruby>    消<s-c1>息</s-c1><wbr><s-neq>≠</s-neq>休<ruby><s-c2>息</s-c2><rt>sik</rt></ruby></p></div>
-<div><p><a data-href="ui5-ham7.wav"><s-c1>遺</s-c1>憾</a>    <a data-href="ui5-san2.wav"><s-c1>遺</s-c1>產</a>    <a data-href="ui5-the2.wav"><s-c1>遺</s-c1>體</a>    <a data-href="ui5-thuan5.wav"><s-c1>遺</s-c1>傳</a></p></div>
-<div><p><a data-href="boo5-iunn7.wav"><s-c1>模</s-c1>樣</a>    <s-c1>模</s-c1>仔<wbr><s-neq>≠</s-neq><a data-href="moo5-kui2.wav"><s-c2>魔</s-c2>鬼</a></p></div>
-<div><p><a data-href="siong7-ting.wav">象<s-c1>徵</s-c1></a>    <a data-href="ing3-ting.mp3">應<s-c1>徵</s-c1></a><wbr><s-eq>=</s-eq><s-c1>丁</s-c1>    <s-c1>燈</s-c1><wbr><s-neq>≠</s-neq>出<s-c2>征</s-c2></p></div>
-<div><p><s-c1>徵</s-c1>象<wbr><s-neq>≠</s-neq><a data-href="tsin-siong3.wav"><s-c2>真</s-c2>相</a></p></div>
-<div><p><a data-href="tshong2-pong7.mp3"><ruby><s-c1>衝</s-c1><rt>tshóng</rt></ruby>碰</a><wbr><s-neq>≠</s-neq><a data-href="tshiong-tut8.wav"><ruby><s-c2>衝</s-c2><rt>tshiong</rt></ruby>突</a></p></div>
-<div><p><a data-href="tshiong-tut8.wav">衝<s-c1>突</s-c1></a><wbr><s-eq>=</s-eq><a data-href="tong7-tut8.mp3">撞<s-c1>突</s-c1></a></p></div>
-<div><p><a data-href="bai5-uan3.wav">埋<s-c1>怨</s-c1></a>    顧人<s-c1>怨</s-c1><wbr><s-neq>≠</s-neq>心<s-c2>願</s-c2></p></div>
-<div><p><a data-href="uan3-too3.mp3">怨<s-c1>妒</s-c1></a><wbr><s-neq>≠</s-neq><s-c2>度</s-c2></p></div>
-<div><p><a data-href="tiat8-su7.wav"><s-c1>秩</s-c1>序</a><wbr><s-neq>≠</s-neq><s-c2>智</s-c2>慧</p></div>
-<div><p><a data-href="pian7.wav"><s-c1>辯</s-c1></a><wbr><s-eq>=</s-eq>明<a data-href="pian7.wav"><s-c1>辨</s-c1></a>    分<s-c1>辨</s-c1><wbr><s-eq>=</s-eq>方<s-c1>便</s-c1><wbr><s-neq>≠</s-neq>改<s-c2>變</s-c2></p></div>
-<div><p><a data-href="him5.wav"><ruby><s-c1>熊</s-c1><rt>hîm</rt></ruby></a><wbr><s-neq>≠</s-neq>情<s-c2>形</s-c2><wbr><s-neq>≠</s-neq><s-c3>雄雄</s-c3></p></div>
-<div><p><a data-href="ian5-koo3.wav"><s-c1>緣</s-c1>故</a>    <s-c1>緣</s-c1>投<wbr><s-neq>≠</s-neq><a data-href="guan5-in.wav"><s-c2>原</s-c2>因</a>    <s-c2>頑</s-c2>固</p></div>
-<div><p><a data-href="tsiam-tui3.wav"><s-c1>針</s-c1>對</a><wbr><s-neq>≠</s-neq><s-c2>真</s-c2>正<wbr><s-neq>≠</s-neq><s-c3>珍</s-c3>寶</p></div>
-<div><p><a data-href="tap-an3.wav">答<ruby><s-c1>案</s-c1><rt>àn</rt></ruby></a>    報<s-c1>案</s-c1><wbr><s-neq>≠</s-neq>下<ruby><s-c2>暗</s-c2><rt>àm</rt></ruby></p></div>
-<div><p><ruby><s-c1>銀</s-c1><rt>gîn/gûn</rt></ruby>    <s-c1>銀</s-c1>行    金包<s-c1>銀</s-c1><wbr><s-neq>≠</s-neq><ruby><s-c2>吟</s-c2><rt>gîm</rt></ruby>詩<wbr><s-neq>≠</s-neq><ruby><s-c3>淫</s-c3><rt>îm</rt></ruby>亂</p></div>
-<div><p>鄉<a data-href="tin3.wav"><s-c1>鎮</s-c1></a>    小<s-c1>鎮</s-c1><wbr><s-neq>≠</s-neq>鬥<s-c2>陣</s-c2></p></div>
-<div><p><a data-href="khun3-lan5.wav">困<s-c1>難</s-c1></a><wbr><s-eq>=</s-eq>魚<s-c1>鱗</s-c1><br><a data-href="lan5-te5.wav"><s-c1>難</s-c1>題</a><wbr><s-eq>=</s-eq><s-c1>蘭</s-c1>花</p></div>
-<div><p><a data-href="gi2-gian2.wav">語<ruby><s-c2>言</s-c2><rt>giân</rt></ruby></a><wbr><s-neq>≠</s-neq><a data-href="ian5.wav"><ruby><s-c3>鉛</s-c3><rt>iân</rt></ruby></a>    <a data-href="ian5.wav"><ruby><s-c3>緣</s-c3><rt>iân</rt></ruby></a></p></div>
-<div><p><a data-href="tsing-tsip.wav">爭<s-c1>執</s-c1></a><wbr><s-neq>≠</s-neq>戇<s-c2>直</s-c2></p></div>
-<div><p><a data-href="sio-tsenn3.mp3">相<s-c1>諍</s-c1></a><wbr><s-neq>≠</s-neq><a data-href="sio-tsenn.mp3">相<s-c2>爭</s-c2></a></p></div>
-<div><p><a data-href="ti3-tioh8 tang7-penn7.mp3"><s-c1>致</s-c1>著重病</a><wbr><s-neq>≠</s-neq><a data-href="tit-tioh8 po3-ing3-ex.mp3"><s-c2>得</s-c2>著報應</a></p></div>
-<div><p><a data-href="jiat8-tai3.wav">熱<s-c1>帶</s-c1></a>    一<s-c1>帶</s-c1>    連<s-c1>帶</s-c1><wbr><s-neq>≠</s-neq>後<s-c2>代</s-c2></p></div>
-<div><p>哥<s-c1>林</s-c1>多<wbr><s-eq>=</s-eq><s-c1>臨</s-c1>時<wbr><s-neq>≠</s-neq><s-c2>鄰</s-c2>長</p></div>
-<div><p><a data-href="tsu7-hue7.wav"><s-c1>聚</s-c1>會</a><wbr><s-neq>≠</s-neq><s-c2>具</s-c2>體<wbr><s-neq>≠</s-neq><s-c3>集</s-c3>會</p></div>
-<div><p><a data-href="tsi2-in2.wav">指<ruby><s-c1>引</s-c1><rt>ín</rt></ruby></a>    <ruby><s-c1>引</s-c1><rt>ín</rt></ruby>起<wbr><s-neq>≠</s-neq>餐<ruby><s-c2>飲</s-c2><rt>ím</rt></ruby>    <ruby><s-c2>飲</s-c2><rt>ím</rt></ruby>料</p></div>
-<div><p>歡<ruby><s-c1>迎</s-c1><rt>gîng</rt></ruby>    <a data-href="ging5-tsiap.wav"><s-c1>迎</s-c1>接</a><wbr><s-neq>≠</s-neq><s-c2>營</s-c2>    <s-c2>閒</s-c2></p></div>
-<div><p><a data-href="hun7-luan7.wav"><ruby><s-c1>混</s-c1><rt>hūn</rt></ruby>亂</a><wbr><s-neq>≠</s-neq><s-c2>憤</s-c2>怒</p></div>
-<div>
-<p><ruby><s-c1>渴</s-c1><rt>khat</rt></ruby>望<wbr><s-neq>≠</s-neq><s-c2>可</s-c2>憐</p>
-<p class="desc">「渴望」大家平常很少用這個字，所以就會亂讀成「可望」。其實台語可以說「向望」，意思差不多。</p>
-</div>
-<div>
-<p><a data-href="puan7-luan7.mp3"><ruby><s-c1>叛</s-c1><rt>puān</rt></ruby>亂</a>    <ruby><s-c1>叛</s-c1><rt>puān</rt></ruby>道</p>
-<p class="desc">「叛」這字容易誤讀成類似國語的發音，請聽正確發音。</p>
-</div>
-<div>
-<p><ruby><s-c1>割</s-c1><rt>kat</rt></ruby>禮<wbr><s-neq>≠</s-neq><ruby><s-c2>割</s-c2><rt>kuah</rt></ruby>包</p>
-<p class="desc">「割禮」需讀文讀音 kat，而不是一般的 kuah。</p>
-</div>
-<div><p><a data-href="tsiam5-lik8.mp3"><ruby><s-c1>潛</s-c1><rt>tsiâm</rt></ruby>力</a><wbr><s-neq>≠</s-neq><s-c2>淺</s-c2>眠</p></div>
-<div><p>限<s-c1>速</s-c1>    加<s-c1>速</s-c1><wbr><s-neq>≠</s-neq>味<s-c2>素</s-c2></p></div>
-<div>
-<p><s-c1>歌</s-c1>詩<wbr><s-neq>≠</s-neq><s-c2>官</s-c2>司</p>
-<p class="desc">「<strong>歌</strong>詩」如果不小心加了鼻音就會變成「官司」。</p>
-</div>
-<div><p><ruby><s-c1>差</s-c1><rt>tshe</rt></ruby>派    <s-c1>差</s-c1>教<wbr><s-neq>≠</s-neq>出<ruby><s-c2>差</s-c2><rt>tshai</rt></ruby></p></div>
-<div><p>型<s-c1>式</s-c1><wbr><s-neq>≠</s-neq>行<s-c2>事</s-c2></p></div>
-<div><p>政<s-c1>見</s-c1><wbr><s-neq>≠</s-neq>證<s-c2>件</s-c2></p></div>
-<div><p>交<s-c1>託</s-c1>    拜<s-c1>託</s-c1><wbr><s-neq>≠</s-neq>擺<s-c2>脫</s-c2></p></div>
-<div><p>選<s-c1>擇</s-c1><wbr><s-eq>=</s-eq>潤<s-c1>澤</s-c1><wbr><s-eq>=</s-eq>對<s-c1>敵</s-c1><wbr><s-neq>≠</s-neq>原<s-c2>則</s-c2><wbr><s-eq>=</s-eq>負<s-c2>責</s-c2></p></div>
-<div><p>歌<ruby><s-c1>頌</s-c1><rt>siōng</rt></ruby><wbr><s-neq>≠</s-neq><s-c2>爽</s-c2></p></div>
-<div><p><a data-href="tsit-tsik.wav"><ruby><s-c1>職</s-c1><rt>tsit</rt></ruby>責</a>    <s-c1>職</s-c1>位<wbr><s-eq>=</s-eq><s-c1>質</s-c1>問    <s-c1>質</s-c1>疑<wbr><s-neq>≠</s-neq><ruby><s-c2>叔</s-c2><rt>tsik</rt></ruby>公</p></div>
-<div><p>事<ruby><s-c1>業</s-c1><rt>gia̍p</rt></ruby>    <a data-href="giap8-bu7.wav"><s-c1>業</s-c1>務</a><wbr><s-neq>≠</s-neq>一<ruby><s-c2>頁</s-c2><rt>ia̍h</rt></ruby><wbr><s-neq>≠</s-neq><ruby><s-c3>葉</s-c3><rt>ia̍p</rt></ruby>先生<wbr><s-neq>≠</s-neq>日<ruby><s-c4>夜</s-c4><rt>iā</rt></ruby><wbr><s-neq>≠</s-neq>血<ruby><s-c5>液</s-c5><rt>​i̍k</rt></ruby></p></div>
-<div><p><ruby><s-c1>拘</s-c1><rt>khu</rt></ruby>留<wbr><s-neq>≠</s-neq><ruby><s-c2>龜</s-c2><rt>ku</rt></ruby>毛</p></div>
-<div><p><ruby><s-c1>侵</s-c1><rt>tshim</rt></ruby>犯<wbr><s-neq>≠</s-neq><ruby><s-c2>欽</s-c2><rt>khim</rt></ruby>佩</p></div>
-<div><p>恩<s-c1>惠</s-c1><wbr><s-neq>≠</s-neq>浪<s-c2>費</s-c2>    報<s-c2>廢</s-c2></p></div>
-<!-- 以下較不常見 -->
-<div><p>操<ruby><s-c1>縱</s-c1><rt>tshiòng</rt></ruby><wbr><s-neq>≠</s-neq>埋<s-c2>葬</s-c2></p></div>
-<div><p><s-c1>存</s-c1>在    <s-c1>存</s-c1>款<wbr><s-neq>≠</s-neq><s-c2>賰</s-c2>錢</p></div>
-<div><p><s-c1>嫉</s-c1>妒<wbr><s-eq>=</s-eq><s-c1>疾</s-c1>病</p></div>
-<div><p>喜<s-c1>悅</s-c1><wbr><s-neq>≠</s-neq>音<s-c2>樂</s-c2></p></div>
-<div><p><s-c1>喬</s-c1><wbr><s-eq>=</s-eq><a data-href="hua5-kiau5.wav">華<s-c1>僑</s-c1></a><wbr><s-neq>≠</s-neq>過<s-c2>橋</s-c2></p></div>
-<div><p><a data-href="hian.wav"><s-c1>軒</s-c1></a><wbr><s-eq>=</s-eq><s-c1>掀</s-c1><wbr><s-neq>≠</s-neq><s-c2>宣</s-c2></p></div>
-<div><p><a data-href="gan7.wav"><s-c1>諺</s-c1></a><wbr><s-eq>=</s-eq><a data-href="gan7.wav"><s-c1>彥</s-c1></a><wbr><s-neq>≠</s-neq><a data-href="gan3.wav"><s-c2>𫝏</s-c2></a><span class="note">(凍、冰冷)</span></p></div>
-<div><p><a data-href="ki5-thai7.wav">期<s-c1>待</s-c1></a>    等<s-c1>待</s-c1>    奉<s-c1>待</s-c1><wbr><s-neq>≠</s-neq>時<s-c2>代</s-c2></p></div>
-<div><p>娼<a data-href="ki.wav"><s-c1>妓</s-c1></a><wbr><s-eq>=</s-eq>樹<s-c1>枝</s-c1></p></div>
-<div><p><ruby><s-c1>恢</s-c1><rt>(k)hue</rt></ruby>復<wbr><s-neq>≠</s-neq><ruby><s-c2>輝</s-c2><rt>hui</rt></ruby>煌</p></div>
-<div><p><s-c1>十全</s-c1>十美<wbr><s-neq>≠</s-neq>無<s-c2>十全</s-c2></p></div>
-<div><p>迷<ruby><s-c1>惑</s-c1><rt>hi̍k</rt></ruby>人<span class="note">(變調&nbsp;8&nbsp;→&nbsp;3)</span></p></div>
-<div><p>獻<s-c1>祭</s-c1><wbr><s-neq>≠</s-neq>獻<s-c2>計</s-c2></p></div>
-<div><p><a data-href="gik8-thai7.mp3"><s-c1>虐</s-c1>待</a><wbr><s-eq>=</s-eq><a data-href="gik8-tsu2.mp3"><s-c1>逆</s-c1>子</a>    <s-c1>逆</s-c1>境</p></div>
-<div><p><s-c1>徛</s-c1>在<wbr><s-neq>≠</s-neq><s-c2>倚</s-c2>靠</p></div>
-<div><p>現<s-c1>今</s-c1><wbr><s-eq>=</s-eq>現<s-c1>金</s-c1>    目睭<s-c1>金金</s-c1></p></div>
-<div><p><s-c1>重</s-c1>用    <s-c1>重</s-c1>要<wbr><s-neq>≠</s-neq><s-c2>重</s-c2>量</p></div>
-<div><p><a data-href="tiah-iau3.wav"><ruby><s-c1>摘</s-c1><rt>tiah/tik</rt></ruby>要</a><wbr><s-neq>≠</s-neq><s-c2>災</s-c2>難</p></div>
-<div><p>茫茫<s-c1>渺</s-c1>渺    <s-c1>渺</s-c1>小<wbr><s-eq>=</s-eq><s-c1>藐</s-c1>視<wbr><s-neq>≠</s-neq><s-c2>秒</s-c2></p></div>
-<div><p><a data-href="buan2-an.wav"><s-c1>晚</s-c1>安</a>    <s-c1>晚</s-c1>餐<wbr><s-eq>=</s-eq><s-c1>滿</s-c1>足</p></div>
-<div><p><a data-href="kua.wav"><s-c1>柯</s-c1></a><wbr><s-eq>=</s-eq><s-c1>歌</s-c1><wbr><s-eq>=</s-eq><s-c1>瓜</s-c1></p></div>
-<div><p>懷<ruby><s-c1>孕</s-c1><rt>īn</rt></ruby><wbr><s-neq>≠</s-neq><s-c2>運</s-c2></p></div>
-<div><p>事<s-c1>蹟</s-c1><wbr><s-eq>=</s-eq>古<s-c1>蹟</s-c1><wbr><s-eq>=</s-eq>奇<s-c1>蹟</s-c1></p></div>
-<div><p>約<a data-href="pik.wav"><s-c1>伯</s-c1></a><wbr><s-neq>≠</s-neq>阿<s-c2>伯</s-c2></p></div>
-<div><p><s-c1>亞</s-c1>洲    <s-c1>亞</s-c1>當    <s-c1>亞</s-c1>波羅<wbr><s-eq>=</s-eq><s-c1>阿</s-c1>公</p></div>
-<div><p>亞伯拉<s-c1>罕</s-c1><wbr><s-eq>=</s-eq>稀<s-c1>罕</s-c1></p></div>
-<div><p><a data-href="ng3-bang7.wav"><s-c1>向</s-c1>望</a><wbr><s-neq>≠</s-neq><s-c2>向</s-c2>善</p></div>
-<div><p><s-c1>毀</s-c1>滅<wbr><s-neq>≠</s-neq><s-c2>悔</s-c2>改</p></div>
-<div><p><s-c1>遭</s-c1>受    <s-c1>遭</s-c1>遇<wbr><s-neq>≠</s-neq><s-c2>糟</s-c2>蹋</p></div>
-<div><p><s-c1>構</s-c1>造<wbr><s-eq>=</s-eq><s-c1>顧</s-c1>羊<wbr><s-eq>=</s-eq><s-c1>購</s-c1>買</p></div>
-<div><p><ruby><s-c1>屈</s-c1><rt>khut</rt></ruby>服    <s-c1>屈</s-c1>勢<wbr><s-neq>≠</s-neq><ruby><s-c2>區</s-c2><rt>khu</rt></ruby>域</p></div>
-</div>
+<div id="content"></div>
 <hr>
 <p><a class="c1" href="https://docs.google.com/forms/d/e/1FAIpQLSehFWaiVaaHZEaFOwEE55vSQWZkEHK2BwaLAqhfgCk2QG96vA/viewform">提供建議</a></p>
+<script src="parser.js"></script>
 <script>
-    const fontSizeSlider = document.getElementById('fontSizeSlider');
-    const fontSizeDisplay = document.getElementById('fontSizeValue');
-
-    const searchBox = document.getElementById("searchBox");
-    const container = document.querySelector("#content");
-    const children = container.querySelectorAll(":scope > div");
-
-    function updateFontSize(size) {
-        fontSizeDisplay.textContent = size + 'px';
-    }
-
-    function saveFontSize(size) {
-        const safeSize = Number(size) || DEFAULT_FONT_SIZE;
-        document.documentElement.style.fontSize = safeSize + 'px';
-        localStorage.setItem('fontSize', String(safeSize));
-        updateMargins();
-    }
-
-    function syncFontSize() {
-        const savedSize = Number(localStorage.getItem('fontSize')) || DEFAULT_FONT_SIZE;
-        fontSizeSlider.value = savedSize;
-        updateFontSize(savedSize);
-        document.documentElement.style.fontSize = savedSize + 'px';
-    }
-
-    function applySearch(keyword) {
-        const normalizedKeyword = keyword.trim().toLowerCase();
-
-        children.forEach(child => {
-            const mainText = Array.from(child.querySelectorAll("p:not(.desc)"))
-                .map(p => p.textContent.toLowerCase())
-                .join(" ");
-
-            const shouldShow = normalizedKeyword === "" || mainText.includes(normalizedKeyword);
-            child.classList.toggle("hidden", !shouldShow);
-        });
-
-        updateMargins();
-    }
-
-    searchBox.addEventListener("input", function () {
-        applySearch(this.value);
-    });
-
-    fontSizeSlider.addEventListener("input", function () {
-        updateFontSize(this.value);
-    });
-
-    fontSizeSlider.addEventListener("change", function () {
-        saveFontSize(this.value);
-    });
-
-    document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") {
-            syncFontSize();
-        }
-    });
-
-    syncFontSize();
-
-	const links = document.querySelectorAll('#content a');
+	const fontSizeSlider = document.getElementById('fontSizeSlider');
+	const fontSizeDisplay = document.getElementById('fontSizeValue');
+	const searchBox = document.getElementById('searchBox');
+	const container = document.getElementById('content');
 	const audio = document.getElementById('audio');
-
+	let children = [];
 	let currentEndedHandler = null;
-	links.forEach(link => {
-		if (link.dataset.href && (link.dataset.href.endsWith('.wav') || link.dataset.href.endsWith('.mp3'))) {
-			link.addEventListener('click', function(event) {
-				event.preventDefault();
-				if (currentEndedHandler) {
-					audio.removeEventListener('ended', currentEndedHandler);
-					currentEndedHandler = null;
-				}
-				audio.src = 'audio/' + link.dataset.href;
-				audio.play();
-				if (link.dataset.hrefEx && (link.dataset.href.endsWith('.wav') || link.dataset.href.endsWith('.mp3'))) {
-					currentEndedHandler = function() {
-						audio.removeEventListener('ended', currentEndedHandler);
-						currentEndedHandler = null;
-						audio.src = 'audio/' + link.dataset.hrefEx;
-						audio.play();
-					};
-					audio.addEventListener('ended', currentEndedHandler);
-				}
-			});
-		}
-	});
+
+	function updateFontSize(size) {
+		fontSizeDisplay.textContent = size + 'px';
+	}
+
+	function saveFontSize(size) {
+		const safeSize = Number(size) || DEFAULT_FONT_SIZE;
+		document.documentElement.style.fontSize = safeSize + 'px';
+		localStorage.setItem('fontSize', String(safeSize));
+		updateMargins();
+	}
+
+	function syncFontSize() {
+		const savedSize = Number(localStorage.getItem('fontSize')) || DEFAULT_FONT_SIZE;
+		fontSizeSlider.value = savedSize;
+		updateFontSize(savedSize);
+		document.documentElement.style.fontSize = savedSize + 'px';
+	}
+
+	function applySearch(keyword) {
+		const normalizedKeyword = keyword.trim().toLowerCase();
+
+		children.forEach((child) => {
+			const mainText = Array.from(child.querySelectorAll('p:not(.desc)'))
+				.map((p) => {
+					const full = p.textContent.toLowerCase();
+					const clone = p.cloneNode(true);
+					clone.querySelectorAll('rt').forEach((rt) => rt.remove());
+					const plain = clone.textContent.toLowerCase();
+					return plain + ' ' + full;
+				})
+				.join(' ');
+
+			const shouldShow = normalizedKeyword === '' || mainText.includes(normalizedKeyword);
+			child.classList.toggle('hidden', !shouldShow);
+		});
+
+		updateMargins();
+	}
+
 	function updateMargins() {
-		const paragraphs = document.querySelectorAll('#content > div');
-		const fontSize = parseInt(document.documentElement.style.fontSize);
-		paragraphs.forEach(paragraph => {
+		const all = Array.from(container.querySelectorAll(':scope > div'));
+		const visible = all.filter((el) => !el.classList.contains('hidden'));
+		const fontSize = parseInt(document.documentElement.style.fontSize, 10) || DEFAULT_FONT_SIZE;
+		all.forEach((paragraph) => {
 			const height = Math.min(Math.max(paragraph.clientHeight * 1.5, fontSize * 3.5), fontSize * 6.5);
 			paragraph.style.marginTop = `${height * 0.5}px`;
 			paragraph.style.marginBottom = `${height * 0.5}px`;
 		});
-		paragraphs[0].style.marginTop = '';
+		if (visible.length > 0) {
+			visible[0].style.marginTop = '';
+		}
 	}
-	window.addEventListener("load", updateMargins);
-	window.addEventListener("resize", updateMargins);
+
+	searchBox.addEventListener('input', function () {
+		applySearch(this.value);
+	});
+
+	fontSizeSlider.addEventListener('input', function () {
+		updateFontSize(this.value);
+	});
+
+	fontSizeSlider.addEventListener('change', function () {
+		saveFontSize(this.value);
+	});
+
+	document.addEventListener('visibilitychange', () => {
+		if (document.visibilityState === 'visible') {
+			syncFontSize();
+		}
+	});
+
+	container.addEventListener('click', function (event) {
+		const link = event.target.closest('a[data-href]');
+		if (!link || !container.contains(link)) return;
+		const href = link.dataset.href;
+		if (!href || !/\.(wav|mp3|ogg|m4a)$/i.test(href)) return;
+
+		event.preventDefault();
+		if (currentEndedHandler) {
+			audio.removeEventListener('ended', currentEndedHandler);
+			currentEndedHandler = null;
+		}
+		audio.src = 'audio/' + encodeURI(href);
+		audio.play().catch(() => {});
+
+		const hrefEx = link.dataset.hrefEx;
+		if (hrefEx && /\.(wav|mp3|ogg|m4a)$/i.test(hrefEx)) {
+			currentEndedHandler = function () {
+				audio.removeEventListener('ended', currentEndedHandler);
+				currentEndedHandler = null;
+				audio.src = 'audio/' + encodeURI(hrefEx);
+				audio.play().catch(() => {});
+			};
+			audio.addEventListener('ended', currentEndedHandler);
+		}
+	});
+
+	async function loadEntries() {
+		try {
+			const resp = await fetch('entries.txt', { cache: 'no-cache' });
+			if (!resp.ok) {
+				throw new Error(`HTTP ${resp.status}`);
+			}
+			const text = await resp.text();
+			container.innerHTML = MispronunciationParser.renderEntriesHtml(text);
+			children = Array.from(container.querySelectorAll(':scope > div'));
+			applySearch(searchBox.value);
+			if (document.fonts && document.fonts.ready) {
+				document.fonts.ready.then(updateMargins);
+			}
+		} catch (err) {
+			container.innerHTML = '<div class="load-error">無法載入 entries.txt。若您是在本機直接開啟檔案（file://），請改用簡易 HTTP 伺服器（例如 <code>python3 -m http.server</code>）瀏覽。</div>';
+			console.error('Failed to load entries.txt:', err);
+		}
+	}
+
+	syncFontSize();
+	loadEntries();
+	window.addEventListener('load', updateMargins);
+	window.addEventListener('resize', updateMargins);
 </script>
 </body>
 </html>
