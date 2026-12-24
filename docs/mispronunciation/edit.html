@@ -983,31 +983,36 @@
 			<button type="button" id="closeSettingsBtn" class="btn-ghost btn-sm" aria-label="關閉">✕</button>
 		</div>
 		<div class="modal-body">
-			<label class="field-label" for="patInput">GitHub Fine-grained Personal Access Token</label>
-			<input type="password" id="patInput" class="mono" placeholder="github_pat_..." autocomplete="off">
-			<p class="muted" style="margin-top:6px;">Token 只會儲存在這支手機瀏覽器的 <code>localStorage</code>，不會寫入任何網頁或 repo。</p>
-
-			<div class="spacer-sm"></div>
-			<div class="inline-row">
-				<div style="flex:1; min-width:120px;">
-					<label class="field-label" for="ownerInput">Owner</label>
-					<input type="text" id="ownerInput" class="mono">
+			<form id="settingsForm" autocomplete="on">
+				<div class="inline-row">
+					<div style="flex:1; min-width:120px;">
+						<label class="field-label" for="ownerInput">Owner</label>
+						<input type="text" id="ownerInput" name="username" autocomplete="username" class="mono">
+					</div>
+					<div style="flex:1.4; min-width:150px;">
+						<label class="field-label" for="repoInput">Repository</label>
+						<input type="text" id="repoInput" class="mono">
+					</div>
+					<div style="flex:0.7; min-width:90px;">
+						<label class="field-label" for="branchInput">Branch</label>
+						<input type="text" id="branchInput" class="mono">
+					</div>
 				</div>
-				<div style="flex:1.4; min-width:150px;">
-					<label class="field-label" for="repoInput">Repository</label>
-					<input type="text" id="repoInput" class="mono">
+				<div class="spacer-sm"></div>
+				<label class="field-label" for="patInput">GitHub Fine-grained Personal Access Token</label>
+				<div class="inline-row" style="gap:6px; flex-wrap:nowrap;">
+					<input type="password" id="patInput" name="password" class="mono" placeholder="github_pat_..." autocomplete="current-password" style="flex:1; min-width:0;">
+					<button type="button" id="togglePatBtn" class="btn-soft btn-sm" title="顯示／隱藏">👁</button>
+					<button type="button" id="copyPatBtn" class="btn-soft btn-sm" title="複製 Token">複製</button>
 				</div>
-				<div style="flex:0.7; min-width:90px;">
-					<label class="field-label" for="branchInput">Branch</label>
-					<input type="text" id="branchInput" class="mono">
+				<p class="muted" style="margin-top:6px;">Token 只存在本機瀏覽器（並支援 Google 密碼管理工具儲存與自動填入），不會寫入 repo。</p>
+				<div class="spacer-md"></div>
+				<div class="inline-row">
+					<button type="submit" id="testConnBtn" class="btn-primary">測試並儲存連線</button>
+					<button type="button" id="reloadRemoteBtn" class="btn-soft">重新載入資料</button>
+					<button type="button" id="clearPatBtn" class="btn-danger btn-sm">清除 Token</button>
 				</div>
-			</div>
-			<div class="spacer-md"></div>
-			<div class="inline-row">
-				<button type="button" id="testConnBtn" class="btn-primary">測試並儲存連線</button>
-				<button type="button" id="reloadRemoteBtn" class="btn-soft">重新載入資料</button>
-				<button type="button" id="clearPatBtn" class="btn-danger btn-sm">清除 Token</button>
-			</div>
+			</form>
 			<div id="connResult" class="muted" style="margin-top:10px;"></div>
 
 			<div class="divider"></div>
@@ -1103,6 +1108,9 @@
 
 	function saveCfg() {
 		localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+		if (navigator.storage && navigator.storage.persist) {
+			navigator.storage.persist().catch(() => {});
+		}
 		updateConnDot();
 	}
 
@@ -3006,7 +3014,26 @@
 	// ------------------------------------------------------------
 	$('openSettingsBtn').onclick = openSettings;
 	$('closeSettingsBtn').onclick = closeSettings;
-	$('testConnBtn').onclick = testAndSaveSettings;
+	$('settingsForm').addEventListener('submit', (e) => {
+		e.preventDefault();
+		testAndSaveSettings();
+	});
+	$('togglePatBtn').onclick = () => {
+		const inp = $('patInput');
+		inp.type = inp.type === 'password' ? 'text' : 'password';
+	};
+	$('copyPatBtn').onclick = async () => {
+		const val = $('patInput').value.trim();
+		if (!val) { showToast('目前沒有 Token'); return; }
+		try {
+			await navigator.clipboard.writeText(val);
+			showToast('已複製 Token');
+		} catch {
+			$('patInput').type = 'text';
+			$('patInput').select();
+			showToast('請長按上方欄位複製');
+		}
+	};
 	$('reloadRemoteBtn').onclick = async () => { closeSettings(); await loadRemoteData({ ignoreDraft: true }); };
 	$('clearPatBtn').onclick = () => {
 		cfg.pat = '';
