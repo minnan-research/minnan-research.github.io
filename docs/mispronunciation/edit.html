@@ -855,15 +855,16 @@
 		<div class="modal-body" id="entryModalBody">
 			<div id="entryFormNotice" class="banner warn hidden"></div>
 
+			<div id="positionWrap" style="margin-bottom:12px;">
+				<label class="field-label" for="insertPositionSel">插入位置</label>
+				<select id="insertPositionSel">
+					<option value="common-end">「常見」區尾端（預設）</option>
+					<option value="top">最上方</option>
+					<option value="less-end">「較不常見」區尾端</option>
+				</select>
+			</div>
+
 			<div id="entryFormPane">
-				<div id="positionWrap" style="margin-bottom:12px;">
-					<label class="field-label" for="insertPositionSel">插入位置</label>
-					<select id="insertPositionSel">
-						<option value="common-end">「常見」區尾端（預設）</option>
-						<option value="top">最上方</option>
-						<option value="less-end">「較不常見」區尾端</option>
-					</select>
-				</div>
 				<div id="paragraphsBuilder"></div>
 				<div class="inline-row" style="margin-bottom:14px;">
 					<button type="button" id="addParagraphBtn" class="btn-soft btn-sm">＋ 新段落 (---)</button>
@@ -1563,13 +1564,20 @@
 			downBtn.disabled = idx === blocks.length - 1;
 			downBtn.onclick = () => moveEntry(b._id, 1);
 
+			const insertBtn = document.createElement('button');
+			insertBtn.type = 'button';
+			insertBtn.className = 'btn-xs btn-soft';
+			insertBtn.textContent = '＋插入';
+			insertBtn.title = '在此條目附近插入新條目';
+			insertBtn.onclick = () => openEntryModal(null, { anchorBlockId: b._id, placement: 'after' });
+
 			const editBtn = document.createElement('button');
 			editBtn.type = 'button';
 			editBtn.className = 'btn-xs btn-soft';
 			editBtn.textContent = '編輯';
 			editBtn.onclick = () => openEntryModal(b._id);
 
-			actions.append(upBtn, downBtn, editBtn);
+			actions.append(upBtn, downBtn, insertBtn, editBtn);
 			foot.append(meta, actions);
 			card.append(body, foot);
 			frag.appendChild(card);
@@ -1863,16 +1871,57 @@
 		return c;
 	}
 
+	function summarizeBlock(block) {
+		if (!block) return '';
+		const div = document.createElement('div');
+		div.innerHTML = block.html || P.renderEntryHtml(block.raw);
+		const p = div.querySelector('p:not(.desc)') || div;
+		p.querySelectorAll('rt').forEach((rt) => rt.remove());
+		const txt = (p.textContent || '').replace(/\s+/g, ' ').trim();
+		const chars = Array.from(txt);
+		return chars.length > 14 ? chars.slice(0, 14).join('') + '…' : txt;
+	}
+
+	function populateInsertPositions(anchorBlockId = null, defaultPlacement = 'after') {
+		const sel = $('insertPositionSel');
+		sel.innerHTML = '';
+		const opts = [];
+		const anchor = anchorBlockId !== null ? blocks.find((x) => x._id === anchorBlockId) : null;
+		if (anchor) {
+			const label = summarizeBlock(anchor) || '此條目';
+			opts.push([`after:${anchor._id}`, `插在「${label}」下方`]);
+			opts.push([`before:${anchor._id}`, `插在「${label}」上方`]);
+		}
+		opts.push(['common-end', anchor ? '「常見」區尾端' : '「常見」區尾端（預設）']);
+		opts.push(['top', '最上方']);
+		opts.push(['less-end', '「較不常見」區尾端']);
+
+		opts.forEach(([val, text]) => {
+			const opt = document.createElement('option');
+			opt.value = val;
+			opt.textContent = text;
+			sel.appendChild(opt);
+		});
+		if (anchor) {
+			sel.value = `${defaultPlacement === 'before' ? 'before' : 'after'}:${anchor._id}`;
+		} else {
+			sel.value = 'common-end';
+		}
+	}
+
 	// ------------------------------------------------------------
 	// Entry Modal (Add / Edit)
 	// ------------------------------------------------------------
-	function openEntryModal(blockId) {
+	function openEntryModal(blockId, insertOpts = null) {
 		editingBlockId = blockId;
 		activeWordLoc = null;
 		$('entryFormNotice').classList.add('hidden');
 
 		if (blockId === null) {
-			$('entryModalTitle').textContent = '新增條目';
+			const anchorId = insertOpts && insertOpts.anchorBlockId != null ? insertOpts.anchorBlockId : null;
+			const placement = insertOpts && insertOpts.placement ? insertOpts.placement : 'after';
+			$('entryModalTitle').textContent = anchorId !== null ? '插入新條目' : '新增條目';
+			populateInsertPositions(anchorId, placement);
 			$('positionWrap').classList.remove('hidden');
 			$('deleteInModalBtn').classList.add('hidden');
 			entryForm = emptyForm();
@@ -2385,10 +2434,25 @@
 			return;
 		}
 
+		let insertedMsg = '已暫存條目（記得按下方「發佈到 GitHub」）';
 		if (editingBlockId === null) {
 			const pos = $('insertPositionSel').value;
 			const newBlock = { _id: nextBlockId++, type: 'entry', section: '', raw, html };
-			if (pos === 'top') {
+			const relMatch = pos.match(/^(before|after):(\d+)$/);
+			if (relMatch) {
+				const dir = relMatch[1];
+				const anchorId = Number(relMatch[2]);
+				const anchorIdx = blocks.findIndex((b) => b._id === anchorId);
+				if (anchorIdx !== -1) {
+					const label = summarizeBlock(blocks[anchorIdx]);
+					blocks.splice(dir === 'after' ? anchorIdx + 1 : anchorIdx, 0, newBlock);
+					insertedMsg = `已插在「${label}」${dir === 'after' ? '下方' : '上方'}（尚未發佈）`;
+				} else {
+					const lessIdx = blocks.findIndex((b) => b.type === 'section' && b.title.includes('不常見'));
+					if (lessIdx !== -1) blocks.splice(lessIdx, 0, newBlock);
+					else blocks.push(newBlock);
+				}
+			} else if (pos === 'top') {
 				blocks.unshift(newBlock);
 			} else if (pos === 'less-end') {
 				blocks.push(newBlock);
@@ -2410,7 +2474,7 @@
 		saveDraft();
 		closeEntryModal();
 		renderAll();
-		showToast('已暫存條目（記得按下方「發佈到 GitHub」）');
+		showToast(insertedMsg);
 	}
 
 	function deleteEntryModal() {
