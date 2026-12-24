@@ -4,6 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 	<meta name="description" content="閩南語常見發音錯誤手機編輯器：新增與修改條目、查詢教育部台語辭典音檔、發佈至 GitHub Pages">
+	<meta name="robots" content="noindex, nofollow">
 	<meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
 	<meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
 	<meta name="mobile-web-app-capable" content="yes">
@@ -1011,7 +1012,8 @@
 			<details>
 				<summary style="cursor:pointer; font-weight:600; padding:4px 0;">如何建立 Fine-grained PAT？（只需做一次）</summary>
 				<ol style="padding-left:20px; font-size:14px; line-height:1.75; color:var(--ink-muted);">
-					<li>前往 GitHub → 頭像 → <strong>Settings</strong> → <strong>Developer settings</strong> → <strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong> → <strong>Generate new token</strong>。</li>
+					<li>前往 GitHub → <strong>個人頭像</strong> → <strong>Settings</strong> → <strong>Developer settings</strong> → <strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong> → <strong>Generate new token</strong>（不在 Organization 的 Settings 裡）。</li>
+					<li><strong>Resource owner</strong> 下拉選單改選 <code>minnan-research</code>（若看不到，需先到 Organization Settings → Third-party Access → Personal access tokens 開啟允許 Fine-grained tokens）。</li>
 					<li>Repository access 選擇 <strong>Only select repositories</strong>，只勾選 <code>minnan-research.github.io</code>。</li>
 					<li>Permissions → Repository permissions → <strong>Contents</strong> 設為 <strong>Read and write</strong>（若想自動看 Actions 狀態，可再把 <strong>Actions</strong> 設為 Read-only）。</li>
 					<li>複製產生的 <code>github_pat_...</code> 貼到上方欄位並按「測試並儲存連線」。</li>
@@ -1040,6 +1042,7 @@
 		pat: '',
 	};
 	const ENTRIES_PATH = 'docs/mispronunciation/entries.txt';
+	const INDEX_PATH = 'docs/mispronunciation/index.html';
 	const AUDIO_LIST_PATH = 'docs/mispronunciation/audio-list.json';
 	const AUDIO_QUEUE_PATH = 'docs/mispronunciation/audio-queue.json';
 	const INBOX_DIR = 'docs/mispronunciation/audio-inbox';
@@ -2750,13 +2753,22 @@
 			const baseTreeSha = commitObj.tree.sha;
 			const treeItems = [];
 
-			// 2. Entries file
+			// 2. Entries file + pre-built static index.html
 			if (textChanged) {
-				const blob = await ghFetch('/git/blobs', {
-					method: 'POST',
-					body: JSON.stringify({ content: newEntriesText, encoding: 'utf-8' }),
-				});
-				treeItems.push({ path: ENTRIES_PATH, mode: '100644', type: 'blob', sha: blob.sha });
+				const curIndexHtml = await ghReadFile(INDEX_PATH);
+				const nextIndexHtml = P.injectEntriesIntoIndex(curIndexHtml, newEntriesText);
+				const [entriesBlob, indexBlob] = await Promise.all([
+					ghFetch('/git/blobs', {
+						method: 'POST',
+						body: JSON.stringify({ content: newEntriesText, encoding: 'utf-8' }),
+					}),
+					ghFetch('/git/blobs', {
+						method: 'POST',
+						body: JSON.stringify({ content: nextIndexHtml, encoding: 'utf-8' }),
+					}),
+				]);
+				treeItems.push({ path: ENTRIES_PATH, mode: '100644', type: 'blob', sha: entriesBlob.sha });
+				treeItems.push({ path: INDEX_PATH, mode: '100644', type: 'blob', sha: indexBlob.sha });
 			}
 
 			// 3. Merge audio-queue.json

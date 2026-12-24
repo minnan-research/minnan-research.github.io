@@ -485,7 +485,30 @@
 			.trim();
 	}
 
+	const ENTRIES_START = '<!-- ENTRIES_START -->';
+	const ENTRIES_END = '<!-- ENTRIES_END -->';
+
+	function injectEntriesIntoIndex(indexHtml, entriesText) {
+		const src = String(indexHtml || '');
+		const startIdx = src.indexOf(ENTRIES_START);
+		if (startIdx === -1) {
+			throw new Error(`Missing marker ${ENTRIES_START} in index.html`);
+		}
+		const endIdx = src.indexOf(ENTRIES_END);
+		if (endIdx === -1) {
+			throw new Error(`Missing marker ${ENTRIES_END} in index.html`);
+		}
+		if (endIdx < startIdx) {
+			throw new Error(`Marker ${ENTRIES_END} appears before ${ENTRIES_START} in index.html`);
+		}
+		const contentStart = startIdx + ENTRIES_START.length;
+		const rendered = renderEntriesHtml(entriesText);
+		return src.slice(0, contentStart) + '\n' + rendered + '\n' + src.slice(endIdx);
+	}
+
 	return {
+		ENTRIES_START,
+		ENTRIES_END,
 		escapeHtml,
 		normalizeAudioFilename,
 		parseAudioSpec,
@@ -495,6 +518,7 @@
 		renderEntryHtml,
 		parseEntries,
 		renderEntriesHtml,
+		injectEntriesIntoIndex,
 		serializeBlocks,
 		tailoToNumeric,
 	};
