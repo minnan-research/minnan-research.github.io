@@ -251,33 +251,48 @@
 
 	function renderComparisonLine(line) {
 		const tokens = tokenizeComparisonLine(line);
+		const groups = [];
+		let cur = { op: null, colorIdx: 1, words: [] };
 		let colorIdx = 1;
-		let out = '';
 
-		for (let i = 0; i < tokens.length; i += 1) {
-			const tok = tokens[i];
+		for (const tok of tokens) {
 			if (tok.type === 'op') {
-				if (tok.value === '=') {
-					out += '<wbr><s-eq>=</s-eq>';
-				} else if (tok.value === '/') {
-					out += '<wbr><s-neq>/</s-neq>';
-					colorIdx = Math.min(5, colorIdx + 1);
-				} else {
-					out += '<wbr><s-neq>≠</s-neq>';
+				if (cur.words.length > 0 || cur.op !== null) {
+					groups.push(cur);
+				}
+				if (tok.value !== '=') {
 					colorIdx = Math.min(5, colorIdx + 1);
 				}
+				cur = { op: tok.value, colorIdx, words: [] };
 			} else {
-				const next = tokens[i + 1];
-				const needsSpace = next && next.type === 'word';
-				const rendered = renderWordToken(tok.value, colorIdx);
-				if (needsSpace) {
-					out += `<s-w class="sp">${rendered}</s-w> `;
-				} else {
-					out += `<s-w>${rendered}</s-w>`;
-				}
+				cur.words.push(tok.value);
 			}
 		}
-		return out;
+		if (cur.words.length > 0 || cur.op !== null) {
+			groups.push(cur);
+		}
+
+		return groups
+			.map((g, gi) => {
+				let inner = '';
+				if (g.op === '=') {
+					inner += '<s-eq>=</s-eq>';
+				} else if (g.op === '/') {
+					inner += '<s-neq>/</s-neq>';
+				} else if (g.op) {
+					inner += '<s-neq>≠</s-neq>';
+				}
+				inner += g.words
+					.map((w, wi) => {
+						const rendered = renderWordToken(w, g.colorIdx);
+						return wi < g.words.length - 1
+							? `<s-w class="sp">${rendered}</s-w> `
+							: `<s-w>${rendered}</s-w>`;
+					})
+					.join('');
+				return `${gi > 0 ? '<wbr>' : ''}<s-g>${inner}</s-g>`;
+			})
+			.join('');
 	}
 
 	function renderDescLine(line) {
