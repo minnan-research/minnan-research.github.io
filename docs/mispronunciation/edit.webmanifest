@@ -1,0 +1,22 @@
+{
+	"id": "/mispronunciation/edit.html",
+	"name": "編輯器 · 閩南語常見發音錯誤",
+	"short_name": "發音編輯器",
+	"start_url": "./edit.html",
+	"scope": "./",
+	"icons": [
+		{
+			"src": "android-chrome-192x192.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "android-chrome-512x512.png",
+			"sizes": "512x512",
+			"type": "image/png"
+		}
+	],
+	"display": "standalone",
+	"background_color": "#f3f3f3",
+	"theme_color": "#f3f3f3"
+}
