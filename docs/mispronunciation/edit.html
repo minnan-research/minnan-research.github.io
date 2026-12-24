@@ -2992,11 +2992,15 @@
 	}
 
 	async function testAndSaveSettings() {
+		const btn = $('testConnBtn');
 		cfg.pat = $('patInput').value.trim();
 		cfg.owner = $('ownerInput').value.trim() || DEFAULT_CFG.owner;
 		cfg.repo = $('repoInput').value.trim() || DEFAULT_CFG.repo;
 		cfg.branch = $('branchInput').value.trim() || DEFAULT_CFG.branch;
 		saveCfg();
+
+		btn.disabled = true;
+		btn.textContent = '測試中…';
 		$('connResult').textContent = '測試連線中…';
 		try {
 			const repo = await ghFetch('');
@@ -3008,17 +3012,26 @@
 						password: cfg.pat,
 						name: `${cfg.owner}/${cfg.repo}`,
 					});
-					await navigator.credentials.store(cred);
+					navigator.credentials.store(cred).catch(() => {});
 				} catch {
-					// Ignore if user dismissed or browser restricts Credential Management API
+					// Ignore if browser restricts Credential Management API
 				}
 			}
-			$('connResult').innerHTML = `<span style="color:var(--ok);">連線成功：${P.escapeHtml(repo.full_name)}（push=${Boolean(perms.push)}）</span>`;
-			closeSettings();
-			showToast(`GitHub 連線成功（push=${Boolean(perms.push)}）`);
+			const pushOk = Boolean(perms.push);
+			const hint = !cfg.pat
+				? '（未填 Token，僅預覽模式）'
+				: pushOk
+					? '（可發佈 ✓）'
+					: '（警告：此 Token 沒有寫入權限，請確認 Contents 已設為 Read and write）';
+			$('connResult').innerHTML = `<span style="color:${(!cfg.pat || pushOk) ? 'var(--ok)' : 'var(--warn)'};">連線成功：${P.escapeHtml(repo.full_name)} ${hint}</span>`;
+			showToast(pushOk ? 'GitHub 連線成功 ✓' : '已連線（唯讀）');
 			await loadRemoteData();
 		} catch (err) {
 			$('connResult').innerHTML = `<span style="color:var(--danger);">連線失敗：${P.escapeHtml(err.message)}</span>`;
+			showToast('連線失敗：' + err.message, 3500);
+		} finally {
+			btn.disabled = false;
+			btn.textContent = '測試並儲存連線';
 		}
 	}
 
