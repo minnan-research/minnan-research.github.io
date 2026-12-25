@@ -381,8 +381,8 @@
 		}
 		.entry-card-top {
 			display: flex;
-			align-items: stretch;
-			gap: 6px;
+			align-items: center;
+			gap: 8px;
 		}
 		.entry-card-body {
 			flex: 1;
@@ -391,23 +391,28 @@
 			padding-bottom: 8px;
 		}
 		.drag-handle {
-			width: 38px;
+			width: 36px;
+			height: 38px;
 			flex-shrink: 0;
+			align-self: center;
 			display: flex;
 			align-items: center;
 			justify-content: center;
 			color: var(--ink-muted);
+			background: var(--surface-2);
+			border: 1px solid var(--border);
 			cursor: grab;
 			touch-action: none;
 			user-select: none;
 			-webkit-user-select: none;
 			border-radius: var(--radius-sm);
-			margin: -4px -4px 4px 0;
+			margin-bottom: 8px;
 		}
 		.drag-handle:active {
 			cursor: grabbing;
-			background: var(--surface-2);
-			color: var(--ink);
+			background: var(--accent-soft);
+			border-color: var(--accent);
+			color: var(--accent);
 		}
 		.drag-handle.disabled {
 			opacity: 0.25;
