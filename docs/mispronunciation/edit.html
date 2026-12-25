@@ -118,7 +118,7 @@
 			font-family: var(--font-ui);
 			font-size: 16px;
 			line-height: 1.5;
-			overflow-x: hidden;
+			overflow-x: clip;
 		}
 
 		button, input, textarea, select {
@@ -198,6 +198,7 @@
 			position: sticky;
 			top: 0;
 			z-index: 20;
+			height: 54px;
 			background: var(--surface);
 			border-bottom: 1px solid var(--border);
 			padding: 8px 12px;
@@ -281,20 +282,57 @@
 		}
 
 		/* Controls bar */
-		.controls {
-			display: flex;
-			flex-direction: column;
-			gap: 8px;
-			margin-bottom: 12px;
+		.search-sticky {
+			position: sticky;
+			top: 53px;
+			z-index: 18;
+			background: var(--bg);
+			margin: 0 -12px 8px;
+			padding: 6px 12px 8px;
+			border-bottom: 1px solid var(--border);
 		}
 		.controls-row {
 			display: flex;
-			gap: 8px;
+			gap: 6px;
 			align-items: center;
 		}
 		.controls-row input[type="search"] {
 			flex: 1;
 			min-width: 0;
+			min-height: 40px;
+			padding: 6px 10px;
+		}
+		#searchInput::-webkit-search-cancel-button {
+			-webkit-appearance: none;
+			appearance: none;
+		}
+		.search-nav {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			flex-shrink: 0;
+		}
+		.search-count {
+			font-family: var(--font-mono);
+			font-size: 12.5px;
+			color: var(--ink-muted);
+			min-width: 34px;
+			text-align: center;
+			white-space: nowrap;
+		}
+		.search-count.zero {
+			color: var(--danger);
+			font-weight: 600;
+		}
+		.search-nav-btn {
+			min-height: 38px;
+			min-width: 36px;
+			padding: 0;
+			font-size: 13px;
+			flex-shrink: 0;
+		}
+		#searchClearBtn {
+			min-width: 32px;
 		}
 		.filter-chips {
 			display: flex;
@@ -387,6 +425,15 @@
 			border-radius: var(--radius);
 			padding: 12px 12px 8px;
 			box-shadow: var(--shadow);
+			scroll-margin-top: 120px;
+		}
+		.entry-card.search-match {
+			border-color: var(--warn);
+			box-shadow: inset 3px 0 0 var(--warn), var(--shadow);
+		}
+		.entry-card.search-current {
+			border-color: var(--accent);
+			box-shadow: inset 4px 0 0 var(--accent), 0 0 0 3px var(--accent-soft), var(--shadow-lg);
 		}
 		.entry-card-top {
 			display: flex;
@@ -482,7 +529,7 @@
 			overflow-x: auto;
 			padding: 6px 0 8px;
 			position: sticky;
-			top: 60px;
+			top: 53px;
 			z-index: 10;
 			background: var(--bg);
 		}
@@ -1058,16 +1105,22 @@
 	</div>
 
 	<section id="listPanel">
-		<div class="controls">
+		<div class="search-sticky" id="searchStickyBar">
 			<div class="controls-row">
 				<input type="search" id="searchInput" placeholder="搜尋漢字、說明、檔名…">
-				<button type="button" id="newEntryBtn" class="btn-primary" style="white-space:nowrap;">＋ 新增</button>
+				<div id="searchNav" class="search-nav hidden">
+					<span id="searchCount" class="search-count">0/0</span>
+					<button type="button" id="searchPrevBtn" class="btn-soft search-nav-btn" aria-label="上一筆符合" title="上一筆 (Shift+Enter)">▲</button>
+					<button type="button" id="searchNextBtn" class="btn-soft search-nav-btn" aria-label="下一筆符合" title="下一筆 (Enter)">▼</button>
+					<button type="button" id="searchClearBtn" class="btn-ghost search-nav-btn" aria-label="清除搜尋" title="清除搜尋 (Esc)">✕</button>
+				</div>
+				<button type="button" id="newEntryBtn" class="btn-primary" style="min-height:40px; padding:6px 12px; white-space:nowrap;">＋ 新增</button>
 			</div>
-			<div class="filter-chips" id="sectionFilters">
-				<button type="button" class="chip active" data-filter="all">全部</button>
-				<button type="button" class="chip" data-filter="common">常見</button>
-				<button type="button" class="chip" data-filter="less">較不常見</button>
-			</div>
+		</div>
+		<div class="filter-chips" id="sectionFilters" style="margin-bottom:10px;">
+			<button type="button" class="chip active" data-filter="all">全部</button>
+			<button type="button" class="chip" data-filter="common">常見</button>
+			<button type="button" class="chip" data-filter="less">較不常見</button>
 		</div>
 		<div id="entryList" class="entry-list"></div>
 	</section>
@@ -1352,6 +1405,9 @@
 	let rawDiffCollapsed = false;
 	let rawDiffTimer = null;
 	let lastListScrollY = 0;
+	let searchMatchIds = [];
+	let searchMatchIdx = -1;
+	let searchComposing = false;
 
 	// Dict lazy cache
 	let dictWords = null;
@@ -2083,15 +2139,100 @@
 		bodyEl.classList.remove('hidden');
 	}
 
-	function renderEntryList() {
+	// ------------------------------------------------------------
+	// Find-and-jump Search (keeps all entries visible)
+	// ------------------------------------------------------------
+	function getBlockSearchText(b) {
+		const html = b.html || P.renderEntryHtml(b.raw);
+		const noRt = html.replace(/<rt>[\s\S]*?<\/rt>/gi, '').replace(/<[^>]+>/g, '');
+		const withRt = html.replace(/<[^>]+>/g, '');
+		return `${noRt}\n${withRt}\n${b.raw || ''}`.toLowerCase();
+	}
+
+	function scrollToSearchCard(blockId, smooth = true) {
+		const card = $('entryList').querySelector(`.entry-card[data-block-id="${blockId}"]`);
+		if (!card) return;
+		const headerEl = document.querySelector('.app-header');
+		const headerH = headerEl ? headerEl.getBoundingClientRect().height : 54;
+		const barEl = $('searchStickyBar');
+		const barH = barEl ? barEl.getBoundingClientRect().height : 54;
+		const top = Math.max(0, card.getBoundingClientRect().top + window.scrollY - headerH - barH - 10);
+		window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+	}
+
+	function applySearchHighlight() {
+		const matchSet = new Set(searchMatchIds);
+		const curId = searchMatchIdx >= 0 ? searchMatchIds[searchMatchIdx] : null;
+		$('entryList').querySelectorAll('.entry-card').forEach((el) => {
+			const id = Number(el.dataset.blockId);
+			el.classList.toggle('search-match', matchSet.has(id));
+			el.classList.toggle('search-current', id === curId);
+		});
+		const countEl = $('searchCount');
+		const hasMatches = searchMatchIds.length > 0;
+		countEl.textContent = hasMatches ? `${searchMatchIdx + 1}/${searchMatchIds.length}` : '0/0';
+		countEl.classList.toggle('zero', !hasMatches);
+		$('searchPrevBtn').disabled = !hasMatches;
+		$('searchNextBtn').disabled = !hasMatches;
+	}
+
+	function updateSearchMatches({ jump = false, smooth = false } = {}) {
 		const kw = $('searchInput').value.trim().toLowerCase();
+		if (!kw) {
+			searchMatchIds = [];
+			searchMatchIdx = -1;
+			$('searchNav').classList.add('hidden');
+			$('newEntryBtn').classList.remove('hidden');
+			applySearchHighlight();
+			return;
+		}
+		$('searchNav').classList.remove('hidden');
+		$('newEntryBtn').classList.add('hidden');
+
+		const prevId = (searchMatchIdx >= 0 && searchMatchIdx < searchMatchIds.length)
+			? searchMatchIds[searchMatchIdx]
+			: null;
+		const blockById = new Map(blocks.map((b) => [b._id, b]));
+		const nextIds = [];
+		$('entryList').querySelectorAll('.entry-card').forEach((el) => {
+			const id = Number(el.dataset.blockId);
+			const b = blockById.get(id);
+			if (b && getBlockSearchText(b).includes(kw)) nextIds.push(id);
+		});
+
+		searchMatchIds = nextIds;
+		if (nextIds.length === 0) {
+			searchMatchIdx = -1;
+		} else if (prevId !== null && nextIds.includes(prevId)) {
+			searchMatchIdx = nextIds.indexOf(prevId);
+		} else {
+			searchMatchIdx = 0;
+		}
+		applySearchHighlight();
+		if (jump && searchMatchIdx >= 0) {
+			scrollToSearchCard(searchMatchIds[searchMatchIdx], smooth);
+		}
+	}
+
+	function stepSearchMatch(delta) {
+		if (searchMatchIds.length === 0) return;
+		searchMatchIdx = (searchMatchIdx + delta + searchMatchIds.length) % searchMatchIds.length;
+		applySearchHighlight();
+		scrollToSearchCard(searchMatchIds[searchMatchIdx], true);
+	}
+
+	function clearSearch() {
+		$('searchInput').value = '';
+		updateSearchMatches({ jump: false });
+	}
+
+	function renderEntryList() {
 		const listEl = $('entryList');
 		const frag = document.createDocumentFragment();
 		let shownCount = 0;
 
 		blocks.forEach((b, idx) => {
 			if (b.type === 'section') {
-				if (kw) return;
 				if (currentSectionFilter === 'common') return;
 				const div = document.createElement('div');
 				div.className = 'section-divider';
@@ -2103,7 +2244,6 @@
 			const isLess = b.section.includes('不常見');
 			if (currentSectionFilter === 'common' && isLess) return;
 			if (currentSectionFilter === 'less' && !isLess) return;
-			if (kw && !b.raw.toLowerCase().includes(kw)) return;
 
 			shownCount += 1;
 			const card = document.createElement('article');
@@ -2128,9 +2268,9 @@
 			});
 
 			const handle = document.createElement('div');
-			handle.className = `drag-handle${kw ? ' disabled' : ''}`;
-			handle.title = kw ? '清除搜尋後可拖曳排序' : '拖曳排序';
-			handle.setAttribute('aria-label', kw ? '搜尋時停用拖曳' : '拖曳排序');
+			handle.className = 'drag-handle';
+			handle.title = '拖曳排序';
+			handle.setAttribute('aria-label', '拖曳排序');
 			handle.innerHTML = '<svg viewBox="0 0 16 24" width="14" height="22" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="5" r="1.7"/><circle cx="11.5" cy="5" r="1.7"/><circle cx="4.5" cy="12" r="1.7"/><circle cx="11.5" cy="12" r="1.7"/><circle cx="4.5" cy="19" r="1.7"/><circle cx="11.5" cy="19" r="1.7"/></svg>';
 			top.append(body, handle);
 
@@ -2215,7 +2355,8 @@
 		} else {
 			listEl.appendChild(frag);
 		}
-		ensureSortable(kw === '');
+		ensureSortable(true);
+		updateSearchMatches({ jump: false });
 	}
 
 	function ensureSortable(enabled) {
@@ -2240,8 +2381,6 @@
 				dragClass: 'sortable-drag',
 				onEnd(evt) {
 					if (evt.oldIndex === evt.newIndex) return;
-					const kwNow = $('searchInput').value.trim();
-					if (kwNow) return;
 					const blockById = new Map(blocks.map((b) => [b._id, b]));
 					if (currentSectionFilter === 'all') {
 						const reordered = [];
@@ -4021,13 +4160,37 @@
 		renderRawDiff();
 	};
 
-	$('searchInput').addEventListener('input', renderEntryList);
+	$('searchInput').addEventListener('compositionstart', () => {
+		searchComposing = true;
+	});
+	$('searchInput').addEventListener('compositionend', () => {
+		searchComposing = false;
+		updateSearchMatches({ jump: true, smooth: false });
+	});
+	$('searchInput').addEventListener('input', () => {
+		updateSearchMatches({ jump: !searchComposing, smooth: false });
+	});
+	$('searchInput').addEventListener('keydown', (e) => {
+		if (e.key === 'Enter' && !searchComposing) {
+			e.preventDefault();
+			stepSearchMatch(e.shiftKey ? -1 : 1);
+		} else if (e.key === 'Escape') {
+			e.preventDefault();
+			clearSearch();
+		}
+	});
+	$('searchPrevBtn').onclick = () => stepSearchMatch(-1);
+	$('searchNextBtn').onclick = () => stepSearchMatch(1);
+	$('searchClearBtn').onclick = clearSearch;
 	$('sectionFilters').addEventListener('click', (e) => {
 		const btn = e.target.closest('.chip[data-filter]');
 		if (!btn) return;
 		currentSectionFilter = btn.dataset.filter;
 		document.querySelectorAll('#sectionFilters .chip').forEach((c) => c.classList.toggle('active', c === btn));
 		renderEntryList();
+		if ($('searchInput').value.trim()) {
+			updateSearchMatches({ jump: true, smooth: false });
+		}
 	});
 
 	$('newEntryBtn').onclick = () => openEntryModal(null);
