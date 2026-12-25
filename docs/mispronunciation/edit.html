@@ -652,14 +652,52 @@
 			margin: 0 auto;
 			display: flex;
 			align-items: center;
-			gap: 8px;
+			gap: 6px;
+		}
+		.mode-seg {
+			display: inline-flex;
+			align-items: center;
+			background: var(--surface-2);
+			border: 1px solid var(--border);
+			border-radius: 9px;
+			padding: 2px;
+			gap: 2px;
+			flex-shrink: 0;
+		}
+		.mode-seg-btn {
+			min-height: 32px;
+			padding: 0 9px;
+			border: none;
+			border-radius: 7px;
+			background: transparent;
+			color: var(--ink-muted);
+			font-size: 13px;
+			font-weight: 600;
+			white-space: nowrap;
+			gap: 4px;
+		}
+		.mode-seg-btn.active {
+			background: var(--surface);
+			color: var(--ink);
+			box-shadow: var(--shadow);
+		}
+		.mode-dot {
+			display: inline-block;
+			width: 6px;
+			height: 6px;
+			border-radius: 50%;
+			background: var(--accent);
+			flex-shrink: 0;
 		}
 		.change-summary {
 			flex: 1;
 			min-width: 0;
-			font-size: 13.5px;
+			font-size: 13px;
 			color: var(--ink-muted);
-			line-height: 1.3;
+			line-height: 1.25;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
 		}
 		.change-summary strong { color: var(--ink); }
 
@@ -1064,9 +1102,13 @@
 
 <div class="bottom-bar">
 	<div class="bottom-bar-inner">
-		<div class="change-summary" id="changeSummary">尚未修改</div>
-		<button type="button" id="discardBtn" class="btn-soft btn-sm hidden">放棄</button>
-		<button type="button" id="publishBtn" class="btn-primary" disabled>發佈到 GitHub</button>
+		<div class="mode-seg" role="group" aria-label="切換編輯模式">
+			<button type="button" id="bottomUiBtn" class="mode-seg-btn active" aria-pressed="true" title="條目列表">UI</button>
+			<button type="button" id="bottomTxtBtn" class="mode-seg-btn" aria-pressed="false" title="純文字與變更差異 (Diff)">TXT<span id="bottomDiffDot" class="mode-dot hidden" aria-hidden="true"></span></button>
+		</div>
+		<div class="change-summary" id="changeSummary">已同步</div>
+		<button type="button" id="discardBtn" class="btn-soft btn-sm hidden" style="white-space:nowrap; flex-shrink:0;">放棄</button>
+		<button type="button" id="publishBtn" class="btn-primary btn-sm" style="min-height:38px; padding:4px 14px; white-space:nowrap; flex-shrink:0;" aria-label="發佈到 GitHub" disabled>發佈</button>
 	</div>
 </div>
 
@@ -1203,7 +1245,7 @@
 				<input type="text" id="uploadFilenameInput" class="mono" placeholder="my-word.mp3">
 				<div class="spacer-md"></div>
 				<button type="button" id="applyUploadBtn" class="btn-primary" style="width:100%;">暫存此音檔並套用</button>
-				<p class="muted" style="margin-top:8px;">注意：上傳的音檔先暫存於本機記憶體，按「發佈到 GitHub」前請勿關閉或重新整理頁面。</p>
+				<p class="muted" style="margin-top:8px;">注意：上傳的音檔先暫存於本機記憶體，按「發佈」前請勿關閉或重新整理頁面。</p>
 			</div>
 		</div>
 	</div>
@@ -1309,6 +1351,7 @@
 	let sortableInstance = null;
 	let rawDiffCollapsed = false;
 	let rawDiffTimer = null;
+	let lastListScrollY = 0;
 
 	// Dict lazy cache
 	let dictWords = null;
@@ -1707,16 +1750,18 @@
 		const hasChanges = dirty || textChanged || jobCount > 0 || uploadCount > 0;
 
 		const parts = [];
-		if (textChanged || dirty) parts.push('條目已變更');
-		if (jobCount > 0) parts.push(`待抓 ${jobCount} 音檔`);
-		if (uploadCount > 0) parts.push(`待上傳 ${uploadCount} 音檔`);
+		if (textChanged || dirty) parts.push('已修改');
+		if (jobCount > 0) parts.push(`待抓${jobCount}`);
+		if (uploadCount > 0) parts.push(`待傳${uploadCount}`);
+
+		$('bottomDiffDot').classList.toggle('hidden', !hasChanges);
 
 		if (hasChanges) {
-			$('changeSummary').innerHTML = `<strong>尚未發佈：</strong>${parts.join('、')}`;
+			$('changeSummary').innerHTML = `<strong>${parts.join(' · ')}</strong>`;
 			$('discardBtn').classList.remove('hidden');
 			$('publishBtn').disabled = false;
 		} else {
-			$('changeSummary').textContent = '與 GitHub 同步，尚未修改';
+			$('changeSummary').textContent = '已同步';
 			$('discardBtn').classList.add('hidden');
 			$('publishBtn').disabled = true;
 		}
@@ -3111,7 +3156,7 @@
 			return;
 		}
 
-		let insertedMsg = '已暫存條目（記得按下方「發佈到 GitHub」）';
+		let insertedMsg = '已暫存條目（記得按下方「發佈」）';
 		if (editingBlockId === null) {
 			const pos = $('insertPositionSel').value;
 			const newBlock = { _id: nextBlockId++, type: 'entry', section: '', raw, html };
@@ -3667,7 +3712,7 @@
 			if (loadedCommitSha && latestSha !== loadedCommitSha) {
 				const go = confirm('GitHub 上的資料剛被更新過（可能是 Actions 或其他裝置）。要重新載入嗎？（按「取消」會繼續強制以目前版本覆寫）');
 				if (go) {
-					btn.textContent = '發佈到 GitHub';
+					btn.textContent = '發佈';
 					btn.disabled = false;
 					await loadRemoteData();
 					return;
@@ -3770,7 +3815,7 @@
 			setBanner('statusBanner', 'danger', `發佈失敗：${P.escapeHtml(err.message)}`);
 			showToast('發佈失敗：' + err.message, 4000);
 		} finally {
-			btn.textContent = '發佈到 GitHub';
+			btn.textContent = '發佈';
 			updateBottomBar();
 		}
 	}
@@ -3920,26 +3965,56 @@
 		$('connResult').textContent = '已清除 Token';
 	};
 
-	$('tabListBtn').onclick = () => {
+	function syncTabButtons() {
+		const isList = activeTab === 'list';
+		$('tabListBtn').classList.toggle('active', isList);
+		$('tabListBtn').setAttribute('aria-selected', String(isList));
+		$('tabRawBtn').classList.toggle('active', !isList);
+		$('tabRawBtn').setAttribute('aria-selected', String(!isList));
+		$('bottomUiBtn').classList.toggle('active', isList);
+		$('bottomUiBtn').setAttribute('aria-pressed', String(isList));
+		$('bottomTxtBtn').classList.toggle('active', !isList);
+		$('bottomTxtBtn').setAttribute('aria-pressed', String(!isList));
+	}
+
+	function switchToListTab({ restoreScroll = false } = {}) {
 		if (activeTab === 'raw') {
 			setBlocksFromText($('rawTextarea').value);
 			saveDraft();
 		}
 		activeTab = 'list';
-		$('tabListBtn').classList.add('active');
-		$('tabRawBtn').classList.remove('active');
+		syncTabButtons();
 		$('listPanel').classList.remove('hidden');
 		$('rawPanel').classList.add('hidden');
 		renderAll();
-	};
-	$('tabRawBtn').onclick = () => {
+		if (restoreScroll) {
+			window.scrollTo({ top: lastListScrollY });
+		}
+	}
+
+	function switchToRawTab({ scrollTop = false } = {}) {
+		if (activeTab === 'list') {
+			lastListScrollY = window.scrollY;
+		}
 		activeTab = 'raw';
-		$('tabRawBtn').classList.add('active');
-		$('tabListBtn').classList.remove('active');
+		syncTabButtons();
 		$('rawPanel').classList.remove('hidden');
 		$('listPanel').classList.add('hidden');
 		$('rawTextarea').value = P.serializeBlocks(blocks);
 		renderRawDiff();
+		if (scrollTop) {
+			window.scrollTo({ top: 0 });
+		}
+	}
+
+	$('tabListBtn').onclick = () => switchToListTab({ restoreScroll: false });
+	$('tabRawBtn').onclick = () => switchToRawTab({ scrollTop: false });
+	$('bottomUiBtn').onclick = () => {
+		if (activeTab === 'raw') switchToListTab({ restoreScroll: true });
+	};
+	$('bottomTxtBtn').onclick = () => {
+		if (activeTab === 'list') switchToRawTab({ scrollTop: true });
+		else window.scrollTo({ top: 0, behavior: 'smooth' });
 	};
 	$('toggleRawDiffBtn').onclick = () => {
 		rawDiffCollapsed = !rawDiffCollapsed;
