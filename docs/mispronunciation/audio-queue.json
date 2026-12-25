@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "filename": "piah-too2.mp3",
+    "entryId": 11625,
+    "kind": "word",
+    "reading": "piah-tóo",
+    "hanji": "壁堵",
+    "mirrorFile": "11625(1).mp3"
+  },
+  {
+    "filename": "too7.mp3",
+    "entryId": 4859,
+    "kind": "word",
+    "reading": "tōo",
+    "hanji": "度",
+    "mirrorFile": "4859(1).mp3"
+  }
+]
