@@ -61,8 +61,13 @@
 			--shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.18);
 			--radius: 12px;
 			--radius-sm: 8px;
-			--font-ui: tauhu-oo, system-ui, -apple-system, sans-serif;
-			--font-mono: 'JetBrains Mono', ui-monospace, monospace;
+			--font-ui: tauhu-oo, 'JetBrains Mono', system-ui, -apple-system, sans-serif;
+			--font-tailo: tauhu-oo, 'JetBrains Mono', system-ui, -apple-system, sans-serif;
+			--font-mono: 'JetBrains Mono', tauhu-oo, ui-monospace, monospace;
+			--diff-add-bg: rgba(10, 104, 41, 0.10);
+			--diff-add-hl: rgba(10, 104, 41, 0.24);
+			--diff-del-bg: rgba(176, 24, 43, 0.10);
+			--diff-del-hl: rgba(176, 24, 43, 0.24);
 		}
 
 		@media (prefers-color-scheme: dark) {
@@ -96,6 +101,10 @@
 				--c5-bg: rgba(240, 160, 128, 0.18);
 				--shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
 				--shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.55);
+				--diff-add-bg: rgba(99, 212, 133, 0.14);
+				--diff-add-hl: rgba(99, 212, 133, 0.32);
+				--diff-del-bg: rgba(255, 122, 139, 0.14);
+				--diff-del-hl: rgba(255, 122, 139, 0.32);
 			}
 		}
 
@@ -480,18 +489,150 @@
 		.raw-toolbar button {
 			min-height: 38px;
 			padding: 4px 11px;
-			font-family: var(--font-mono);
+			font-family: var(--font-tailo);
 			font-size: 14px;
 			white-space: nowrap;
 		}
 		#rawTextarea {
-			font-family: var(--font-mono);
+			font-family: var(--font-tailo);
 			font-size: 14px;
 			line-height: 1.65;
 			min-height: 62vh;
 			white-space: pre;
 			overflow-wrap: normal;
 			overflow-x: auto;
+		}
+
+		/* Raw tab diff results */
+		.diff-card {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			margin-bottom: 10px;
+			overflow: hidden;
+			box-shadow: var(--shadow);
+		}
+		.diff-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			padding: 8px 12px;
+			background: var(--surface-2);
+			border-bottom: 1px solid var(--border);
+		}
+		.diff-card.empty .diff-header {
+			border-bottom: none;
+		}
+		.diff-title-wrap {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+			min-width: 0;
+			font-size: 14px;
+		}
+		.diff-stats {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			font-size: 12.5px;
+			color: var(--ink-muted);
+		}
+		.diff-stat-add {
+			color: var(--ok);
+			font-weight: 600;
+			font-family: var(--font-mono);
+		}
+		.diff-stat-del {
+			color: var(--danger);
+			font-weight: 600;
+			font-family: var(--font-mono);
+		}
+		.diff-extra-list {
+			padding: 8px 12px;
+			font-size: 13px;
+			border-bottom: 1px solid var(--border);
+			background: var(--warn-soft);
+			color: var(--ink);
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+		}
+		.diff-body {
+			max-height: 46vh;
+			overflow-y: auto;
+			font-family: var(--font-tailo);
+			font-size: 13.5px;
+			line-height: 1.55;
+		}
+		.diff-hunk-head {
+			padding: 4px 10px;
+			font-family: var(--font-mono);
+			font-size: 12px;
+			color: var(--accent);
+			background: var(--accent-soft);
+			border-top: 1px solid var(--border);
+			border-bottom: 1px solid var(--border);
+		}
+		.diff-hunk-head:first-child {
+			border-top: none;
+		}
+		.diff-line {
+			display: flex;
+			align-items: flex-start;
+			padding: 2px 10px 2px 6px;
+			border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+		}
+		.diff-line.ctx {
+			color: var(--ink-muted);
+		}
+		.diff-line.add {
+			background: var(--diff-add-bg);
+		}
+		.diff-line.del {
+			background: var(--diff-del-bg);
+		}
+		.diff-ln {
+			width: 34px;
+			flex-shrink: 0;
+			text-align: right;
+			padding-right: 6px;
+			font-family: var(--font-mono);
+			font-size: 11.5px;
+			color: var(--ink-muted);
+			user-select: none;
+			opacity: 0.75;
+		}
+		.diff-sig {
+			width: 14px;
+			flex-shrink: 0;
+			text-align: center;
+			font-family: var(--font-mono);
+			font-weight: 700;
+			user-select: none;
+		}
+		.diff-line.add .diff-sig {
+			color: var(--ok);
+		}
+		.diff-line.del .diff-sig {
+			color: var(--danger);
+		}
+		.diff-code {
+			flex: 1;
+			min-width: 0;
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
+		}
+		.diff-line.add .diff-mark {
+			background: var(--diff-add-hl);
+			border-radius: 3px;
+			color: inherit;
+		}
+		.diff-line.del .diff-mark {
+			background: var(--diff-del-hl);
+			border-radius: 3px;
+			color: inherit;
 		}
 
 		/* Sticky bottom publish bar */
@@ -773,7 +914,7 @@
 			min-width: 0;
 		}
 		.dict-hanji { font-size: 16.5px; }
-		.dict-tailo { font-size: 13px; color: var(--ink-muted); font-family: var(--font-mono); word-break: break-all; }
+		.dict-tailo { font-size: 13px; color: var(--ink-muted); font-family: var(--font-tailo); word-break: break-all; }
 		.dict-item-col {
 			flex-direction: column;
 			align-items: stretch;
@@ -796,7 +937,7 @@
 			min-height: 32px;
 			padding: 2px 9px;
 			font-size: 13px;
-			font-family: var(--font-mono);
+			font-family: var(--font-tailo);
 			background: var(--accent-soft);
 			color: var(--accent);
 			border: 1px solid transparent;
@@ -840,6 +981,7 @@
 
 		.muted { color: var(--ink-muted); font-size: 13.5px; }
 		.mono { font-family: var(--font-mono); }
+		.tailo-font { font-family: var(--font-tailo); }
 		.hidden { display: none !important; }
 		.spacer-sm { height: 8px; }
 		.spacer-md { height: 14px; }
@@ -893,6 +1035,17 @@
 	</section>
 
 	<section id="rawPanel" class="hidden">
+		<div class="diff-card empty" id="rawDiffCard">
+			<div class="diff-header">
+				<div class="diff-title-wrap">
+					<strong>變更差異（Diff）</strong>
+					<span id="rawDiffStats" class="diff-stats">目前與遠端版本相同，尚無變更</span>
+				</div>
+				<button type="button" id="toggleRawDiffBtn" class="btn-xs btn-soft hidden">收合</button>
+			</div>
+			<div id="rawDiffExtras" class="diff-extra-list hidden"></div>
+			<div id="rawDiffBody" class="diff-body hidden"></div>
+		</div>
 		<div class="raw-toolbar" id="rawToolbar">
 			<button type="button" data-ins=" ≠ ">≠</button>
 			<button type="button" data-ins=" = ">=</button>
@@ -972,7 +1125,7 @@
 					<button type="button" class="btn-xs btn-soft" data-eraw-ins="> ">&gt; 說明</button>
 					<button type="button" id="entryRawDictBtn" class="btn-xs btn-soft">🔍 查辭典</button>
 				</div>
-				<textarea id="entryRawTextarea" class="mono" style="min-height:220px; font-size:14.5px;" spellcheck="false"></textarea>
+				<textarea id="entryRawTextarea" class="tailo-font" style="min-height:220px; font-size:14.5px;" spellcheck="false"></textarea>
 			</div>
 		</div>
 		<div class="modal-footer">
@@ -1154,6 +1307,8 @@
 	let activeTab = 'list';
 	let pollTimer = null;
 	let sortableInstance = null;
+	let rawDiffCollapsed = false;
+	let rawDiffTimer = null;
 
 	// Dict lazy cache
 	let dictWords = null;
@@ -1516,6 +1671,7 @@
 		renderEntryList();
 		if (activeTab === 'raw') {
 			$('rawTextarea').value = P.serializeBlocks(blocks);
+			renderRawDiff();
 		}
 		updateBottomBar();
 	}
@@ -1564,6 +1720,322 @@
 			$('discardBtn').classList.add('hidden');
 			$('publishBtn').disabled = true;
 		}
+	}
+
+	// ------------------------------------------------------------
+	// Plain-text Diff Viewer (Myers O(ND) + cluster-safe inline diff)
+	// ------------------------------------------------------------
+	function splitDiffLines(text) {
+		const normalized = String(text || '').replace(/\r\n/g, '\n').replace(/\n+$/, '');
+		return normalized === '' ? [] : normalized.split('\n');
+	}
+
+	const COMBINING_RE = /[\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]/;
+
+	function splitClusters(str) {
+		const out = [];
+		for (const ch of String(str || '')) {
+			if (out.length > 0 && COMBINING_RE.test(ch)) {
+				out[out.length - 1] += ch;
+			} else {
+				out.push(ch);
+			}
+		}
+		return out;
+	}
+
+	function computeLineDiff(oldLines, newLines) {
+		let prefix = 0;
+		while (prefix < oldLines.length && prefix < newLines.length && oldLines[prefix] === newLines[prefix]) {
+			prefix += 1;
+		}
+		let suffix = 0;
+		while (
+			suffix < oldLines.length - prefix &&
+			suffix < newLines.length - prefix &&
+			oldLines[oldLines.length - 1 - suffix] === newLines[newLines.length - 1 - suffix]
+		) {
+			suffix += 1;
+		}
+
+		const ops = [];
+		for (let i = 0; i < prefix; i += 1) {
+			ops.push({ type: 'ctx', oldNo: i + 1, newNo: i + 1, text: oldLines[i] });
+		}
+
+		const a = oldLines.slice(prefix, oldLines.length - suffix);
+		const b = newLines.slice(prefix, newLines.length - suffix);
+		const n = a.length;
+		const m = b.length;
+
+		if (n === 0) {
+			for (let j = 0; j < m; j += 1) {
+				ops.push({ type: 'add', oldNo: null, newNo: prefix + j + 1, text: b[j] });
+			}
+		} else if (m === 0) {
+			for (let i = 0; i < n; i += 1) {
+				ops.push({ type: 'del', oldNo: prefix + i + 1, newNo: null, text: a[i] });
+			}
+		} else {
+			const maxD = Math.min(n + m, 1500);
+			const offset = maxD;
+			const v = new Int32Array(2 * maxD + 1);
+			const trace = [];
+			let found = false;
+
+			for (let d = 0; d <= maxD; d += 1) {
+				trace.push(v.slice(offset - d, offset + d + 1));
+				for (let k = -d; k <= d; k += 2) {
+					let x;
+					if (k === -d || (k !== d && v[offset + k - 1] < v[offset + k + 1])) {
+						x = v[offset + k + 1];
+					} else {
+						x = v[offset + k - 1] + 1;
+					}
+					let y = x - k;
+					while (x < n && y < m && a[x] === b[y]) {
+						x += 1;
+						y += 1;
+					}
+					v[offset + k] = x;
+					if (x >= n && y >= m) {
+						found = true;
+						break;
+					}
+				}
+				if (found) break;
+			}
+
+			if (!found) {
+				for (let i = 0; i < n; i += 1) {
+					ops.push({ type: 'del', oldNo: prefix + i + 1, newNo: null, text: a[i] });
+				}
+				for (let j = 0; j < m; j += 1) {
+					ops.push({ type: 'add', oldNo: null, newNo: prefix + j + 1, text: b[j] });
+				}
+			} else {
+				const midOps = [];
+				let x = n;
+				let y = m;
+				for (let d = trace.length - 1; d >= 0; d -= 1) {
+					const snap = trace[d];
+					const k = x - y;
+					let prevK;
+					if (d === 0) {
+						prevK = 0;
+					} else if (k === -d || (k !== d && snap[(k - 1) + d] < snap[(k + 1) + d])) {
+						prevK = k + 1;
+					} else {
+						prevK = k - 1;
+					}
+					const prevX = d === 0 ? 0 : snap[prevK + d];
+					const prevY = prevX - prevK;
+					while (x > prevX && y > prevY) {
+						x -= 1;
+						y -= 1;
+						midOps.push({ type: 'ctx', oldNo: prefix + x + 1, newNo: prefix + y + 1, text: a[x] });
+					}
+					if (d > 0) {
+						if (x === prevX) {
+							y -= 1;
+							midOps.push({ type: 'add', oldNo: null, newNo: prefix + y + 1, text: b[y] });
+						} else {
+							x -= 1;
+							midOps.push({ type: 'del', oldNo: prefix + x + 1, newNo: null, text: a[x] });
+						}
+					}
+				}
+				midOps.reverse();
+				for (let i = 0; i < midOps.length; i += 1) ops.push(midOps[i]);
+			}
+		}
+
+		for (let i = 0; i < suffix; i += 1) {
+			const oldIdx = oldLines.length - suffix + i;
+			const newIdx = newLines.length - suffix + i;
+			ops.push({ type: 'ctx', oldNo: oldIdx + 1, newNo: newIdx + 1, text: oldLines[oldIdx] });
+		}
+		return ops;
+	}
+
+	function buildDiffHunks(ops, context = 2) {
+		const changed = [];
+		for (let i = 0; i < ops.length; i += 1) {
+			if (ops[i].type !== 'ctx') changed.push(i);
+		}
+		if (changed.length === 0) return [];
+
+		const ranges = [];
+		let start = Math.max(0, changed[0] - context);
+		let end = Math.min(ops.length - 1, changed[0] + context);
+		for (let i = 1; i < changed.length; i += 1) {
+			const ns = Math.max(0, changed[i] - context);
+			const ne = Math.min(ops.length - 1, changed[i] + context);
+			if (ns <= end + 1) {
+				end = Math.max(end, ne);
+			} else {
+				ranges.push([start, end]);
+				start = ns;
+				end = ne;
+			}
+		}
+		ranges.push([start, end]);
+
+		return ranges.map(([s, e]) => {
+			const lines = ops.slice(s, e + 1);
+			const oldCount = lines.filter((l) => l.type !== 'add').length;
+			const newCount = lines.filter((l) => l.type !== 'del').length;
+			const firstOld = lines.find((l) => l.oldNo !== null);
+			const firstNew = lines.find((l) => l.newNo !== null);
+			return {
+				oldStart: firstOld ? firstOld.oldNo : 0,
+				oldCount,
+				newStart: firstNew ? firstNew.newNo : 0,
+				newCount,
+				lines,
+			};
+		});
+	}
+
+	function renderPairedInlineDiff(delText, addText) {
+		const a = splitClusters(delText);
+		const b = splitClusters(addText);
+		let p = 0;
+		while (p < a.length && p < b.length && a[p] === b[p]) p += 1;
+		let s = 0;
+		while (s < a.length - p && s < b.length - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s += 1;
+		if (p + s === 0) {
+			return {
+				delHtml: P.escapeHtml(delText),
+				addHtml: P.escapeHtml(addText),
+			};
+		}
+		const aPre = P.escapeHtml(a.slice(0, p).join(''));
+		const aMid = a.slice(p, a.length - s).join('');
+		const aSuf = P.escapeHtml(a.slice(a.length - s).join(''));
+		const bPre = P.escapeHtml(b.slice(0, p).join(''));
+		const bMid = b.slice(p, b.length - s).join('');
+		const bSuf = P.escapeHtml(b.slice(b.length - s).join(''));
+		return {
+			delHtml: aPre + (aMid ? `<mark class="diff-mark">${P.escapeHtml(aMid)}</mark>` : '') + aSuf,
+			addHtml: bPre + (bMid ? `<mark class="diff-mark">${P.escapeHtml(bMid)}</mark>` : '') + bSuf,
+		};
+	}
+
+	function appendDiffLine(parent, type, lineNo, html) {
+		const row = document.createElement('div');
+		row.className = `diff-line ${type}`;
+		const ln = document.createElement('span');
+		ln.className = 'diff-ln';
+		ln.textContent = lineNo != null ? String(lineNo) : '';
+		const sig = document.createElement('span');
+		sig.className = 'diff-sig';
+		sig.textContent = type === 'add' ? '+' : type === 'del' ? '-' : ' ';
+		const code = document.createElement('span');
+		code.className = 'diff-code';
+		code.innerHTML = html === '' ? ' ' : html;
+		row.append(ln, sig, code);
+		parent.appendChild(row);
+	}
+
+	function renderRawDiff() {
+		const card = $('rawDiffCard');
+		const stats = $('rawDiffStats');
+		const toggleBtn = $('toggleRawDiffBtn');
+		const extrasEl = $('rawDiffExtras');
+		const bodyEl = $('rawDiffBody');
+		if (!card || !stats || !toggleBtn || !extrasEl || !bodyEl) return;
+
+		const currentText = activeTab === 'raw' ? $('rawTextarea').value : P.serializeBlocks(blocks);
+		const ops = computeLineDiff(splitDiffLines(baseEntriesText), splitDiffLines(currentText));
+		const hunks = buildDiffHunks(ops, 2);
+		let addCount = 0;
+		let delCount = 0;
+		for (let i = 0; i < ops.length; i += 1) {
+			if (ops[i].type === 'add') addCount += 1;
+			else if (ops[i].type === 'del') delCount += 1;
+		}
+
+		const jobKeys = Object.keys(pendingJobs);
+		const uploadKeys = Object.keys(stagedUploads);
+		const hasExtras = jobKeys.length > 0 || uploadKeys.length > 0;
+		extrasEl.innerHTML = '';
+		if (hasExtras) {
+			if (jobKeys.length > 0) {
+				const d = document.createElement('div');
+				d.innerHTML = `待抓音檔（${jobKeys.length}）：<span class="mono">${P.escapeHtml(jobKeys.join('、'))}</span>`;
+				extrasEl.appendChild(d);
+			}
+			if (uploadKeys.length > 0) {
+				const d = document.createElement('div');
+				d.innerHTML = `待上傳音檔（${uploadKeys.length}）：<span class="mono">${P.escapeHtml(uploadKeys.join('、'))}</span>`;
+				extrasEl.appendChild(d);
+			}
+			extrasEl.classList.remove('hidden');
+		} else {
+			extrasEl.classList.add('hidden');
+		}
+
+		if (hunks.length === 0) {
+			stats.textContent = hasExtras ? '文字無變更（有音檔待處理）' : '目前與遠端版本相同，尚無變更';
+			toggleBtn.classList.add('hidden');
+			bodyEl.classList.add('hidden');
+			bodyEl.innerHTML = '';
+			card.classList.toggle('empty', !hasExtras);
+			return;
+		}
+
+		card.classList.remove('empty');
+		stats.innerHTML =
+			`<span class="diff-stat-add">+${addCount}</span>` +
+			`<span class="diff-stat-del">-${delCount}</span>` +
+			`<span>（${hunks.length} 處變更）</span>`;
+		toggleBtn.classList.remove('hidden');
+		toggleBtn.textContent = rawDiffCollapsed ? '展開' : '收合';
+
+		if (rawDiffCollapsed) {
+			bodyEl.classList.add('hidden');
+			return;
+		}
+
+		const frag = document.createDocumentFragment();
+		hunks.forEach((hunk) => {
+			const head = document.createElement('div');
+			head.className = 'diff-hunk-head';
+			head.textContent = `@@ -${hunk.oldStart},${hunk.oldCount} +${hunk.newStart},${hunk.newCount} @@`;
+			frag.appendChild(head);
+
+			const lines = hunk.lines;
+			let i = 0;
+			while (i < lines.length) {
+				if (lines[i].type === 'ctx') {
+					appendDiffLine(frag, 'ctx', lines[i].newNo, P.escapeHtml(lines[i].text));
+					i += 1;
+					continue;
+				}
+				const dels = [];
+				while (i < lines.length && lines[i].type === 'del') {
+					dels.push(lines[i]);
+					i += 1;
+				}
+				const adds = [];
+				while (i < lines.length && lines[i].type === 'add') {
+					adds.push(lines[i]);
+					i += 1;
+				}
+				if (dels.length > 0 && dels.length === adds.length) {
+					const paired = dels.map((d, idx) => renderPairedInlineDiff(d.text, adds[idx].text));
+					dels.forEach((d, idx) => appendDiffLine(frag, 'del', d.oldNo, paired[idx].delHtml));
+					adds.forEach((a, idx) => appendDiffLine(frag, 'add', a.newNo, paired[idx].addHtml));
+				} else {
+					dels.forEach((d) => appendDiffLine(frag, 'del', d.oldNo, P.escapeHtml(d.text)));
+					adds.forEach((a) => appendDiffLine(frag, 'add', a.newNo, P.escapeHtml(a.text)));
+				}
+			}
+		});
+		bodyEl.innerHTML = '';
+		bodyEl.appendChild(frag);
+		bodyEl.classList.remove('hidden');
 	}
 
 	function renderEntryList() {
@@ -2459,7 +2931,7 @@
 		rtHead.append(rtLab, rtFindBtn);
 		const rtIn = document.createElement('input');
 		rtIn.type = 'text';
-		rtIn.className = 'mono';
+		rtIn.className = 'tailo-font';
 		rtIn.value = w.rt || '';
 		rtIn.placeholder = '例如：gián';
 		rtIn.oninput = () => { w.rt = rtIn.value.trim(); updateEntryPreview(); };
@@ -2501,7 +2973,7 @@
 			w.dictReadings.forEach((syl) => {
 				const sb = document.createElement('button');
 				sb.type = 'button';
-				sb.className = 'btn-xs btn-soft mono';
+				sb.className = 'btn-xs btn-soft tailo-font';
 				sb.textContent = syl;
 				sb.onclick = () => {
 					w.rt = syl;
@@ -2885,6 +3357,7 @@
 			else {
 				dirty = true;
 				updateBottomBar();
+				renderRawDiff();
 			}
 			closeAudioPicker();
 			showToast(`已插入拼音：${syl}`);
@@ -3029,7 +3502,7 @@
 		const box = $('dictConfirmBox');
 		box.classList.remove('hidden');
 		box.innerHTML =
-			`<div class="banner-row"><strong>${P.escapeHtml(rec.hanji)}</strong><span class="mono muted">${P.escapeHtml(rec.tailo)}</span></div>` +
+			`<div class="banner-row"><strong>${P.escapeHtml(rec.hanji)}</strong><span class="tailo-font muted">${P.escapeHtml(rec.tailo)}</span></div>` +
 			`<div><label class="field-label" for="confirmAudioName">存檔檔名（可修改）</label>` +
 			`<input type="text" id="confirmAudioName" class="mono" value="${P.escapeHtml(suggestedName)}"></div>` +
 			`<div id="confirmAudioStatus" class="muted"></div>` +
@@ -3134,10 +3607,12 @@
 			else {
 				dirty = true;
 				updateBottomBar();
+				renderRawDiff();
 			}
 		}
 
 		updateBottomBar();
+		if (activeTab === 'raw') renderRawDiff();
 		closeAudioPicker();
 		showToast(job ? `已加入待抓音檔：${filename}` : `已套用音檔：${filename}`);
 	}
@@ -3464,6 +3939,11 @@
 		$('rawPanel').classList.remove('hidden');
 		$('listPanel').classList.add('hidden');
 		$('rawTextarea').value = P.serializeBlocks(blocks);
+		renderRawDiff();
+	};
+	$('toggleRawDiffBtn').onclick = () => {
+		rawDiffCollapsed = !rawDiffCollapsed;
+		renderRawDiff();
 	};
 
 	$('searchInput').addEventListener('input', renderEntryList);
@@ -3501,6 +3981,8 @@
 	$('rawTextarea').addEventListener('input', () => {
 		dirty = true;
 		updateBottomBar();
+		clearTimeout(rawDiffTimer);
+		rawDiffTimer = setTimeout(renderRawDiff, 150);
 	});
 	$('rawToolbar').addEventListener('click', (e) => {
 		const b = e.target.closest('button');
@@ -3515,6 +3997,8 @@
 		}
 		dirty = true;
 		updateBottomBar();
+		clearTimeout(rawDiffTimer);
+		renderRawDiff();
 	});
 	$('entryRawPane').addEventListener('click', (e) => {
 		const b = e.target.closest('button');
