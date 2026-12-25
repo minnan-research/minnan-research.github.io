@@ -379,9 +379,52 @@
 			padding: 12px 12px 8px;
 			box-shadow: var(--shadow);
 		}
+		.entry-card-top {
+			display: flex;
+			align-items: stretch;
+			gap: 6px;
+		}
 		.entry-card-body {
+			flex: 1;
+			min-width: 0;
 			cursor: pointer;
 			padding-bottom: 8px;
+		}
+		.drag-handle {
+			width: 38px;
+			flex-shrink: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: var(--ink-muted);
+			cursor: grab;
+			touch-action: none;
+			user-select: none;
+			-webkit-user-select: none;
+			border-radius: var(--radius-sm);
+			margin: -4px -4px 4px 0;
+		}
+		.drag-handle:active {
+			cursor: grabbing;
+			background: var(--surface-2);
+			color: var(--ink);
+		}
+		.drag-handle.disabled {
+			opacity: 0.25;
+			cursor: not-allowed;
+			pointer-events: none;
+		}
+		.entry-card.sortable-ghost {
+			opacity: 0.35;
+			background: var(--accent-soft);
+			border: 2px dashed var(--accent);
+		}
+		.entry-card.sortable-chosen {
+			box-shadow: var(--shadow-lg);
+			border-color: var(--accent);
+		}
+		.entry-card.sortable-drag {
+			opacity: 0.96;
 		}
 		.entry-card-foot {
 			display: flex;
@@ -726,6 +769,38 @@
 		}
 		.dict-hanji { font-size: 16.5px; }
 		.dict-tailo { font-size: 13px; color: var(--ink-muted); font-family: var(--font-mono); word-break: break-all; }
+		.dict-item-col {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 6px;
+		}
+		.dict-item-top {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.dict-pinyin-row {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 6px;
+			padding-top: 4px;
+			border-top: 1px dashed var(--border);
+		}
+		.dict-pinyin-chip {
+			min-height: 32px;
+			padding: 2px 9px;
+			font-size: 13px;
+			font-family: var(--font-mono);
+			background: var(--accent-soft);
+			color: var(--accent);
+			border: 1px solid transparent;
+			border-radius: 6px;
+		}
+		.dict-pinyin-chip.intent-pinyin {
+			border-color: var(--accent);
+			font-weight: 600;
+		}
 		.dict-confirm {
 			background: var(--accent-soft);
 			border: 1px solid var(--accent);
@@ -925,6 +1000,7 @@
 				<div class="controls-row">
 					<input type="search" id="dictSearchInput" placeholder="輸入漢字或台羅（例如：研究）">
 				</div>
+				<div id="dictQuickChips" class="inline-row hidden" style="margin-top:6px; gap:6px;"></div>
 				<div class="banner-row" style="margin-top:6px;">
 					<label class="check-row">
 						<input type="checkbox" id="dictIncludeExamples">
@@ -1034,6 +1110,7 @@
 <audio id="previewAudio"></audio>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<script src="Sortable.min.js"></script>
 <script src="parser.js"></script>
 <script>
 (() => {
@@ -1071,11 +1148,13 @@
 	let currentSectionFilter = 'all';
 	let activeTab = 'list';
 	let pollTimer = null;
+	let sortableInstance = null;
 
 	// Dict lazy cache
 	let dictWords = null;
 	let dictExamples = null;
 	let mirrorBase = FALLBACK_MIRROR_BASE;
+	let dictQuickMeta = null;
 
 	// Entry modal state
 	let editingBlockId = null; // null = new entry
@@ -1494,6 +1573,7 @@
 				if (currentSectionFilter === 'common') return;
 				const div = document.createElement('div');
 				div.className = 'section-divider';
+				div.dataset.blockId = String(b._id);
 				div.textContent = b.title;
 				frag.appendChild(div);
 				return;
@@ -1506,6 +1586,10 @@
 			shownCount += 1;
 			const card = document.createElement('article');
 			card.className = 'entry-card';
+			card.dataset.blockId = String(b._id);
+
+			const top = document.createElement('div');
+			top.className = 'entry-card-top';
 
 			const body = document.createElement('div');
 			body.className = 'entry-card-body entry-render';
@@ -1520,6 +1604,13 @@
 				}
 				openEntryModal(b._id);
 			});
+
+			const handle = document.createElement('div');
+			handle.className = `drag-handle${kw ? ' disabled' : ''}`;
+			handle.title = kw ? '清除搜尋後可拖曳排序' : '拖曳排序';
+			handle.setAttribute('aria-label', kw ? '搜尋時停用拖曳' : '拖曳排序');
+			handle.innerHTML = '<svg viewBox="0 0 16 24" width="14" height="22" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="5" r="1.7"/><circle cx="11.5" cy="5" r="1.7"/><circle cx="4.5" cy="12" r="1.7"/><circle cx="11.5" cy="12" r="1.7"/><circle cx="4.5" cy="19" r="1.7"/><circle cx="11.5" cy="19" r="1.7"/></svg>';
+			top.append(body, handle);
 
 			const foot = document.createElement('div');
 			foot.className = 'entry-card-foot';
@@ -1587,7 +1678,7 @@
 
 			actions.append(upBtn, downBtn, insertBtn, editBtn);
 			foot.append(meta, actions);
-			card.append(body, foot);
+			card.append(top, foot);
 			frag.appendChild(card);
 		});
 
@@ -1602,6 +1693,76 @@
 		} else {
 			listEl.appendChild(frag);
 		}
+		ensureSortable(kw === '');
+	}
+
+	function ensureSortable(enabled) {
+		const listEl = $('entryList');
+		if (!listEl || !window.Sortable) return;
+		if (!sortableInstance) {
+			sortableInstance = new Sortable(listEl, {
+				handle: '.drag-handle',
+				draggable: '.entry-card',
+				filter: '.section-divider',
+				animation: 150,
+				forceFallback: true,
+				fallbackOnBody: true,
+				fallbackTolerance: 3,
+				scroll: true,
+				forceAutoScrollFallback: true,
+				scrollSensitivity: 95,
+				scrollSpeed: 22,
+				bubbleScroll: true,
+				ghostClass: 'sortable-ghost',
+				chosenClass: 'sortable-chosen',
+				dragClass: 'sortable-drag',
+				onEnd(evt) {
+					if (evt.oldIndex === evt.newIndex) return;
+					const kwNow = $('searchInput').value.trim();
+					if (kwNow) return;
+					const blockById = new Map(blocks.map((b) => [b._id, b]));
+					if (currentSectionFilter === 'all') {
+						const reordered = [];
+						const seen = new Set();
+						Array.from(listEl.children).forEach((el) => {
+							const id = Number(el.dataset.blockId);
+							const blk = blockById.get(id);
+							if (blk && !seen.has(id)) {
+								seen.add(id);
+								reordered.push(blk);
+							}
+						});
+						blocks.forEach((b) => {
+							if (!seen.has(b._id)) reordered.push(b);
+						});
+						blocks = reordered;
+					} else {
+						const newIds = Array.from(listEl.querySelectorAll('.entry-card'))
+							.map((el) => Number(el.dataset.blockId))
+							.filter((id) => blockById.has(id));
+						const idSet = new Set(newIds);
+						const slots = [];
+						blocks.forEach((b, i) => {
+							if (idSet.has(b._id)) slots.push(i);
+						});
+						if (slots.length === newIds.length) {
+							slots.forEach((slotIdx, k) => {
+								blocks[slotIdx] = blockById.get(newIds[k]);
+							});
+						}
+					}
+					const scrollY = window.scrollY;
+					recomputeSections();
+					dirty = true;
+					saveDraft();
+					renderEntryList();
+					updateBottomBar();
+					window.scrollTo({ top: scrollY });
+					showToast('已移動位置（尚未發佈）');
+				},
+			});
+		}
+		sortableInstance.option('disabled', !enabled);
 	}
 
 	function moveEntry(blockId, delta) {
@@ -2269,17 +2430,35 @@
 		rtRow.className = 'inline-row';
 		const rtCol = document.createElement('div');
 		rtCol.style.flex = '2';
-		rtCol.style.minWidth = '130px';
+		rtCol.style.minWidth = '150px';
+		const rtHead = document.createElement('div');
+		rtHead.className = 'banner-row';
+		rtHead.style.marginBottom = '4px';
 		const rtLab = document.createElement('label');
 		rtLab.className = 'field-label';
+		rtLab.style.margin = '0';
 		rtLab.textContent = '拼音標注 <rt>（選填）';
+		const rtFindBtn = document.createElement('button');
+		rtFindBtn.type = 'button';
+		rtFindBtn.className = 'btn-xs btn-soft';
+		rtFindBtn.textContent = '🔍 查拼音';
+		rtFindBtn.onclick = () => {
+			const chars = codePoints(w.text);
+			const hlText = (w.hlIndices || []).filter((i) => i >= 0 && i < chars.length).map((i) => chars[i]).join('');
+			openAudioPicker(
+				{ mode: 'form', loc: { pi, ri, gi, wi }, intent: 'pinyin' },
+				w.text || hlText,
+				{ wordText: w.text, hlText }
+			);
+		};
+		rtHead.append(rtLab, rtFindBtn);
 		const rtIn = document.createElement('input');
 		rtIn.type = 'text';
 		rtIn.className = 'mono';
 		rtIn.value = w.rt || '';
 		rtIn.placeholder = '例如：gián';
 		rtIn.oninput = () => { w.rt = rtIn.value.trim(); updateEntryPreview(); };
-		rtCol.append(rtLab, rtIn);
+		rtCol.append(rtHead, rtIn);
 
 		const cCol = document.createElement('div');
 		cCol.style.flex = '1';
@@ -2355,7 +2534,15 @@
 		findBtn.type = 'button';
 		findBtn.className = 'btn-primary btn-sm';
 		findBtn.textContent = '🔍 查教育部辭典／選音檔';
-		findBtn.onclick = () => openAudioPicker({ mode: 'form', loc: { pi, ri, gi, wi } }, w.text);
+		findBtn.onclick = () => {
+			const chars = codePoints(w.text);
+			const hlText = (w.hlIndices || []).filter((i) => i >= 0 && i < chars.length).map((i) => chars[i]).join('');
+			openAudioPicker(
+				{ mode: 'form', loc: { pi, ri, gi, wi }, intent: 'audio' },
+				w.text || hlText,
+				{ wordText: w.text, hlText }
+			);
+		};
 		auRow.appendChild(findBtn);
 
 		if (w.audio) {
@@ -2369,11 +2556,16 @@
 			clrBtn.className = 'btn-ghost btn-sm';
 			clrBtn.textContent = '清除';
 			clrBtn.onclick = () => {
+				const oldAudio = w.audio;
+				const oldEx = w.audioEx;
 				w.audio = '';
 				w.audioEx = '';
 				w.audioScope = 'word';
+				pruneUnusedPendingJobs([oldAudio, oldEx]);
 				renderEntryBuilder();
 				updateEntryPreview();
+				updateBottomBar();
+				saveDraft();
 			};
 			auRow.append(playBtn, clrBtn);
 		}
@@ -2499,15 +2691,120 @@
 	// ------------------------------------------------------------
 	// Dictionary & Audio Picker Sheet
 	// ------------------------------------------------------------
-	function openAudioPicker(target, prefillQuery = '') {
+	function pruneUnusedPendingJobs(candidates) {
+		const valid = (candidates || []).filter((fn) => fn && pendingJobs[fn]);
+		if (valid.length === 0) return;
+		const used = new Set();
+		const curRaw = $('entryModal').classList.contains('hidden') ? '' : currentEntryRaw();
+		const collectFromHtml = (html) => {
+			for (const m of (html || '').matchAll(/data-href(?:-ex)?="([^"]+)"/g)) {
+				used.add(m[1]);
+			}
+		};
+		blocks.forEach((b) => {
+			if (b.type === 'entry' && b._id !== editingBlockId) {
+				collectFromHtml(b.html || P.renderEntryHtml(b.raw));
+			}
+		});
+		if (curRaw) collectFromHtml(P.renderEntryHtml(curRaw));
+		let removed = false;
+		valid.forEach((fn) => {
+			if (!used.has(fn)) {
+				delete pendingJobs[fn];
+				removed = true;
+			}
+		});
+		if (removed) {
+			dirty = true;
+		}
+	}
+
+	function extractPinyinOptions(tailo) {
+		const raw = String(tailo || '').replace(/【[^】]*】/g, '').trim();
+		if (!raw) return [];
+		const out = [];
+		const seen = new Set();
+		const push = (val) => {
+			const clean = String(val || '').replace(/[.,!?;:"'“”‘’()（）\[\]【】「」『』。，、！？；：—…]+$/g, '').trim();
+			if (clean && !seen.has(clean)) {
+				seen.add(clean);
+				out.push(clean);
+			}
+		};
+		const variants = raw.split('/').map((v) => v.trim()).filter(Boolean);
+		if (variants.length > 1) {
+			variants.forEach((v) => {
+				const syls = v.split(/-+|\s+/).map((s) => s.trim()).filter(Boolean);
+				syls.forEach(push);
+				if (syls.length > 1) push(v);
+			});
+			push(raw);
+		} else {
+			const primary = variants[0];
+			const syls = primary.split(/-+|\s+/).map((s) => s.trim()).filter(Boolean);
+			syls.forEach(push);
+			if (syls.length > 1) push(primary);
+		}
+		return out;
+	}
+
+	function renderDictQuickChips() {
+		const box = $('dictQuickChips');
+		box.innerHTML = '';
+		if (!dictQuickMeta) {
+			box.classList.add('hidden');
+			return;
+		}
+		const items = [];
+		const seen = new Set();
+		[dictQuickMeta.wordText, dictQuickMeta.hlText].forEach((t) => {
+			const clean = String(t || '').trim();
+			if (clean && !seen.has(clean)) {
+				seen.add(clean);
+				items.push(clean);
+			}
+		});
+		if (items.length < 2) {
+			box.classList.add('hidden');
+			return;
+		}
+		const label = document.createElement('span');
+		label.className = 'muted';
+		label.style.fontSize = '12.5px';
+		label.textContent = '快速查詢：';
+		box.appendChild(label);
+		const curQ = $('dictSearchInput').value.trim();
+		items.forEach((q) => {
+			const btn = document.createElement('button');
+			btn.type = 'button';
+			btn.className = `chip${curQ === q ? ' active' : ''}`;
+			btn.style.minHeight = '32px';
+			btn.style.padding = '2px 10px';
+			btn.style.fontSize = '13.5px';
+			btn.textContent = q;
+			btn.onclick = () => {
+				$('dictSearchInput').value = q;
+				renderDictQuickChips();
+				runDictSearch();
+			};
+			box.appendChild(btn);
+		});
+		box.classList.remove('hidden');
+	}
+
+	function openAudioPicker(target, prefillQuery = '', meta = null) {
 		audioPickerTarget = target;
+		dictQuickMeta = meta;
 		pendingDictCandidate = null;
+		const isPinyin = target && target.intent === 'pinyin';
+		$('audioModalTitle').textContent = isPinyin ? '查詢台羅拼音（不加音檔）' : '選擇音檔與台羅';
 		$('dictConfirmBox').classList.add('hidden');
 		$('dictConfirmBox').innerHTML = '';
 		$('dictSearchInput').value = String(prefillQuery || '').trim();
 		$('moeUrlFilename').value = '';
 		$('moeUrlInput').value = '';
 		$('moeUrlReading').value = '';
+		renderDictQuickChips();
 		switchAudioTab('dict');
 		$('audioModal').classList.remove('hidden');
 		ensureDictWordsLoaded().then(() => runDictSearch());
@@ -2516,7 +2813,10 @@
 	function closeAudioPicker() {
 		$('audioModal').classList.add('hidden');
 		audioPickerTarget = null;
+		dictQuickMeta = null;
 		pendingDictCandidate = null;
+		$('dictQuickChips').classList.add('hidden');
+		$('dictQuickChips').innerHTML = '';
 	}
 
 	function switchAudioTab(tab) {
@@ -2561,6 +2861,33 @@
 		}
 	}
 
+	function applyPinyinOnly(syl, allOptions, hanji) {
+		if (audioPickerTarget && audioPickerTarget.mode === 'form') {
+			const { pi, ri, gi, wi } = audioPickerTarget.loc;
+			const w = entryForm.paragraphs[pi][ri][gi].words[wi];
+			w.rt = syl;
+			w.dictReadings = allOptions;
+			renderEntryBuilder();
+			updateEntryPreview();
+			closeAudioPicker();
+			showToast(`已填入拼音：${syl}（未加音檔）`);
+			return;
+		}
+		if (audioPickerTarget && audioPickerTarget.mode === 'raw' && audioPickerTarget.textarea) {
+			const ta = audioPickerTarget.textarea;
+			insertAtCursor(ta, `|${syl}`);
+			if (ta === $('entryRawTextarea')) updateEntryPreview();
+			else {
+				dirty = true;
+				updateBottomBar();
+			}
+			closeAudioPicker();
+			showToast(`已插入拼音：${syl}`);
+			return;
+		}
+		closeAudioPicker();
+	}
+
 	function runDictSearch() {
 		const box = $('dictResults');
 		box.innerHTML = '';
@@ -2573,6 +2900,7 @@
 		const ql = q.toLowerCase();
 		const qNum = P.tailoToNumeric(q);
 		const incEx = $('dictIncludeExamples').checked && Array.isArray(dictExamples);
+		const isPinyinIntent = Boolean(audioPickerTarget && audioPickerTarget.intent === 'pinyin');
 
 		const exact = [];
 		const prefix = [];
@@ -2583,12 +2911,12 @@
 			const [id, hanji, tailo, mirrorFile] = item;
 			const hl = hanji.toLowerCase();
 			const tl = tailo.toLowerCase();
-			const rec = { kind, id, hanji, tailo, mirrorFile };
+			const rec = { kind, id, hanji, tailo, mirrorFile: mirrorFile || '' };
 			if (hl === ql || tl === ql) exact.push(rec);
 			else if (hl.startsWith(ql) || tl.startsWith(ql)) {
-				if (prefix.length < MAX) prefix.push(rec);
+				if (prefix.length < MAX * 2) prefix.push(rec);
 			} else if (hl.includes(ql) || tl.includes(ql) || (qNum && qNum.length >= 2 && P.tailoToNumeric(tailo).includes(qNum))) {
-				if (mid.length < MAX) mid.push(rec);
+				if (mid.length < MAX * 2) mid.push(rec);
 			}
 		}
 
@@ -2599,11 +2927,15 @@
 		if (incEx && exact.length < MAX) {
 			for (let i = 0; i < dictExamples.length; i += 1) {
 				pushMatch('example', dictExamples[i]);
-				if (exact.length + prefix.length >= MAX * 2) break;
+				if (exact.length + prefix.length >= MAX * 3) break;
 			}
 		}
 
-		const results = [...exact, ...prefix, ...mid].slice(0, MAX);
+		const sortAudioFirst = (arr) => {
+			if (isPinyinIntent) return arr;
+			return arr.sort((a, b) => (b.mirrorFile ? 1 : 0) - (a.mirrorFile ? 1 : 0));
+		};
+		const results = [...sortAudioFirst(exact), ...sortAudioFirst(prefix), ...sortAudioFirst(mid)].slice(0, MAX);
 		if (results.length === 0) {
 			box.innerHTML = '<p class="muted" style="text-align:center; padding:18px 0;">找不到符合項目。可勾選「含例句」、改用單字查詢，或改用「貼上網址」／「手機上傳」。</p>';
 			return;
@@ -2612,7 +2944,10 @@
 		const frag = document.createDocumentFragment();
 		results.forEach((rec) => {
 			const row = document.createElement('div');
-			row.className = 'dict-item';
+			row.className = 'dict-item dict-item-col';
+
+			const topRow = document.createElement('div');
+			topRow.className = 'dict-item-top';
 
 			const badge = document.createElement('span');
 			badge.className = `badge${rec.kind === 'example' ? ' accent' : ''}`;
@@ -2622,27 +2957,60 @@
 			main.className = 'dict-item-main';
 			main.innerHTML = `<div class="dict-hanji">${P.escapeHtml(rec.hanji)}</div><div class="dict-tailo">${P.escapeHtml(rec.tailo)}</div>`;
 
-			const playBtn = document.createElement('button');
-			playBtn.type = 'button';
-			playBtn.className = 'btn-soft btn-sm';
-			playBtn.textContent = '▶';
-			playBtn.title = '試聽';
-			playBtn.onclick = () => {
-				const sub = rec.kind === 'example' ? 'leku' : 'sutiau';
-				const mUrl = `${mirrorBase}/imtong/${sub}/${encodeURIComponent(rec.mirrorFile + '.mp3')}`;
-				const moeFb = rec.kind === 'word'
-					? `https://sutian.moe.edu.tw/media/senn/mp3/imtong/subak/${Math.floor(rec.id / 1000)}/${rec.id}.mp3`
-					: '';
-				playAudioSrc(mUrl, '', moeFb);
-			};
+			topRow.append(badge, main);
 
-			const pickBtn = document.createElement('button');
-			pickBtn.type = 'button';
-			pickBtn.className = 'btn-primary btn-sm';
-			pickBtn.textContent = '套用';
-			pickBtn.onclick = () => showDictConfirm(rec);
+			if (rec.mirrorFile) {
+				const playBtn = document.createElement('button');
+				playBtn.type = 'button';
+				playBtn.className = 'btn-soft btn-sm';
+				playBtn.textContent = '▶';
+				playBtn.title = '試聽';
+				playBtn.onclick = () => {
+					const sub = rec.kind === 'example' ? 'leku' : 'sutiau';
+					const mUrl = `${mirrorBase}/imtong/${sub}/${encodeURIComponent(rec.mirrorFile + '.mp3')}`;
+					const moeFb = rec.kind === 'word'
+						? `https://sutian.moe.edu.tw/media/senn/mp3/imtong/subak/${Math.floor(rec.id / 1000)}/${rec.id}.mp3`
+						: '';
+					playAudioSrc(mUrl, '', moeFb);
+				};
 
-			row.append(badge, main, playBtn, pickBtn);
+				const pickBtn = document.createElement('button');
+				pickBtn.type = 'button';
+				pickBtn.className = isPinyinIntent ? 'btn-soft btn-sm' : 'btn-primary btn-sm';
+				pickBtn.textContent = '＋音檔';
+				pickBtn.style.whiteSpace = 'nowrap';
+				pickBtn.onclick = () => showDictConfirm(rec);
+
+				topRow.append(playBtn, pickBtn);
+			} else {
+				const noAudio = document.createElement('span');
+				noAudio.className = 'badge';
+				noAudio.textContent = '無音檔';
+				topRow.appendChild(noAudio);
+			}
+
+			row.appendChild(topRow);
+
+			const pyOptions = extractPinyinOptions(rec.tailo);
+			if (pyOptions.length > 0) {
+				const pyRow = document.createElement('div');
+				pyRow.className = 'dict-pinyin-row';
+				const pyLab = document.createElement('span');
+				pyLab.className = 'muted';
+				pyLab.style.fontSize = '12px';
+				pyLab.textContent = '填拼音：';
+				pyRow.appendChild(pyLab);
+				pyOptions.forEach((opt) => {
+					const cb = document.createElement('button');
+					cb.type = 'button';
+					cb.className = `dict-pinyin-chip${isPinyinIntent ? ' intent-pinyin' : ''}`;
+					cb.textContent = opt;
+					cb.onclick = () => applyPinyinOnly(opt, pyOptions, rec.hanji);
+					pyRow.appendChild(cb);
+				});
+				row.appendChild(pyRow);
+			}
+
 			frag.appendChild(row);
 		});
 		box.appendChild(frag);
@@ -2652,7 +3020,7 @@
 		pendingDictCandidate = rec;
 		const suggestedStem = P.tailoToNumeric(rec.tailo) || `moe-${rec.id}`;
 		const suggestedName = ensureMp3Ext(suggestedStem);
-		const alreadyExists = audioSet.has(suggestedName);
+		const pyOptions = extractPinyinOptions(rec.tailo);
 		const box = $('dictConfirmBox');
 		box.classList.remove('hidden');
 		box.innerHTML =
@@ -2662,6 +3030,7 @@
 			`<div id="confirmAudioStatus" class="muted"></div>` +
 			`<label class="check-row"><input type="checkbox" id="confirmFillRt">一併帶入台羅標注（若為多音節可於套用後點音節鈕）</label>` +
 			`<div class="inline-row" style="justify-content:flex-end;">` +
+			`<button type="button" class="btn-soft btn-sm" id="onlyPinyinConfirmBtn">只填拼音</button>` +
 			`<button type="button" class="btn-soft btn-sm" id="cancelDictConfirmBtn">取消</button>` +
 			`<button type="button" class="btn-primary btn-sm" id="okDictConfirmBtn">確認套用</button></div>`;
 
@@ -2677,6 +3046,10 @@
 		};
 		updateStatus();
 		$('confirmAudioName').oninput = updateStatus;
+		$('onlyPinyinConfirmBtn').onclick = () => {
+			const primary = pyOptions[0] || rec.tailo.split('/')[0].trim();
+			if (primary) applyPinyinOnly(primary, pyOptions, rec.hanji);
+		};
 		$('cancelDictConfirmBtn').onclick = () => { box.classList.add('hidden'); pendingDictCandidate = null; };
 		$('okDictConfirmBtn').onclick = () => {
 			const fn = ensureMp3Ext($('confirmAudioName').value);
@@ -2693,8 +3066,7 @@
 					mirrorFile: `${rec.mirrorFile}.mp3`,
 				};
 			}
-			const syllables = rec.tailo.split('/')[0].trim().split(/[-]+|\s+/).map((s) => s.trim()).filter(Boolean);
-			applyAudioResult({ filename: fn, job, syllables, fillRt, label: rec.hanji });
+			applyAudioResult({ filename: fn, job, syllables: pyOptions, fillRt, label: rec.hanji });
 		};
 	}
 
@@ -2742,8 +3114,8 @@
 			w.dictReadings = syllables;
 			if (fillRt && syllables.length > 0) {
 				const hlCount = (w.hlIndices || []).length;
-				if (hlCount === 1 && syllables.length === 1) w.rt = syllables[0];
-				else if (hlCount > 0 && hlCount === syllables.length) w.rt = syllables.join('-');
+				if (hlCount === 1) w.rt = syllables[0];
+				else if (hlCount > 1 && syllables.length > hlCount) w.rt = syllables[syllables.length - 1];
 				else w.rt = syllables[0];
 			}
 			renderEntryBuilder();
@@ -3169,7 +3541,10 @@
 	let dictDebounce = null;
 	$('dictSearchInput').addEventListener('input', () => {
 		clearTimeout(dictDebounce);
-		dictDebounce = setTimeout(runDictSearch, 120);
+		dictDebounce = setTimeout(() => {
+			renderDictQuickChips();
+			runDictSearch();
+		}, 120);
 	});
 	$('dictIncludeExamples').addEventListener('change', async () => {
 		if ($('dictIncludeExamples').checked) await ensureDictExamplesLoaded();

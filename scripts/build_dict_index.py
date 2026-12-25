@@ -111,13 +111,13 @@ def build_indexes() -> None:
 
     words: list[list[object]] = []
     for r in words_rows[1:]:
-        if len(r) <= max(w_id_i, w_hj_i, w_tl_i, w_au_i):
+        if len(r) <= max(w_id_i, w_hj_i, w_tl_i):
             continue
         raw_id = r[w_id_i].strip()
         hanji = clean_hanji(r[w_hj_i])
         tailo = r[w_tl_i].strip()
-        audio_file = r[w_au_i].strip()
-        if not raw_id.isdigit() or not hanji or not audio_file:
+        audio_file = r[w_au_i].strip() if len(r) > w_au_i else ""
+        if not raw_id.isdigit() or not hanji or not tailo:
             continue
         words.append([int(raw_id), hanji, tailo, audio_file])
 
