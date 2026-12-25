@@ -1,1 +1,42 @@
-[]
+[
+  {
+    "filename": "tsun5-tsai7.mp3",
+    "entryId": 2313,
+    "kind": "word",
+    "reading": "tsûn-tsāi",
+    "hanji": "存在",
+    "mirrorFile": "2313(1).mp3"
+  },
+  {
+    "filename": "tshun-tsinn5.mp3",
+    "entryId": 11942,
+    "kind": "word",
+    "reading": "tshun-tsînn",
+    "hanji": "賰錢",
+    "mirrorFile": "11942(1).mp3"
+  },
+  {
+    "filename": "tsun5-khuan2.mp3",
+    "entryId": 2376,
+    "kind": "word",
+    "reading": "tsûn-khuán",
+    "hanji": "存款",
+    "mirrorFile": "2376(1).mp3"
+  },
+  {
+    "filename": "tse3.mp3",
+    "entryId": 7684,
+    "kind": "word",
+    "reading": "tsè",
+    "hanji": "祭",
+    "mirrorFile": "7684(1).mp3"
+  },
+  {
+    "filename": "ke3.mp3",
+    "entryId": 5492,
+    "kind": "word",
+    "reading": "【文】kè",
+    "hanji": "計",
+    "mirrorFile": "5492(1).mp3"
+  }
+]
