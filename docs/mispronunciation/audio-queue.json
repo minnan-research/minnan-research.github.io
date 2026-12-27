@@ -1,1 +1,114 @@
-[]
+[
+  {
+    "filename": "lik8.mp3",
+    "entryId": 7003,
+    "kind": "word",
+    "reading": "li̍k",
+    "hanji": "勒",
+    "mirrorFile": "7003(1).mp3"
+  },
+  {
+    "filename": "liat8.mp3",
+    "entryId": 2107,
+    "kind": "word",
+    "reading": "lia̍t",
+    "hanji": "列",
+    "mirrorFile": "2107(1).mp3"
+  },
+  {
+    "filename": "ti3-hui7.mp3",
+    "entryId": 8465,
+    "kind": "word",
+    "reading": "tì-huī",
+    "hanji": "智慧",
+    "mirrorFile": "8465(1).mp3"
+  },
+  {
+    "filename": "poo3-penn5.mp3",
+    "entryId": 13644,
+    "kind": "word",
+    "reading": "pòo-pênn/pòo-pînn",
+    "hanji": "布棚",
+    "mirrorFile": "13644(1).mp3"
+  },
+  {
+    "filename": "phang5.mp3",
+    "entryId": 2286,
+    "kind": "word",
+    "reading": "【白】phâng",
+    "hanji": "帆",
+    "mirrorFile": "2286(1).mp3"
+  },
+  {
+    "filename": "pian3.mp3",
+    "entryId": 10147,
+    "kind": "word",
+    "reading": "【文】piàn",
+    "hanji": "遍",
+    "mirrorFile": "10147(1).mp3"
+  },
+  {
+    "filename": "phin2-hing7.mp3",
+    "entryId": 4787,
+    "kind": "word",
+    "reading": "phín-hīng",
+    "hanji": "品行",
+    "mirrorFile": "4787(1).mp3"
+  },
+  {
+    "filename": "liu5-hing5.mp3",
+    "entryId": 5186,
+    "kind": "word",
+    "reading": "liû-hîng",
+    "hanji": "流行",
+    "mirrorFile": "5186(1).mp3"
+  },
+  {
+    "filename": "kuah-pau.mp3",
+    "entryId": 8188,
+    "kind": "word",
+    "reading": "kuah-pau",
+    "hanji": "割包",
+    "mirrorFile": "8188(1).mp3"
+  },
+  {
+    "filename": "su7-giap8.mp3",
+    "entryId": 3566,
+    "kind": "word",
+    "reading": "sū-gia̍p",
+    "hanji": "事業",
+    "mirrorFile": "3566(1).mp3"
+  },
+  {
+    "filename": "iah8.mp3",
+    "entryId": 5566,
+    "kind": "word",
+    "reading": "ia̍h",
+    "hanji": "頁",
+    "mirrorFile": "5566(1).mp3"
+  },
+  {
+    "filename": "ia7.mp3",
+    "entryId": 3755,
+    "kind": "word",
+    "reading": "iā",
+    "hanji": "夜",
+    "mirrorFile": "3755(1).mp3"
+  },
+  {
+    "filename": "hueh-ik8.mp3",
+    "entryId": 22632,
+    "kind": "word",
+    "reading": "hueh-i̍k/huih-i̍k",
+    "hanji": "血液",
+    "mirrorFile": "22632(1).mp3"
+  },
+  {
+    "filename": "thok.mp3",
+    "entryId": 13608,
+    "kind": "word",
+    "reading": "thok",
+    "hanji": "託",
+    "mirrorFile": "13608(1).mp3"
+  }
+]
