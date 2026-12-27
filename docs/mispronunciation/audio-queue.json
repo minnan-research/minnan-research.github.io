@@ -1,1 +1,50 @@
-[]
+[
+  {
+    "filename": "hok8-tsiong5.mp3",
+    "entryId": 4232,
+    "kind": "word",
+    "reading": "ho̍k-tsiông",
+    "hanji": "服從",
+    "mirrorFile": "4232(1).mp3"
+  },
+  {
+    "filename": "tshong3-tsok.mp3",
+    "entryId": 22179,
+    "kind": "word",
+    "reading": "tshòng-tsok",
+    "hanji": "創作",
+    "mirrorFile": "22179(1).mp3"
+  },
+  {
+    "filename": "suann-kok.mp3",
+    "entryId": 329,
+    "kind": "word",
+    "reading": "suann-kok",
+    "hanji": "山谷",
+    "mirrorFile": "329(1).mp3"
+  },
+  {
+    "filename": "ngoo2-kok.mp3",
+    "entryId": 759,
+    "kind": "word",
+    "reading": "ngóo-kok",
+    "hanji": "五穀",
+    "mirrorFile": "759(1).mp3"
+  },
+  {
+    "filename": "kong2-koo2.mp3",
+    "entryId": 12375,
+    "kind": "word",
+    "reading": "kóng-kóo",
+    "hanji": "講古",
+    "mirrorFile": "12375(1).mp3"
+  },
+  {
+    "filename": "tan3.mp3",
+    "entryId": 12480,
+    "kind": "word",
+    "reading": "tàn",
+    "hanji": "擲",
+    "mirrorFile": "12480(1).mp3"
+  }
+]
