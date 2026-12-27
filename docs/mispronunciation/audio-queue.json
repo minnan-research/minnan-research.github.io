@@ -1,1 +1,34 @@
-[]
+[
+  {
+    "filename": "tsok-iong7.mp3",
+    "entryId": 2890,
+    "kind": "word",
+    "reading": "tsok-iōng",
+    "hanji": "作用",
+    "mirrorFile": "2890(1).mp3"
+  },
+  {
+    "filename": "tsoh-sit.mp3",
+    "entryId": 2940,
+    "kind": "word",
+    "reading": "tsoh-sit",
+    "hanji": "作穡",
+    "mirrorFile": "2940(1).mp3"
+  },
+  {
+    "filename": "tshong3-tso7.mp3",
+    "entryId": 8219,
+    "kind": "word",
+    "reading": "tshòng-tsō",
+    "hanji": "創造",
+    "mirrorFile": "8219(1).mp3"
+  },
+  {
+    "filename": "huat-tsok.mp3",
+    "entryId": 8708,
+    "kind": "word",
+    "reading": "huat-tsok",
+    "hanji": "發作",
+    "mirrorFile": "8708(1).mp3"
+  }
+]
