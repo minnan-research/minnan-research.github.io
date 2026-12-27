@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "filename": "tshau3-tsian7.mp3",
+    "entryId": 6612,
+    "kind": "word",
+    "reading": "tshàu-tsiān",
+    "hanji": "臭賤",
+    "mirrorFile": "6612(1).mp3"
+  },
+  {
+    "filename": "iu5-kiok8.mp3",
+    "entryId": 9111,
+    "kind": "word",
+    "reading": "iû-kio̍k",
+    "hanji": "郵局",
+    "mirrorFile": "9111(1).mp3"
+  }
+]
