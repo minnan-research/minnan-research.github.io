@@ -1,1 +1,314 @@
-[]
+[
+  {
+    "filename": "tso-siu7.mp3",
+    "entryId": 23426,
+    "kind": "word",
+    "reading": "tso-siū",
+    "hanji": "遭受",
+    "mirrorFile": "23426(1).mp3"
+  },
+  {
+    "filename": "koo3-tso7.mp3",
+    "entryId": 23968,
+    "kind": "word",
+    "reading": "kòo-tsō",
+    "hanji": "構造",
+    "mirrorFile": "23968(1).mp3"
+  },
+  {
+    "filename": "khut-hok8.mp3",
+    "entryId": 25618,
+    "kind": "word",
+    "reading": "khut-ho̍k",
+    "hanji": "屈服",
+    "mirrorFile": "25618(1).mp3"
+  },
+  {
+    "filename": "sip8-tsuan5-sip8-bi2.mp3",
+    "entryId": 28852,
+    "kind": "word",
+    "reading": "si̍p-tsuân-si̍p-bí",
+    "hanji": "十全十美",
+    "mirrorFile": "28852(1).mp3"
+  },
+  {
+    "filename": "tsap8-tsng5.mp3",
+    "entryId": 89,
+    "kind": "word",
+    "reading": "tsa̍p-tsn̂g",
+    "hanji": "十全",
+    "mirrorFile": "89(1).mp3"
+  },
+  {
+    "filename": "tshim-huan7.mp3",
+    "entryId": 4672,
+    "kind": "word",
+    "reading": "tshim-huān",
+    "hanji": "侵犯",
+    "mirrorFile": "4672(1).mp3"
+  },
+  {
+    "filename": "khim-pue7.mp3",
+    "entryId": 19128,
+    "kind": "word",
+    "reading": "khim-puē",
+    "hanji": "欽佩",
+    "mirrorFile": "19128(1).mp3"
+  },
+  {
+    "filename": "khu-liu5.mp3",
+    "entryId": 4072,
+    "kind": "word",
+    "reading": "khu-liû",
+    "hanji": "拘留",
+    "mirrorFile": "4072(1).mp3"
+  },
+  {
+    "filename": "hing5-sik.mp3",
+    "entryId": 24517,
+    "kind": "word",
+    "reading": "hîng-sik",
+    "hanji": "型式",
+    "mirrorFile": "24517(1).mp3"
+  },
+  {
+    "filename": "kua-si.mp3",
+    "entryId": 13799,
+    "kind": "word",
+    "reading": "kua-si",
+    "hanji": "歌詩",
+    "mirrorFile": "13799(1).mp3"
+  },
+  {
+    "filename": "kuann-si.mp3",
+    "entryId": 3831,
+    "kind": "word",
+    "reading": "kuann-si",
+    "hanji": "官司",
+    "mirrorFile": "3831(1).mp3"
+  },
+  {
+    "filename": "huan-ging5.mp3",
+    "entryId": 13201,
+    "kind": "word",
+    "reading": "huan-gîng",
+    "hanji": "歡迎",
+    "mirrorFile": "13201(1).mp3"
+  },
+  {
+    "filename": "sin3-sit.mp3",
+    "entryId": 24250,
+    "kind": "word",
+    "reading": "sìn-sit",
+    "hanji": "信息",
+    "mirrorFile": "24250(1).mp3"
+  },
+  {
+    "filename": "hiu-sik.mp3",
+    "entryId": 2071,
+    "kind": "word",
+    "reading": "hiu-sik",
+    "hanji": "休息",
+    "mirrorFile": "2071(1).mp3"
+  },
+  {
+    "filename": "siau-sit.mp3",
+    "entryId": 6271,
+    "kind": "word",
+    "reading": "siau-sit",
+    "hanji": "消息",
+    "mirrorFile": "6271(1).mp3"
+  },
+  {
+    "filename": "ko2-jian5.mp3",
+    "entryId": 4235,
+    "kind": "word",
+    "reading": "kó-jiân/kó-liân",
+    "hanji": "果然",
+    "mirrorFile": "4235(1).mp3"
+  },
+  {
+    "filename": "kue2-tsi2.mp3",
+    "entryId": 4196,
+    "kind": "word",
+    "reading": "kué-tsí/ké-tsí",
+    "hanji": "果子",
+    "mirrorFile": "4196(1).mp3"
+  },
+  {
+    "filename": "tsai-ho7.mp3",
+    "entryId": 3377,
+    "kind": "word",
+    "reading": "tsai-hō",
+    "hanji": "災禍",
+    "mirrorFile": "3377(1).mp3"
+  },
+  {
+    "filename": "ong5-hio7.mp3",
+    "entryId": 1234,
+    "kind": "word",
+    "reading": "ông-hiō",
+    "hanji": "王后",
+    "mirrorFile": "1234(1).mp3"
+  },
+  {
+    "filename": "tho3-hiap8.mp3",
+    "entryId": 25083,
+    "kind": "word",
+    "reading": "thò-hia̍p",
+    "hanji": "妥協",
+    "mirrorFile": "25083(1).mp3"
+  },
+  {
+    "filename": "huan2-sing2.mp3",
+    "entryId": 997,
+    "kind": "word",
+    "reading": "huán-síng",
+    "hanji": "反省",
+    "mirrorFile": "997(1).mp3"
+  },
+  {
+    "filename": "sim2.mp3",
+    "entryId": 11004,
+    "kind": "word",
+    "reading": "sím",
+    "hanji": "審",
+    "mirrorFile": "11004(1).mp3"
+  },
+  {
+    "filename": "si-hing5.mp3",
+    "entryId": 23748,
+    "kind": "word",
+    "reading": "si-hîng",
+    "hanji": "施行",
+    "mirrorFile": "23748(1).mp3"
+  },
+  {
+    "filename": "sit8-hing5.mp3",
+    "entryId": 10458,
+    "kind": "word",
+    "reading": "si̍t-hîng",
+    "hanji": "實行",
+    "mirrorFile": "10458(1).mp3"
+  },
+  {
+    "filename": "sik8-sai7.mp3",
+    "entryId": 11194,
+    "kind": "word",
+    "reading": "si̍k-sāi",
+    "hanji": "熟似",
+    "mirrorFile": "11194(1).mp3"
+  },
+  {
+    "filename": "sat.mp3",
+    "entryId": 11330,
+    "kind": "word",
+    "reading": "sat",
+    "hanji": "蝨",
+    "mirrorFile": "11330(1).mp3"
+  },
+  {
+    "filename": "tok.mp3",
+    "entryId": 13464,
+    "kind": "word",
+    "reading": "tok",
+    "hanji": "㧻",
+    "mirrorFile": "13464(1).mp3"
+  },
+  {
+    "filename": "kai2-tsin3.mp3",
+    "entryId": 22832,
+    "kind": "word",
+    "reading": "kái-tsìn",
+    "hanji": "改進",
+    "mirrorFile": "22832(1).mp3"
+  },
+  {
+    "filename": "tsin7.mp3",
+    "entryId": 10655,
+    "kind": "word",
+    "reading": "tsīn",
+    "hanji": "盡",
+    "mirrorFile": "10655(1).mp3"
+  },
+  {
+    "filename": "kam-kim3.mp3",
+    "entryId": 10675,
+    "kind": "word",
+    "reading": "kam-kìm",
+    "hanji": "監禁",
+    "mirrorFile": "10675(1).mp3"
+  },
+  {
+    "filename": "tsim3.mp3",
+    "entryId": 6156,
+    "kind": "word",
+    "reading": "tsìm",
+    "hanji": "浸",
+    "mirrorFile": "6156(1).mp3"
+  },
+  {
+    "filename": "tshin-kin7.mp3",
+    "entryId": 11925,
+    "kind": "word",
+    "reading": "tshin-kīn/tshin-kūn",
+    "hanji": "親近",
+    "mirrorFile": "11925(1).mp3"
+  },
+  {
+    "filename": "phue-phing5.mp3",
+    "entryId": 3255,
+    "kind": "word",
+    "reading": "phue-phîng",
+    "hanji": "批評",
+    "mirrorFile": "3255(1).mp3"
+  },
+  {
+    "filename": "thong-po3.mp3",
+    "entryId": 7965,
+    "kind": "word",
+    "reading": "thong-pò",
+    "hanji": "通報",
+    "mirrorFile": "7965(1).mp3"
+  },
+  {
+    "filename": "sing5-ui5.mp3",
+    "entryId": 22120,
+    "kind": "word",
+    "reading": "sîng-uî",
+    "hanji": "成為",
+    "mirrorFile": "22120(1).mp3"
+  },
+  {
+    "filename": "sin5-siong7.mp3",
+    "entryId": 6463,
+    "kind": "word",
+    "reading": "sîn-siōng",
+    "hanji": "神像",
+    "mirrorFile": "6463(1).mp3"
+  },
+  {
+    "filename": "iu2-kuai2.mp3",
+    "entryId": 28703,
+    "kind": "word",
+    "reading": "iú-kuái",
+    "hanji": "誘拐",
+    "mirrorFile": "28703(1).mp3"
+  },
+  {
+    "filename": "kho2-li7.mp3",
+    "entryId": 2782,
+    "kind": "word",
+    "reading": "khó-lī/khó-lū",
+    "hanji": "考慮",
+    "mirrorFile": "2782(1).mp3"
+  },
+  {
+    "filename": "po2-pi3.mp3",
+    "entryId": 4719,
+    "kind": "word",
+    "reading": "pó-pì",
+    "hanji": "保庇",
+    "mirrorFile": "4719(1).mp3"
+  }
+]
