@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "filename": "tiong2-pue3.mp3",
+    "entryId": 4641,
+    "kind": "word",
+    "reading": "tióng-puè",
+    "hanji": "長輩",
+    "mirrorFile": "4641(1).mp3"
+  },
+  {
+    "filename": "huan2-pue7.mp3",
+    "entryId": 1001,
+    "kind": "word",
+    "reading": "huán-puē",
+    "hanji": "反背",
+    "mirrorFile": "1001(1).mp3"
+  },
+  {
+    "filename": "pue3.mp3",
+    "entryId": 11476,
+    "kind": "word",
+    "reading": "puè",
+    "hanji": "輩",
+    "mirrorFile": "11476(1).mp3"
+  }
+]
