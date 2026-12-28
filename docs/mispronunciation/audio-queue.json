@@ -1,1 +1,34 @@
-[]
+[
+  {
+    "filename": "jiau5-sia3.mp3",
+    "entryId": 13047,
+    "kind": "word",
+    "reading": "jiâu-sià/liâu-sià",
+    "hanji": "饒赦",
+    "mirrorFile": "13047(1).mp3"
+  },
+  {
+    "filename": "hueh-ap.mp3",
+    "entryId": 2803,
+    "kind": "word",
+    "reading": "hueh-ap/huih-ap",
+    "hanji": "血壓",
+    "mirrorFile": "2803(1).mp3"
+  },
+  {
+    "filename": "ah.mp3",
+    "entryId": 12089,
+    "kind": "word",
+    "reading": "ah",
+    "hanji": "鴨",
+    "mirrorFile": "12089(1).mp3"
+  },
+  {
+    "filename": "su7-sian.mp3",
+    "entryId": 24232,
+    "kind": "word",
+    "reading": "sū-sian",
+    "hanji": "事先",
+    "mirrorFile": "24232(1).mp3"
+  }
+]
