@@ -1,1 +1,130 @@
-[]
+[
+  {
+    "filename": "soh-a2.mp3",
+    "entryId": 6492,
+    "kind": "word",
+    "reading": "soh-á",
+    "hanji": "索仔",
+    "mirrorFile": "6492(1).mp3"
+  },
+  {
+    "filename": "sik-tshai2.mp3",
+    "entryId": 2722,
+    "kind": "word",
+    "reading": "sik-tshái",
+    "hanji": "色彩",
+    "mirrorFile": "2722(1).mp3"
+  },
+  {
+    "filename": "tsong3.mp3",
+    "entryId": 9976,
+    "kind": "word",
+    "reading": "tsòng",
+    "hanji": "葬",
+    "mirrorFile": "9976(1).mp3"
+  },
+  {
+    "filename": "sim-tsong7.mp3",
+    "entryId": 1204,
+    "kind": "word",
+    "reading": "sim-tsōng",
+    "hanji": "心臟",
+    "mirrorFile": "1204(1).mp3"
+  },
+  {
+    "filename": "tsai-eh.mp3",
+    "entryId": 3351,
+    "kind": "word",
+    "reading": "tsai-eh",
+    "hanji": "災厄",
+    "mirrorFile": "3351(1).mp3"
+  },
+  {
+    "filename": "phah-eh.mp3",
+    "entryId": 4015,
+    "kind": "word",
+    "reading": "phah-eh",
+    "hanji": "拍呃",
+    "mirrorFile": "4015(1).mp3"
+  },
+  {
+    "filename": "tiong7-tiam2.mp3",
+    "entryId": 22267,
+    "kind": "word",
+    "reading": "tiōng-tiám",
+    "hanji": "重點",
+    "mirrorFile": "22267(1).mp3"
+  },
+  {
+    "filename": "siu7-hun3.mp3",
+    "entryId": 24048,
+    "kind": "word",
+    "reading": "siū-hùn",
+    "hanji": "受訓",
+    "mirrorFile": "24048(1).mp3"
+  },
+  {
+    "filename": "sin3-sim.mp3",
+    "entryId": 4705,
+    "kind": "word",
+    "reading": "sìn-sim",
+    "hanji": "信心",
+    "mirrorFile": "4705(1).mp3"
+  },
+  {
+    "filename": "siong-sin3.mp3",
+    "entryId": 5253,
+    "kind": "word",
+    "reading": "siong-sìn",
+    "hanji": "相信",
+    "mirrorFile": "5253(1).mp3"
+  },
+  {
+    "filename": "sin3-ho7.mp3",
+    "entryId": 24544,
+    "kind": "word",
+    "reading": "sìn-hō",
+    "hanji": "訊號",
+    "mirrorFile": "24544(1).mp3"
+  },
+  {
+    "filename": "tsip-tsiau3.mp3",
+    "entryId": 7118,
+    "kind": "word",
+    "reading": "tsip-tsiàu",
+    "hanji": "執照",
+    "mirrorFile": "7118(1).mp3"
+  },
+  {
+    "filename": "tsip-tsing3.mp3",
+    "entryId": 24096,
+    "kind": "word",
+    "reading": "tsip-tsìng",
+    "hanji": "執政",
+    "mirrorFile": "24096(1).mp3"
+  },
+  {
+    "filename": "tsip8-hap8.mp3",
+    "entryId": 9235,
+    "kind": "word",
+    "reading": "tsi̍p-ha̍p",
+    "hanji": "集合",
+    "mirrorFile": "9235(1).mp3"
+  },
+  {
+    "filename": "tsit-ui7.mp3",
+    "entryId": 12558,
+    "kind": "word",
+    "reading": "tsit-uī",
+    "hanji": "職位",
+    "mirrorFile": "12558(1).mp3"
+  },
+  {
+    "filename": "khi2-ko.mp3",
+    "entryId": 11585,
+    "kind": "word",
+    "reading": "khí-ko",
+    "hanji": "齒膏",
+    "mirrorFile": "11585(1).mp3"
+  }
+]
