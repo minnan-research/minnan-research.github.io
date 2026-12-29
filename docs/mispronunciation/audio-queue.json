@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "filename": "tsiong-kiat.mp3",
+    "entryId": 24575,
+    "kind": "word",
+    "reading": "tsiong-kiat",
+    "hanji": "終結",
+    "mirrorFile": "24575(1).mp3"
+  },
+  {
+    "filename": "tsong-tsi2.mp3",
+    "entryId": 3834,
+    "kind": "word",
+    "reading": "tsong-tsí",
+    "hanji": "宗旨",
+    "mirrorFile": "3834(1).mp3"
+  }
+]
