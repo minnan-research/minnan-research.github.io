@@ -2,9 +2,14 @@
 <html lang="zh-hant">
 <head>
 	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<meta name="color-scheme" content="light dark">
+	<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
 	<meta name="google-site-verification" content="ykY8g-8P0bHL47-wDe2RulgAZzebTmL5H2mgNJF98FI" />
 	<meta name="description" content="閩南語（台語）常見發音錯誤與國語直譯常見問題整理。">
+	<link rel="canonical" href="https://minnan-research.github.io/">
+	<link rel="preload" href="/fonts/TauhuOo20.05-Regular-subset.woff2" as="font" type="font/woff2" crossorigin>
 	<title>閩南語研究</title>
 	<style>
 		@font-face {
@@ -12,39 +17,174 @@
 			src: url('/fonts/TauhuOo20.05-Regular-subset.woff2') format('woff2');
 			font-weight: 400;
 			font-style: normal;
-			font-display: block;
+			font-display: swap;
 		}
-		body {
-			color: #212121;
-			margin: 0px; padding: 16px;
-			font-family: tauhu-oo, sans-serif;
-			font-weight: 400;
-			font-size: 20px;
-			line-height: 1.6;
-			background-color: #f3f3f3;
+
+		:root {
+			--bg: #f6f5f2;
+			--surface: #ffffff;
+			--ink: #1f1f1d;
+			--ink-strong: #0d0d0c;
+			--ink-muted: #595853;
+			--border: rgba(28, 27, 24, 0.11);
+			--border-strong: rgba(28, 27, 24, 0.22);
+			--accent: #0323a6;
+			--shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+			--shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.08);
 		}
-		h1 { font-size: 140%; margin-top: 0.4em; }
-		ul { padding-left: 1.2em; }
-		li { margin-block-end: 0.8em; }
-		a {
-			color: #0323a6;
-			text-decoration: none;
-			border-bottom: 1px solid currentColor;
-		}
-		@media (prefers-color-scheme: light) {
-			html { background-color: #f3f3f3; }
-		}
+
 		@media (prefers-color-scheme: dark) {
-			html { background-color: #0c0c0c; }
-			body { filter: invert(100%) saturate(87%); }
+			:root {
+				--bg: #131312;
+				--surface: #1d1d1b;
+				--ink: #eae9e4;
+				--ink-strong: #f7f6f2;
+				--ink-muted: #a3a29a;
+				--border: rgba(255, 255, 255, 0.11);
+				--border-strong: rgba(255, 255, 255, 0.24);
+				--accent: #7da2ff;
+				--shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+				--shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.5);
+			}
+		}
+
+		* { box-sizing: border-box; }
+
+		html, body {
+			margin: 0;
+			padding: 0;
+			background: var(--bg);
+			color: var(--ink);
+		}
+
+		body {
+			font-family: tauhu-oo, system-ui, -apple-system, sans-serif;
+			font-weight: 400;
+			font-size: 19px;
+			line-height: 1.6;
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+		}
+
+		.portal {
+			width: 100%;
+			max-width: 640px;
+			margin: 0 auto;
+			padding: 36px 20px 56px;
+		}
+
+		h1 {
+			margin: 0 0 0.5rem;
+			font-size: 1.55rem;
+			font-weight: 400;
+			line-height: 1.3;
+			color: var(--ink-strong);
+			letter-spacing: 0.02em;
+		}
+
+		.portal-lead {
+			margin: 0 0 1.6rem;
+			font-size: 0.95rem;
+			color: var(--ink-muted);
+		}
+
+		.card-list {
+			list-style: none;
+			margin: 0;
+			padding: 0;
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
+		}
+
+		.portal-card {
+			display: block;
+			text-decoration: none;
+			color: inherit;
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: 14px;
+			padding: 18px 20px;
+			box-shadow: var(--shadow);
+			transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+		}
+
+		.portal-card:hover {
+			border-color: var(--accent);
+			box-shadow: var(--shadow-hover);
+			transform: translateY(-2px);
+		}
+
+		.portal-card:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 2px;
+			border-color: var(--accent);
+		}
+
+		.card-title-row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			margin-bottom: 0.3rem;
+		}
+
+		.card-title {
+			font-size: 1.12rem;
+			color: var(--accent);
+		}
+
+		.card-arrow {
+			color: var(--ink-muted);
+			font-size: 1rem;
+			transition: transform 0.16s ease, color 0.16s ease;
+		}
+
+		.portal-card:hover .card-arrow {
+			color: var(--accent);
+			transform: translateX(3px);
+		}
+
+		.card-desc {
+			margin: 0;
+			font-size: 0.88rem;
+			line-height: 1.6;
+			color: var(--ink-muted);
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.portal-card, .card-arrow {
+				transition: none;
+			}
 		}
 	</style>
 </head>
 <body>
-	<h1>閩南語研究</h1>
-	<ul>
-		<li><a href="mispronunciation/">閩南語常見發音錯誤</a></li>
-		<li><a href="mistranslation/">國語直譯台語常見問題</a></li>
-	</ul>
+	<main class="portal">
+		<h1>閩南語研究</h1>
+		<p class="portal-lead">整理日常生活中受國語影響的台語發音與語序問題，供閱讀與查詢參考。</p>
+		<ul class="card-list">
+			<li>
+				<a class="portal-card" href="mispronunciation/">
+					<div class="card-title-row">
+						<span class="card-title">閩南語常見發音錯誤</span>
+						<span class="card-arrow" aria-hidden="true">→</span>
+					</div>
+					<p class="card-desc">蒐集受國語影響的台語字詞發音對照，附教育部辭典音檔點擊試聽。</p>
+				</a>
+			</li>
+			<li>
+				<a class="portal-card" href="mistranslation/">
+					<div class="card-title-row">
+						<span class="card-title">國語直譯台語常見問題</span>
+						<span class="card-arrow" aria-hidden="true">→</span>
+					</div>
+					<p class="card-desc">整理國語字面直譯台語時的語序、詞義與慣用說法差異。</p>
+				</a>
+			</li>
+		</ul>
+	</main>
 </body>
 </html>
