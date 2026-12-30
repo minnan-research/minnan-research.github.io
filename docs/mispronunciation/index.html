@@ -73,15 +73,15 @@
 				--ink-muted: #a3a29a;
 				--border: rgba(255, 255, 255, 0.11);
 				--border-strong: rgba(255, 255, 255, 0.22);
-				--accent: #7da2ff;
-				--accent-soft: rgba(125, 162, 255, 0.16);
+				--accent: #8ac4ff;
+				--accent-soft: rgba(138, 196, 255, 0.16);
 				--audio-underline: #7d7c74;
 				--warn: #e6a94c;
 				--match-bg: rgba(230, 169, 76, 0.12);
-				--current-bg: rgba(125, 162, 255, 0.14);
-				--playing-bg: rgba(125, 162, 255, 0.24);
+				--current-bg: rgba(138, 196, 255, 0.14);
+				--playing-bg: rgba(138, 196, 255, 0.24);
 				--danger: #ff7a8b;
-				--c1: #7da2ff;
+				--c1: #8ac4ff;
 				--c2: #ff788e;
 				--c3: #6cd67d;
 				--c4: #d396f7;
@@ -130,9 +130,10 @@
 		/* Top breadcrumb nav (fixed px so text scaling keeps chrome calm) */
 		.top-nav {
 			display: flex;
+			flex-wrap: wrap;
 			align-items: center;
 			justify-content: space-between;
-			gap: 12px;
+			gap: 6px 12px;
 			padding: 14px 0 8px;
 			font-size: 14px;
 			line-height: 1.4;
@@ -273,7 +274,7 @@
 			align-items: center;
 			justify-content: center;
 			height: 38px;
-			padding: 0 10px;
+			padding: 0 8px;
 			font-family: var(--font-ui);
 			font-size: 13.5px;
 			line-height: 1;
@@ -327,14 +328,9 @@
 			font-family: var(--font-mono);
 			font-size: 12px;
 			color: var(--ink-muted);
-			min-width: 34px;
+			min-width: 30px;
 			text-align: center;
 			white-space: nowrap;
-		}
-		@media (max-width: 479px) {
-			.font-size-value {
-				display: none;
-			}
 		}
 		@media (max-width: 559px) {
 			.utility-bar.is-searching .font-controls {
@@ -530,7 +526,7 @@
 	<script>
 		const DEFAULT_FONT_SIZE = 20;
 		const savedRaw = Number(localStorage.getItem('fontSize'));
-		const savedSize = (savedRaw >= 16 && savedRaw <= 32) ? savedRaw : DEFAULT_FONT_SIZE;
+		const savedSize = (savedRaw >= 14 && savedRaw <= 32) ? savedRaw : DEFAULT_FONT_SIZE;
 		document.documentElement.style.fontSize = savedSize + 'px';
 	</script>
 </head>
@@ -538,7 +534,7 @@
 <div class="page-shell">
 	<nav class="top-nav" aria-label="頁面導覽">
 		<a href="../">← 閩南語研究</a>
-		<a href="../mistranslation/">國語直譯問題 →</a>
+		<a href="../mistranslation/">國語直譯台語常見問題 →</a>
 	</nav>
 
 	<header class="page-header">
@@ -550,7 +546,7 @@
 				<li><strong class="guide-sample-audio">有底線的字詞</strong>，點一下即可聽發音。</li>
 				<li>留意閩南語的變調規則：詞組中<strong>非</strong>最後一個字需變調。</li>
 			</ul>
-			<p class="guide-meta">音檔來自 <a href="https://sutian.moe.edu.tw/zh-hant/">教育部臺灣台語常用詞辭典</a></p>
+			<p class="guide-meta">音檔來自 <a href="https://sutian.moe.edu.tw/zh-hant/">教育部臺灣台語常用詞辭典</a><br>也可參考 <a href="../mistranslation/">國語直譯台語常見問題</a></p>
 		</div>
 	</header>
 
@@ -1288,8 +1284,8 @@
 	<footer class="page-footer">
 		<div class="footer-links">
 			<a href="https://docs.google.com/forms/d/e/1FAIpQLSehFWaiVaaHZEaFOwEE55vSQWZkEHK2BwaLAqhfgCk2QG96vA/viewform">提供建議</a>
-			<a href="../mistranslation/">國語直譯問題</a>
-			<a href="../">返回首頁</a>
+			<a href="../mistranslation/">國語直譯台語常見問題</a>
+			<a href="../">閩南語研究</a>
 		</div>
 		<span id="entryTotalNote"></span>
 	</footer>
@@ -1301,9 +1297,9 @@
 <script>
 (function () {
 	'use strict';
-	const MIN_FONT = 16;
+	const MIN_FONT = 14;
 	const MAX_FONT = 32;
-	const FONT_STEP = 2;
+	const FONT_STEP = 1;
 
 	const utilityBar = document.getElementById('utilityBar');
 	const searchBox = document.getElementById('searchBox');

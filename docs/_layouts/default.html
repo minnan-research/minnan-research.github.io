@@ -53,9 +53,9 @@
 				--ink-muted: #a3a29a;
 				--border: rgba(255, 255, 255, 0.11);
 				--border-strong: rgba(255, 255, 255, 0.22);
-				--accent: #7da2ff;
-				--accent-soft: rgba(125, 162, 255, 0.16);
-				--c1: #7da2ff;
+				--accent: #8ac4ff;
+				--accent-soft: rgba(138, 196, 255, 0.16);
+				--c1: #8ac4ff;
 				--shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 			}
 		}
@@ -95,6 +95,29 @@
 			padding: 0 16px calc(72px + env(safe-area-inset-bottom));
 		}
 
+		/* Top breadcrumb nav (fixed px) */
+		.top-nav {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 6px 12px;
+			padding: 14px 0 8px;
+			font-size: 14px;
+			line-height: 1.4;
+		}
+		.top-nav a {
+			color: var(--ink-muted);
+			border-bottom: 1px solid transparent;
+			padding: 2px 0;
+			white-space: nowrap;
+		}
+		.top-nav a:hover {
+			color: var(--accent);
+			border-bottom-color: var(--accent);
+			opacity: 1;
+		}
+
 		/* Sticky top bar (fixed px chrome) */
 		.utility-bar {
 			position: sticky;
@@ -115,22 +138,14 @@
 			justify-content: space-between;
 			gap: 10px;
 		}
-		.nav-links {
-			display: inline-flex;
-			align-items: center;
-			gap: 14px;
+		.bar-title {
+			flex: 1;
 			min-width: 0;
-		}
-		.nav-links a {
+			font-size: 13.5px;
 			color: var(--ink-muted);
-			border-bottom: 1px solid transparent;
-			padding: 4px 0;
 			white-space: nowrap;
-		}
-		.nav-links a:hover {
-			color: var(--accent);
-			border-bottom-color: var(--accent);
-			opacity: 1;
+			overflow: hidden;
+			text-overflow: ellipsis;
 		}
 
 		.font-controls {
@@ -144,7 +159,7 @@
 			align-items: center;
 			justify-content: center;
 			height: 36px;
-			padding: 0 10px;
+			padding: 0 8px;
 			font-family: var(--font-ui);
 			font-size: 13.5px;
 			line-height: 1;
@@ -174,14 +189,9 @@
 			font-family: var(--font-mono);
 			font-size: 12px;
 			color: var(--ink-muted);
-			min-width: 34px;
+			min-width: 30px;
 			text-align: center;
 			white-space: nowrap;
-		}
-		@media (max-width: 479px) {
-			.font-size-value {
-				display: none;
-			}
 		}
 
 		/* Editorial Markdown typography */
@@ -300,25 +310,27 @@
 	<script>
 		const DEFAULT_FONT_SIZE = 20;
 		const savedRaw = Number(localStorage.getItem('fontSize'));
-		const savedSize = (savedRaw >= 16 && savedRaw <= 32) ? savedRaw : DEFAULT_FONT_SIZE;
+		const savedSize = (savedRaw >= 14 && savedRaw <= 32) ? savedRaw : DEFAULT_FONT_SIZE;
 		document.documentElement.style.fontSize = savedSize + 'px';
 	</script>
 </head>
 <body>
 <div class="page-shell">
-	<nav class="utility-bar" aria-label="頁面導覽與字級控制">
+	<nav class="top-nav" aria-label="頁面導覽">
+		<a href="/">← 閩南語研究</a>
+		<a href="/mispronunciation/">閩南語常見發音錯誤 →</a>
+	</nav>
+
+	<div class="utility-bar" role="region" aria-label="字級控制">
 		<div class="utility-inner">
-			<div class="nav-links">
-				<a href="/">← 首頁</a>
-				<a href="/mispronunciation/">發音錯誤</a>
-			</div>
+			<span class="bar-title">{{ page.title }}</span>
 			<div class="font-controls" role="group" aria-label="調整文字大小">
 				<button type="button" class="tool-btn" id="fontDecBtn" aria-label="縮小文字">字小</button>
 				<span class="font-size-value" id="fontSizeValue" aria-live="polite">20px</span>
 				<button type="button" class="tool-btn" id="fontIncBtn" aria-label="放大文字">字大</button>
 			</div>
 		</div>
-	</nav>
+	</div>
 
 	<main class="article-body">
 {{ content }}
@@ -326,7 +338,7 @@
 
 	<footer class="page-footer">
 		<a href="/mispronunciation/">閩南語常見發音錯誤</a>
-		<a href="/">返回首頁</a>
+		<a href="/">閩南語研究</a>
 	</footer>
 </div>
 
@@ -335,9 +347,9 @@
 <script>
 (function () {
 	'use strict';
-	const MIN_FONT = 16;
+	const MIN_FONT = 14;
 	const MAX_FONT = 32;
-	const FONT_STEP = 2;
+	const FONT_STEP = 1;
 
 	const fontDecBtn = document.getElementById('fontDecBtn');
 	const fontIncBtn = document.getElementById('fontIncBtn');
