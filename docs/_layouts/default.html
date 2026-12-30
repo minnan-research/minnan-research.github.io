@@ -92,7 +92,7 @@
 		.page-shell {
 			max-width: 760px;
 			margin: 0 auto;
-			padding: 0 16px calc(72px + env(safe-area-inset-bottom));
+			padding: 0 16px calc(84px + env(safe-area-inset-bottom));
 		}
 
 		/* Top breadcrumb nav (fixed px) */
@@ -117,81 +117,25 @@
 			border-bottom-color: var(--accent);
 			opacity: 1;
 		}
-
-		/* Sticky top bar (fixed px chrome) */
-		.utility-bar {
-			position: sticky;
-			top: 0;
-			z-index: 20;
-			margin: 0 -16px 0.75rem;
-			padding: 8px 16px;
-			background: var(--bar-bg);
-			backdrop-filter: blur(10px);
-			-webkit-backdrop-filter: blur(10px);
-			border-bottom: 1px solid var(--border);
-			font-size: 14px;
-			line-height: 1.4;
-		}
-		.utility-inner {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: 10px;
-		}
-		.bar-title {
-			flex: 1;
-			min-width: 0;
-			font-size: 13.5px;
-			color: var(--ink-muted);
-			white-space: nowrap;
-			overflow: hidden;
-			text-overflow: ellipsis;
-		}
-
-		.font-controls {
+		.top-nav a.home-btn {
 			display: inline-flex;
 			align-items: center;
-			gap: 4px;
-			flex-shrink: 0;
-		}
-		.tool-btn {
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
-			height: 36px;
-			padding: 0 8px;
-			font-family: var(--font-ui);
+			gap: 5px;
+			padding: 4px 10px 4px 8px;
 			font-size: 13.5px;
-			line-height: 1;
 			color: var(--ink);
 			background: var(--surface);
 			border: 1px solid var(--border-strong);
-			border-radius: 8px;
-			cursor: pointer;
-			white-space: nowrap;
-			flex-shrink: 0;
-			-webkit-tap-highlight-color: transparent;
+			border-radius: 999px;
 			transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 		}
-		.tool-btn:hover:not(:disabled) {
+		.top-nav a.home-btn:hover {
 			background: var(--surface-2);
 			border-color: var(--accent);
-		}
-		.tool-btn:active:not(:disabled) {
-			background: var(--accent-soft);
 			color: var(--accent);
 		}
-		.tool-btn:disabled {
-			opacity: 0.4;
-			cursor: not-allowed;
-		}
-		.font-size-value {
-			font-family: var(--font-mono);
-			font-size: 12px;
-			color: var(--ink-muted);
-			min-width: 30px;
-			text-align: center;
-			white-space: nowrap;
+		.top-nav a.home-btn svg {
+			flex-shrink: 0;
 		}
 
 		/* Editorial Markdown typography */
@@ -215,13 +159,13 @@
 			font-weight: 400;
 			line-height: 1.35;
 			color: var(--ink-strong);
-			scroll-margin-top: 68px;
+			scroll-margin-top: 16px;
 		}
 		.article-body h3, .article-body h4, .article-body h5 {
 			margin: 1.6rem 0 0.6rem;
 			font-weight: 400;
 			color: var(--ink-strong);
-			scroll-margin-top: 68px;
+			scroll-margin-top: 16px;
 		}
 		.article-body p {
 			margin: 0 0 0.95rem;
@@ -269,19 +213,28 @@
 			gap: 14px;
 		}
 
-		/* Floating back-to-top button */
-		.back-to-top {
+		/* Floating bottom-right controls */
+		.floating-controls {
 			position: fixed;
 			right: 16px;
 			bottom: calc(18px + env(safe-area-inset-bottom));
 			z-index: 30;
-			min-width: 40px;
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			pointer-events: none;
+		}
+		.back-to-top {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 40px;
 			height: 40px;
-			padding: 0 12px;
-			font-family: var(--font-ui);
-			font-size: 14px;
+			padding: 0;
 			color: var(--ink);
-			background: var(--surface);
+			background: var(--bar-bg);
+			backdrop-filter: blur(10px);
+			-webkit-backdrop-filter: blur(10px);
 			border: 1px solid var(--border-strong);
 			border-radius: 999px;
 			box-shadow: var(--shadow);
@@ -289,7 +242,8 @@
 			opacity: 0;
 			transform: translateY(8px);
 			pointer-events: none;
-			transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.15s ease;
+			-webkit-tap-highlight-color: transparent;
+			transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 		}
 		.back-to-top.visible {
 			opacity: 1;
@@ -297,8 +251,57 @@
 			pointer-events: auto;
 		}
 		.back-to-top:hover {
+			background: var(--surface-2);
 			border-color: var(--accent);
 			color: var(--accent);
+		}
+		.font-pill {
+			display: inline-flex;
+			align-items: center;
+			height: 40px;
+			padding: 0 2px;
+			background: var(--bar-bg);
+			backdrop-filter: blur(10px);
+			-webkit-backdrop-filter: blur(10px);
+			border: 1px solid var(--border-strong);
+			border-radius: 999px;
+			box-shadow: var(--shadow);
+			pointer-events: auto;
+		}
+		.pill-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			height: 36px;
+			padding: 0 11px;
+			font-family: var(--font-ui);
+			font-size: 13.5px;
+			line-height: 1;
+			color: var(--ink);
+			background: transparent;
+			border: none;
+			border-radius: 999px;
+			cursor: pointer;
+			white-space: nowrap;
+			-webkit-tap-highlight-color: transparent;
+			transition: background-color 0.12s ease, color 0.12s ease;
+		}
+		.pill-btn:hover:not(:disabled) {
+			color: var(--accent);
+		}
+		.pill-btn:active:not(:disabled) {
+			background: var(--accent-soft);
+			color: var(--accent);
+		}
+		.pill-btn:disabled {
+			opacity: 0.35;
+			cursor: not-allowed;
+		}
+		.pill-sep {
+			width: 1px;
+			height: 18px;
+			background: var(--border-strong);
+			flex-shrink: 0;
 		}
 
 		@media (prefers-reduced-motion: reduce) {
@@ -317,20 +320,12 @@
 <body>
 <div class="page-shell">
 	<nav class="top-nav" aria-label="頁面導覽">
-		<a href="/">← 閩南語研究</a>
+		<a class="home-btn" href="/">
+			<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+			<span>首頁</span>
+		</a>
 		<a href="/mispronunciation/">閩南語常見發音錯誤 →</a>
 	</nav>
-
-	<div class="utility-bar" role="region" aria-label="字級控制">
-		<div class="utility-inner">
-			<span class="bar-title">{{ page.title }}</span>
-			<div class="font-controls" role="group" aria-label="調整文字大小">
-				<button type="button" class="tool-btn" id="fontDecBtn" aria-label="縮小文字">字小</button>
-				<span class="font-size-value" id="fontSizeValue" aria-live="polite">20px</span>
-				<button type="button" class="tool-btn" id="fontIncBtn" aria-label="放大文字">字大</button>
-			</div>
-		</div>
-	</div>
 
 	<main class="article-body">
 {{ content }}
@@ -338,11 +333,19 @@
 
 	<footer class="page-footer">
 		<a href="/mispronunciation/">閩南語常見發音錯誤</a>
-		<a href="/">閩南語研究</a>
 	</footer>
 </div>
 
-<button type="button" class="back-to-top" id="backToTopBtn" aria-label="回到頂部">↑ 頂部</button>
+<div class="floating-controls" role="region" aria-label="頁面工具">
+	<button type="button" class="back-to-top" id="backToTopBtn" aria-label="回到頂部" title="回到頂部">
+		<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+	</button>
+	<div class="font-pill" role="group" aria-label="調整文字大小">
+		<button type="button" class="pill-btn" id="fontDecBtn" aria-label="縮小文字" title="縮小文字">字小</button>
+		<span class="pill-sep" aria-hidden="true"></span>
+		<button type="button" class="pill-btn" id="fontIncBtn" aria-label="放大文字" title="放大文字">字大</button>
+	</div>
+</div>
 
 <script>
 (function () {
@@ -353,7 +356,6 @@
 
 	const fontDecBtn = document.getElementById('fontDecBtn');
 	const fontIncBtn = document.getElementById('fontIncBtn');
-	const fontSizeDisplay = document.getElementById('fontSizeValue');
 	const backToTopBtn = document.getElementById('backToTopBtn');
 	const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -366,7 +368,6 @@
 	function applyFontSize(size, persist) {
 		const safe = clampFont(size);
 		document.documentElement.style.fontSize = safe + 'px';
-		fontSizeDisplay.textContent = safe + 'px';
 		fontDecBtn.disabled = safe <= MIN_FONT;
 		fontIncBtn.disabled = safe >= MAX_FONT;
 		if (persist) {
