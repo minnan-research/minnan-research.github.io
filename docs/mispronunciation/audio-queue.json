@@ -1,1 +1,170 @@
-[]
+[
+  {
+    "filename": "iau2-siu7.mp3",
+    "entryId": 1126,
+    "kind": "word",
+    "reading": "iáu-siū",
+    "hanji": "夭壽",
+    "mirrorFile": "1126(1).mp3"
+  },
+  {
+    "filename": "tsiau2-a2-siu7.mp3",
+    "entryId": 8097,
+    "kind": "word",
+    "reading": "tsiáu-á-siū",
+    "hanji": "鳥仔岫",
+    "mirrorFile": "8097(1).mp3"
+  },
+  {
+    "filename": "siat-kiok8.mp3",
+    "entryId": 7860,
+    "kind": "word",
+    "reading": "siat-kio̍k",
+    "hanji": "設局",
+    "mirrorFile": "7860(1).mp3"
+  },
+  {
+    "filename": "sia7-le2.mp3",
+    "entryId": 12406,
+    "kind": "word",
+    "reading": "siā-lé",
+    "hanji": "謝禮",
+    "mirrorFile": "12406(1).mp3"
+  },
+  {
+    "filename": "bing7.mp3",
+    "entryId": 3693,
+    "kind": "word",
+    "reading": "【文】bīng",
+    "hanji": "命",
+    "mirrorFile": "3693(1).mp3"
+  },
+  {
+    "filename": "tshiu2-tsian7.mp3",
+    "entryId": 13923,
+    "kind": "word",
+    "reading": "tshiú-tsiān",
+    "hanji": "手賤",
+    "mirrorFile": "13923(1).mp3"
+  },
+  {
+    "filename": "kai2-kian3.mp3",
+    "entryId": 23294,
+    "kind": "word",
+    "reading": "kái-kiàn",
+    "hanji": "改建",
+    "mirrorFile": "23294(1).mp3"
+  },
+  {
+    "filename": "i3-kian3.mp3",
+    "entryId": 9439,
+    "kind": "word",
+    "reading": "ì-kiàn",
+    "hanji": "意見",
+    "mirrorFile": "9439(1).mp3"
+  },
+  {
+    "filename": "thiau2-tsian3.mp3",
+    "entryId": 5052,
+    "kind": "word",
+    "reading": "thiáu-tsiàn",
+    "hanji": "挑戰",
+    "mirrorFile": "5052(1).mp3"
+  },
+  {
+    "filename": "khui-mng5.mp3",
+    "entryId": 26519,
+    "kind": "word",
+    "reading": "khui-mn̂g",
+    "hanji": "開門",
+    "mirrorFile": "26519(1).mp3"
+  },
+  {
+    "filename": "tsim-tsiok.mp3",
+    "entryId": 9528,
+    "kind": "word",
+    "reading": "tsim-tsiok",
+    "hanji": "斟酌",
+    "mirrorFile": "9528(1).mp3"
+  },
+  {
+    "filename": "pi2-kau3.mp3",
+    "entryId": 1115,
+    "kind": "word",
+    "reading": "pí-kàu",
+    "hanji": "比較",
+    "mirrorFile": "1115(1).mp3"
+  },
+  {
+    "filename": "pit-ki3.mp3",
+    "entryId": 25263,
+    "kind": "word",
+    "reading": "pit-kì",
+    "hanji": "筆記",
+    "mirrorFile": "25263(1).mp3"
+  },
+  {
+    "filename": "pit-sun5.mp3",
+    "entryId": 13646,
+    "kind": "word",
+    "reading": "pit-sûn",
+    "hanji": "必巡",
+    "mirrorFile": "13646(1).mp3"
+  },
+  {
+    "filename": "ki-tok.mp3",
+    "entryId": 7119,
+    "kind": "word",
+    "reading": "Ki-tok",
+    "hanji": "基督",
+    "mirrorFile": "7119(1).mp3"
+  },
+  {
+    "filename": "pun3-so3.mp3",
+    "entryId": 12265,
+    "kind": "word",
+    "reading": "pùn-sò",
+    "hanji": "糞埽",
+    "mirrorFile": "12265(1).mp3"
+  },
+  {
+    "filename": "piann3-sau3.mp3",
+    "entryId": 8453,
+    "kind": "word",
+    "reading": "piànn-sàu",
+    "hanji": "摒掃",
+    "mirrorFile": "8453(1).mp3"
+  },
+  {
+    "filename": "kai2-kik.mp3",
+    "entryId": 3239,
+    "kind": "word",
+    "reading": "kái-kik",
+    "hanji": "改革",
+    "mirrorFile": "3239(1).mp3"
+  },
+  {
+    "filename": "kong-kik.mp3",
+    "entryId": 3266,
+    "kind": "word",
+    "reading": "kong-kik",
+    "hanji": "攻擊",
+    "mirrorFile": "3266(1).mp3"
+  },
+  {
+    "filename": "kam2-kik.mp3",
+    "entryId": 9467,
+    "kind": "word",
+    "reading": "kám-kik",
+    "hanji": "感激",
+    "mirrorFile": "9467(1).mp3"
+  },
+  {
+    "filename": "keh.mp3",
+    "entryId": 6086,
+    "kind": "word",
+    "reading": "【白】keh",
+    "hanji": "格",
+    "mirrorFile": "6086(1).mp3"
+  }
+]
