@@ -1,0 +1,3567 @@
+<!DOCTYPE html>
+<html lang="zh-hant">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<meta name="color-scheme" content="light dark">
+	<script>
+	try {
+		const s = localStorage.getItem('misp_quiz_color_scheme');
+		if (s === 'light' || s === 'dark') {
+			document.querySelector('meta[name="color-scheme"]').content = s;
+		}
+	} catch {}
+	</script>
+	<meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+	<meta name="description" content="閩南語常見發音錯誤全螢幕挑戰題庫：支援重點字對齊、字重與顏色提示切換、雙擊原地揭曉台羅拼音與辭典音檔。">
+	<meta name="robots" content="noindex, nofollow">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="default">
+	<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+	<link rel="manifest" href="quiz.webmanifest">
+	<link rel="preload" href="../fonts/GenSekiGothic2TW-R-subset.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="../fonts/GenSekiGothic2TW-B-subset.woff2" as="font" type="font/woff2" crossorigin>
+	<title>發音挑戰 · 閩南語常見發音錯誤</title>
+	<style>
+		@font-face {
+			font-family: 'GenSekiQuiz';
+			src: url('../fonts/GenSekiGothic2TW-L-subset.woff2') format('woff2');
+			font-weight: 300;
+			font-style: normal;
+			font-display: swap;
+		}
+		@font-face {
+			font-family: 'GenSekiQuiz';
+			src: url('../fonts/GenSekiGothic2TW-R-subset.woff2') format('woff2');
+			font-weight: 400;
+			font-style: normal;
+			font-display: swap;
+		}
+		@font-face {
+			font-family: 'GenSekiQuiz';
+			src: url('../fonts/GenSekiGothic2TW-M-subset.woff2') format('woff2');
+			font-weight: 500;
+			font-style: normal;
+			font-display: swap;
+		}
+		@font-face {
+			font-family: 'GenSekiQuiz';
+			src: url('../fonts/GenSekiGothic2TW-B-subset.woff2') format('woff2');
+			font-weight: 700;
+			font-style: normal;
+			font-display: swap;
+		}
+		@font-face {
+			font-family: 'GenSekiQuiz';
+			src: url('../fonts/GenSekiGothic2TW-H-subset.woff2') format('woff2');
+			font-weight: 900;
+			font-style: normal;
+			font-display: swap;
+		}
+		@font-face {
+			font-family: 'tauhu-oo';
+			src: url('../fonts/TauhuOo20.05-Regular-subset.woff2') format('woff2');
+			font-weight: 400;
+			font-style: normal;
+			font-display: swap;
+		}
+		@font-face {
+			font-family: 'JetBrains Mono';
+			src: url('../fonts/JetBrainsMono-Regular.woff2') format('woff2');
+			font-weight: 400;
+			font-style: normal;
+			font-display: swap;
+		}
+
+		:root {
+			color-scheme: light dark;
+
+			/* Outdoor high-contrast light defaults */
+			--bg: #faf9f6;
+			--surface: #ffffff;
+			--surface-2: #efeee9;
+			--surface-3: #e3e1da;
+			--bar-bg: rgba(250, 249, 246, 0.92);
+			--ink: #111110;
+			--ink-soft: #42423e;
+			--ink-muted: #5c5b55;
+			--ink-strong: #0a0a09;
+			--border: rgba(17, 17, 16, 0.12);
+			--border-strong: rgba(17, 17, 16, 0.24);
+			--accent: #0323a6;
+			--accent-ink: #ffffff;
+			--accent-soft: rgba(3, 35, 166, 0.09);
+			--ok: #0a6623;
+			--ok-soft: rgba(10, 102, 35, 0.12);
+			--warn: #9a5700;
+			--warn-soft: rgba(184, 107, 0, 0.14);
+			--danger: #b4232d;
+			--danger-soft: rgba(180, 35, 45, 0.1);
+			--playing-bg: rgba(3, 35, 166, 0.12);
+			--shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+			--shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.2);
+
+			/* Pronunciation group colors (matching docs/mispronunciation/index.html) */
+			--c1: #0323a6;
+			--c2: #c81737;
+			--c3: #0a6623;
+			--c4: #8822bd;
+			--c5: #9e421c;
+			--c1-bg: rgba(3, 35, 166, 0.1);
+			--c2-bg: rgba(200, 23, 55, 0.1);
+			--c3-bg: rgba(10, 102, 35, 0.1);
+			--c4-bg: rgba(136, 34, 189, 0.1);
+			--c5-bg: rgba(158, 66, 28, 0.1);
+
+			/* Typography & weights */
+			--font-quiz: 'GenSekiQuiz', tauhu-oo, system-ui, -apple-system, sans-serif;
+			--font-ui: 'GenSekiQuiz', tauhu-oo, system-ui, -apple-system, sans-serif;
+			--font-mono: 'JetBrains Mono', 'GenSekiQuiz', ui-monospace, monospace;
+			--fw-normal: 400;
+			--fw-focus: 700;
+
+			--radius: 14px;
+			--radius-sm: 10px;
+			--target-size: 40px;
+		}
+
+		@media (pointer: coarse) {
+			:root {
+				--target-size: 44px;
+			}
+		}
+
+		/* Explicit meta-driven color-scheme overrides (Modern Web Guidance) */
+		:root:has(> head > meta[name="color-scheme"][content="light"]) {
+			color-scheme: light;
+		}
+
+		:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+			color-scheme: dark;
+			--bg: #121211;
+			--surface: #1d1d1b;
+			--surface-2: #272724;
+			--surface-3: #33332f;
+			--bar-bg: rgba(18, 18, 17, 0.92);
+			--ink: #f5f5f0;
+			--ink-soft: #bebdb6;
+			--ink-muted: #a3a29a;
+			--ink-strong: #ffffff;
+			--border: rgba(255, 255, 255, 0.13);
+			--border-strong: rgba(255, 255, 255, 0.26);
+			--accent: #8ac4ff;
+			--accent-ink: #0a1026;
+			--accent-soft: rgba(138, 196, 255, 0.16);
+			--ok: #6cd67d;
+			--ok-soft: rgba(108, 214, 125, 0.16);
+			--warn: #f0b85a;
+			--warn-soft: rgba(240, 184, 90, 0.16);
+			--danger: #ff989c;
+			--danger-soft: rgba(255, 152, 156, 0.18);
+			--playing-bg: rgba(138, 196, 255, 0.2);
+			--shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+			--shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.65);
+
+			--c1: #8ac4ff;
+			--c2: #ff989c;
+			--c3: #6cd67d;
+			--c4: #d396f7;
+			--c5: #f0a080;
+			--c1-bg: rgba(138, 196, 255, 0.16);
+			--c2-bg: rgba(255, 152, 156, 0.16);
+			--c3-bg: rgba(108, 214, 125, 0.16);
+			--c4-bg: rgba(211, 150, 247, 0.16);
+			--c5-bg: rgba(240, 160, 128, 0.16);
+		}
+
+		@media (prefers-color-scheme: dark) {
+			:root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+				--bg: #121211;
+				--surface: #1d1d1b;
+				--surface-2: #272724;
+				--surface-3: #33332f;
+				--bar-bg: rgba(18, 18, 17, 0.92);
+				--ink: #f5f5f0;
+				--ink-soft: #bebdb6;
+				--ink-muted: #a3a29a;
+				--ink-strong: #ffffff;
+				--border: rgba(255, 255, 255, 0.13);
+				--border-strong: rgba(255, 255, 255, 0.26);
+				--accent: #8ac4ff;
+				--accent-ink: #0a1026;
+				--accent-soft: rgba(138, 196, 255, 0.16);
+				--ok: #6cd67d;
+				--ok-soft: rgba(108, 214, 125, 0.16);
+				--warn: #f0b85a;
+				--warn-soft: rgba(240, 184, 90, 0.16);
+				--danger: #ff989c;
+				--danger-soft: rgba(255, 152, 156, 0.18);
+				--playing-bg: rgba(138, 196, 255, 0.2);
+				--shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+				--shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.65);
+
+				--c1: #8ac4ff;
+				--c2: #ff989c;
+				--c3: #6cd67d;
+				--c4: #d396f7;
+				--c5: #f0a080;
+				--c1-bg: rgba(138, 196, 255, 0.16);
+				--c2-bg: rgba(255, 152, 156, 0.16);
+				--c3-bg: rgba(108, 214, 125, 0.16);
+				--c4-bg: rgba(211, 150, 247, 0.16);
+				--c5-bg: rgba(240, 160, 128, 0.16);
+			}
+		}
+
+		* {
+			box-sizing: border-box;
+			-webkit-tap-highlight-color: transparent;
+		}
+
+		html, body {
+			margin: 0;
+			padding: 0;
+			background: var(--bg);
+			color: var(--ink);
+			font-family: var(--font-ui);
+			font-weight: 400;
+			line-height: 1.5;
+			overflow-wrap: break-word;
+		}
+
+		html {
+			scroll-padding-top: calc(4.2rem + env(safe-area-inset-top, 0px));
+		}
+
+		.hidden {
+			display: none !important;
+		}
+
+		button, input, select {
+			font-family: inherit;
+			color: inherit;
+		}
+
+		button {
+			cursor: pointer;
+			border: 1px solid var(--border);
+			background: var(--surface);
+			color: var(--ink);
+			border-radius: var(--radius-sm);
+			min-block-size: var(--target-size);
+			min-inline-size: var(--target-size);
+			padding: 6px 12px;
+			font-size: 15px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
+		}
+
+		button:hover:not(:disabled) {
+			background: var(--surface-2);
+			border-color: var(--border-strong);
+		}
+
+		button:active:not(:disabled) {
+			transform: scale(0.97);
+		}
+
+		button:disabled {
+			opacity: 0.4;
+			cursor: not-allowed;
+		}
+
+		button:focus-visible, input:focus-visible, select:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 2px;
+		}
+
+		.btn-primary {
+			background: var(--accent);
+			color: var(--accent-ink);
+			border-color: transparent;
+			font-weight: 700;
+		}
+		.btn-primary:hover:not(:disabled) {
+			background: var(--accent);
+			opacity: 0.9;
+			border-color: transparent;
+		}
+
+		.btn-soft {
+			background: var(--surface-2);
+			border-color: var(--border);
+		}
+
+		.btn-ghost {
+			background: transparent;
+			border-color: transparent;
+		}
+		.btn-ghost:hover:not(:disabled) {
+			background: var(--surface-2);
+			border-color: transparent;
+		}
+
+		.btn-danger {
+			background: var(--danger-soft);
+			color: var(--danger);
+			border-color: transparent;
+		}
+		.btn-danger:hover:not(:disabled) {
+			background: var(--danger-soft);
+			opacity: 0.88;
+			border-color: var(--danger);
+		}
+
+		.btn-icon {
+			padding: 6px;
+			inline-size: var(--target-size);
+			block-size: var(--target-size);
+		}
+
+		.btn-sm {
+			min-block-size: 36px;
+			padding: 4px 10px;
+			font-size: 13.5px;
+		}
+		@media (pointer: coarse) {
+			.btn-sm {
+				min-block-size: 40px;
+			}
+		}
+
+		.sr-only {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			margin: -1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			white-space: nowrap;
+			border: 0;
+		}
+
+		.mono {
+			font-family: var(--font-mono);
+		}
+
+		.status-dot {
+			display: inline-block;
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: var(--ink-muted);
+			flex-shrink: 0;
+		}
+		.status-dot.connected { background: var(--ok); }
+		.status-dot.dirty { background: var(--warn); }
+
+		/* ============================================================
+		 * QUIZ STAGE VIEW (full-screen tablet-first)
+		 * ============================================================ */
+		.quiz-view {
+			height: 100dvh;
+			min-height: 100dvh;
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+			background: var(--bg);
+		}
+
+		.stage-topbar {
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			padding-top: max(10px, env(safe-area-inset-top, 0px));
+			padding-left: max(12px, env(safe-area-inset-left, 0px));
+			padding-right: max(12px, env(safe-area-inset-right, 0px));
+			padding-bottom: 8px;
+			pointer-events: none;
+			opacity: 0;
+			transform: translateY(-6px);
+			transition: opacity 0.18s ease, transform 0.18s ease;
+			z-index: 20;
+		}
+
+		.stage-topbar.is-visible {
+			opacity: 1;
+			transform: translateY(0);
+		}
+
+		.topbar-controls {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			pointer-events: none;
+		}
+
+		.stage-topbar.is-visible .topbar-controls {
+			pointer-events: auto;
+		}
+
+		.mini-btn {
+			position: relative;
+			min-block-size: 34px;
+			min-inline-size: 34px;
+			padding: 4px 10px;
+			border-radius: 999px;
+			background: var(--bar-bg);
+			backdrop-filter: blur(10px);
+			-webkit-backdrop-filter: blur(10px);
+			border: 1px solid var(--border-strong);
+			box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+			font-size: 13px;
+			color: var(--ink-soft);
+			white-space: nowrap;
+		}
+
+		.mini-btn::after {
+			content: "";
+			position: absolute;
+			inset: -6px;
+		}
+
+		.mini-btn.mini-icon-btn {
+			padding: 4px;
+			inline-size: 34px;
+			block-size: 34px;
+		}
+
+		.mini-btn[aria-pressed="true"] {
+			background: var(--accent-soft);
+			border-color: var(--accent);
+			color: var(--accent);
+			font-weight: 700;
+		}
+
+		.mini-btn .color-dots {
+			display: inline-flex;
+			gap: 2px;
+			align-items: center;
+		}
+		.mini-btn .color-dots i {
+			width: 7px;
+			height: 7px;
+			border-radius: 50%;
+			display: inline-block;
+		}
+		.mini-btn[aria-pressed="false"] .color-dots i {
+			opacity: 0.35;
+			filter: grayscale(1);
+		}
+
+		.mode-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			padding: 3px 9px;
+			border-radius: 999px;
+			font-size: 12.5px;
+			white-space: nowrap;
+		}
+		.mode-badge.trial {
+			background: var(--warn-soft);
+			color: var(--warn);
+			font-weight: 700;
+		}
+		.mode-badge.draft {
+			background: var(--accent-soft);
+			color: var(--accent);
+		}
+
+		.settings-status-row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			flex-wrap: wrap;
+			padding: 10px 12px;
+			background: var(--bg);
+			border: 1px solid var(--border);
+			border-radius: 12px;
+		}
+		.settings-progress-text {
+			font-size: 14px;
+			font-weight: 700;
+			color: var(--ink-strong);
+			font-variant-numeric: tabular-nums;
+		}
+		.settings-badges {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			flex-wrap: wrap;
+		}
+
+		.stage-viewport {
+			flex: 1 1 auto;
+			min-block-size: 0;
+			height: 100%;
+			position: relative;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding-top: max(18px, env(safe-area-inset-top, 0px));
+			padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+			padding-left: max(18px, env(safe-area-inset-left, 0px));
+			padding-right: max(18px, env(safe-area-inset-right, 0px));
+			touch-action: none;
+			user-select: none;
+			-webkit-user-select: none;
+			overflow: hidden;
+		}
+
+		/* Loading & Empty States */
+		.stage-card {
+			max-width: 480px;
+			width: 100%;
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: 20px;
+			padding: 32px 26px;
+			text-align: center;
+			box-shadow: var(--shadow);
+			touch-action: auto;
+		}
+		.stage-card h1 {
+			margin: 0 0 10px;
+			font-size: 1.45rem;
+			font-weight: 700;
+			color: var(--ink-strong);
+			text-wrap: balance;
+		}
+		.stage-card p {
+			margin: 0 0 22px;
+			font-size: 15.5px;
+			line-height: 1.65;
+			color: var(--ink-soft);
+			text-wrap: pretty;
+		}
+		.stage-card-actions {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+		.stage-card-actions button {
+			width: 100%;
+			min-block-size: 48px;
+			font-size: 16px;
+			border-radius: 12px;
+		}
+
+		/* ============================================================
+		 * WORD BOARD — Strictly 3-column zero-shift focus alignment
+		 * ============================================================ */
+		.word-board {
+			font-family: var(--font-quiz);
+			display: grid;
+			grid-template-columns: max-content max-content max-content;
+			row-gap: 0.56em;
+			column-gap: 0;
+			width: fit-content;
+			flex-shrink: 0;
+			margin: auto;
+			line-height: 1.16;
+			font-size: 64px;
+		}
+
+		.word-row {
+			grid-column: 1 / -1;
+			display: grid;
+			grid-template-columns: subgrid;
+			align-items: baseline;
+			border-radius: 0.18em;
+			position: relative;
+		}
+
+		.word-board.is-revealed .word-row.has-audio {
+			cursor: pointer;
+		}
+
+		.word-board.is-revealed .word-row.has-audio::before {
+			content: "";
+			position: absolute;
+			inset: -0.06em -0.18em;
+			border-radius: 0.16em;
+			background: transparent;
+			pointer-events: none;
+			transition: background-color 0.14s ease;
+			z-index: 0;
+		}
+
+		.word-board.is-revealed .word-row.has-audio:hover::before {
+			background: var(--surface-2);
+		}
+
+		.word-board.is-revealed .word-row.has-audio:active::before,
+		.word-board.is-revealed .word-row.is-playing::before {
+			background: var(--playing-bg);
+		}
+
+		/* Scope relative stacking strictly to text cells so .cell-audio stays absolute */
+		.word-row > .cell-pre,
+		.word-row > .cell-focus,
+		.word-row > .cell-post {
+			position: relative;
+			z-index: 1;
+		}
+
+		.cell-pre {
+			justify-self: end;
+			text-align: right;
+			white-space: nowrap;
+			font-weight: var(--fw-normal);
+			color: var(--ink-soft);
+			letter-spacing: 0.02em;
+		}
+
+		.cell-focus {
+			justify-self: center;
+			text-align: center;
+			white-space: nowrap;
+			position: relative;
+			font-weight: var(--fw-focus);
+			color: var(--ink-strong);
+			letter-spacing: 0.02em;
+		}
+
+		.cell-post {
+			justify-self: start;
+			text-align: left;
+			white-space: nowrap;
+			font-weight: var(--fw-normal);
+			color: var(--ink-soft);
+			letter-spacing: 0.02em;
+		}
+
+		.hl-extra {
+			font-weight: var(--fw-focus);
+			color: var(--ink-strong);
+		}
+
+		/* Out-of-flow speaker icon so it NEVER affects horizontal centering */
+		.cell-audio {
+			position: absolute;
+			left: calc(100% + 0.20em);
+			top: 50%;
+			transform: translateY(-50%);
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			color: var(--ink-muted);
+			line-height: 1;
+			opacity: 0;
+			visibility: hidden;
+			pointer-events: none;
+			z-index: 1;
+			transition: opacity 0.16s ease;
+		}
+
+		.word-board.is-revealed .cell-audio {
+			opacity: 1;
+			visibility: visible;
+			pointer-events: auto;
+		}
+
+		.cell-audio svg {
+			width: 0.34em;
+			height: 0.34em;
+			display: block;
+		}
+
+		.word-row.has-audio .cell-audio {
+			color: var(--ink-soft);
+		}
+		.word-row.is-playing .cell-audio {
+			color: var(--accent);
+			animation: pulseAudio 0.9s ease-in-out infinite alternate;
+		}
+
+		@keyframes pulseAudio {
+			from { opacity: 0.55; transform: translateY(-50%) scale(0.95); }
+			to { opacity: 1; transform: translateY(-50%) scale(1.08); }
+		}
+
+		/* Absolute-positioned Tailo label so it NEVER widens col 2 or splits word characters */
+		.tailo-label {
+			position: absolute;
+			bottom: calc(100% + 0.02em);
+			left: 50%;
+			transform: translateX(-50%);
+			font-size: 0.28em;
+			line-height: 1.05;
+			font-weight: 700;
+			font-family: var(--font-quiz);
+			letter-spacing: 0.01em;
+			white-space: nowrap;
+			pointer-events: none;
+			opacity: 0;
+			visibility: hidden;
+			transition: opacity 0.16s ease;
+		}
+
+		.word-board.is-revealed .tailo-label {
+			opacity: 1;
+			visibility: visible;
+		}
+
+		/* Pronunciation group coloring — active ONLY when .show-colors or .is-revealed */
+		.word-board.show-colors [data-color="1"],
+		.word-board.is-revealed [data-color="1"] { color: var(--c1); }
+		.word-board.show-colors [data-color="2"],
+		.word-board.is-revealed [data-color="2"] { color: var(--c2); }
+		.word-board.show-colors [data-color="3"],
+		.word-board.is-revealed [data-color="3"] { color: var(--c3); }
+		.word-board.show-colors [data-color="4"],
+		.word-board.is-revealed [data-color="4"] { color: var(--c4); }
+		.word-board.show-colors [data-color="5"],
+		.word-board.is-revealed [data-color="5"] { color: var(--c5); }
+
+		/* Subtle monochrome mode keeps non-focus slightly softer and focus pure dark/white */
+		.word-board:not(.show-colors):not(.is-revealed) .cell-focus,
+		.word-board:not(.show-colors):not(.is-revealed) .hl-extra {
+			color: var(--ink-strong);
+		}
+
+		/* ============================================================
+		 * CURATION VIEW (選題管理)
+		 * ============================================================ */
+		.curation-view {
+			min-height: 100dvh;
+			background: var(--bg);
+			padding-bottom: max(48px, env(safe-area-inset-bottom, 0px));
+		}
+
+		.curation-header {
+			position: sticky;
+			top: 0;
+			z-index: 20;
+			background: var(--bar-bg);
+			backdrop-filter: blur(12px);
+			-webkit-backdrop-filter: blur(12px);
+			border-bottom: 1px solid var(--border);
+			padding-top: max(10px, env(safe-area-inset-top, 0px));
+			padding-left: max(14px, env(safe-area-inset-left, 0px));
+			padding-right: max(14px, env(safe-area-inset-right, 0px));
+			padding-bottom: 10px;
+		}
+
+		.curation-header-inner {
+			max-width: 920px;
+			margin: 0 auto;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+
+		.curation-title-group {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			min-inline-size: 0;
+			flex-wrap: wrap;
+		}
+
+		.curation-title-group h1 {
+			margin: 0;
+			font-size: 1.15rem;
+			font-weight: 700;
+			color: var(--ink-strong);
+		}
+
+		.curation-summary {
+			font-size: 13.5px;
+			color: var(--ink-muted);
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+
+		.curation-hdr-actions {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+
+		.curation-container {
+			max-width: 920px;
+			margin: 0 auto;
+			padding: 14px max(14px, env(safe-area-inset-right, 0px)) 24px max(14px, env(safe-area-inset-left, 0px));
+		}
+
+		.curation-toolbar {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			padding: 12px;
+			margin-bottom: 14px;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+
+		.search-row {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+
+		.search-input-wrap {
+			flex: 1 1 220px;
+			position: relative;
+			min-inline-size: 0;
+		}
+
+		input[type="search"],
+		input[type="text"],
+		input[type="password"] {
+			width: 100%;
+			min-block-size: var(--target-size);
+			padding: 8px 12px;
+			border-radius: var(--radius-sm);
+			border: 1px solid var(--border-strong);
+			background: var(--bg);
+			font-size: 15.5px;
+			color: var(--ink);
+		}
+
+		.filter-tabs {
+			display: flex;
+			gap: 6px;
+			flex-wrap: wrap;
+		}
+
+		.filter-tab {
+			border-radius: 999px;
+			padding: 5px 12px;
+			min-block-size: 36px;
+			font-size: 13.5px;
+			background: var(--surface-2);
+			border: 1px solid transparent;
+			color: var(--ink-soft);
+			font-variant-numeric: tabular-nums;
+		}
+		.filter-tab[aria-pressed="true"] {
+			background: var(--accent);
+			color: var(--accent-ink);
+			font-weight: 700;
+		}
+		.filter-tab .tab-count {
+			opacity: 0.78;
+			font-size: 12.5px;
+		}
+
+		.tool-row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			flex-wrap: wrap;
+			padding-top: 2px;
+			border-top: 1px solid var(--border);
+		}
+
+		.tool-row-left, .tool-row-right {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			flex-wrap: wrap;
+		}
+
+		.entry-list {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+
+		.entry-card {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			padding: 12px 14px;
+			transition: border-color 0.14s ease, opacity 0.14s ease;
+		}
+
+		.entry-card.is-enabled {
+			border-color: var(--border-strong);
+		}
+
+		.entry-card.is-disabled {
+			opacity: 0.76;
+		}
+		.entry-card.is-disabled:hover {
+			opacity: 1;
+		}
+
+		.entry-card-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			flex-wrap: wrap;
+			margin-bottom: 10px;
+		}
+
+		.entry-card-left {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+
+		.enable-label {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			min-block-size: 36px;
+			padding: 2px 10px 2px 6px;
+			border-radius: 999px;
+			background: var(--surface-2);
+			cursor: pointer;
+			font-size: 14px;
+			font-weight: 700;
+			user-select: none;
+		}
+		.entry-card.is-enabled .enable-label {
+			background: var(--ok-soft);
+			color: var(--ok);
+		}
+		.enable-label input[type="checkbox"] {
+			width: 18px;
+			height: 18px;
+			margin: 0;
+			accent-color: var(--ok);
+			cursor: pointer;
+		}
+
+		.pill {
+			display: inline-flex;
+			align-items: center;
+			padding: 2px 8px;
+			border-radius: 999px;
+			font-size: 12.5px;
+			background: var(--surface-2);
+			color: var(--ink-muted);
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+		.pill.warn {
+			background: var(--warn-soft);
+			color: var(--warn);
+			font-weight: 700;
+		}
+		.pill.uncommon {
+			background: var(--danger-soft);
+			color: var(--danger);
+		}
+
+		.entry-card-right {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			flex-wrap: wrap;
+		}
+
+		.color-toggle-pill {
+			min-block-size: 34px;
+			padding: 3px 10px;
+			border-radius: 999px;
+			font-size: 12.5px;
+			background: var(--surface-2);
+			border: 1px solid transparent;
+			color: var(--ink-soft);
+		}
+		.color-toggle-pill[aria-pressed="true"] {
+			background: var(--accent-soft);
+			border-color: var(--accent);
+			color: var(--accent);
+			font-weight: 700;
+		}
+
+		.word-pills {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+
+		.word-pill {
+			min-block-size: 40px;
+			padding: 5px 12px;
+			border-radius: 10px;
+			background: var(--bg);
+			border: 1px solid var(--border-strong);
+			font-family: var(--font-quiz);
+			font-size: 17px;
+			line-height: 1.3;
+			display: inline-flex;
+			align-items: baseline;
+			gap: 5px;
+			transition: opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+		}
+
+		.word-pill .wp-text {
+			font-weight: 400;
+			color: var(--ink-soft);
+		}
+		.word-pill .wp-focus {
+			font-weight: 700;
+		}
+		.word-pill[data-color="1"] .wp-focus { color: var(--c1); }
+		.word-pill[data-color="2"] .wp-focus { color: var(--c2); }
+		.word-pill[data-color="3"] .wp-focus { color: var(--c3); }
+		.word-pill[data-color="4"] .wp-focus { color: var(--c4); }
+		.word-pill[data-color="5"] .wp-focus { color: var(--c5); }
+
+		.word-pill .wp-tailo {
+			font-size: 12px;
+			color: var(--ink-muted);
+			font-weight: 400;
+		}
+		.word-pill .wp-audio {
+			width: 13px;
+			height: 13px;
+			align-self: center;
+			color: var(--ink-muted);
+			flex-shrink: 0;
+		}
+
+		.word-pill.is-excluded {
+			opacity: 0.42;
+			background: var(--surface-2);
+			border-style: dashed;
+			border-color: var(--border);
+		}
+		.word-pill.is-excluded .wp-text {
+			text-decoration: line-through;
+		}
+
+		.list-empty {
+			text-align: center;
+			padding: 40px 20px;
+			color: var(--ink-muted);
+			background: var(--surface);
+			border: 1px dashed var(--border-strong);
+			border-radius: var(--radius);
+		}
+
+		/* ============================================================
+		 * NATIVE MODAL DIALOGS (Modern Web Guidance)
+		 * ============================================================ */
+		dialog {
+			padding: 0;
+			border: 1px solid var(--border-strong);
+			border-radius: 18px;
+			background: var(--surface);
+			color: var(--ink);
+			box-shadow: var(--shadow-lg);
+			max-width: min(520px, calc(100vw - 24px));
+			width: 100%;
+			max-height: calc(100dvh - 32px);
+		}
+
+		dialog[open] {
+			display: flex;
+			flex-direction: column;
+		}
+
+		dialog:modal {
+			overscroll-behavior: contain;
+		}
+
+		dialog::backdrop {
+			background: rgba(0, 0, 0, 0.5);
+			backdrop-filter: blur(2px);
+			overflow: hidden;
+			overscroll-behavior: contain;
+		}
+
+		dialog.preview-dialog {
+			max-width: min(760px, calc(100vw - 24px));
+			height: min(600px, calc(100dvh - 48px));
+		}
+
+		.dlg-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+			padding: 14px 18px;
+			border-bottom: 1px solid var(--border);
+			flex-shrink: 0;
+		}
+		.dlg-header h1 {
+			margin: 0;
+			font-size: 1.15rem;
+			font-weight: 700;
+			color: var(--ink-strong);
+			text-wrap: balance;
+		}
+
+		.dlg-body {
+			padding: 16px 18px;
+			overflow-y: auto;
+			flex: 1 1 auto;
+			display: flex;
+			flex-direction: column;
+			gap: 18px;
+		}
+
+		.dlg-footer {
+			padding: 12px 18px;
+			border-top: 1px solid var(--border);
+			display: flex;
+			justify-content: flex-end;
+			gap: 8px;
+			flex-shrink: 0;
+			flex-wrap: wrap;
+		}
+
+		.setting-group {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+		.setting-label {
+			font-size: 14px;
+			font-weight: 700;
+			color: var(--ink-strong);
+		}
+		.setting-hint {
+			margin: 0;
+			font-size: 13px;
+			color: var(--ink-muted);
+			line-height: 1.5;
+		}
+
+		.seg-control {
+			display: grid;
+			grid-auto-flow: column;
+			grid-auto-columns: 1fr;
+			gap: 4px;
+			background: var(--surface-2);
+			padding: 4px;
+			border-radius: 12px;
+		}
+		.seg-btn {
+			min-block-size: 40px;
+			border: none;
+			border-radius: 9px;
+			background: transparent;
+			color: var(--ink-soft);
+			font-size: 14px;
+			padding: 6px 10px;
+		}
+		.seg-btn:hover:not(:disabled) {
+			background: var(--surface-3);
+		}
+		.seg-btn[aria-pressed="true"] {
+			background: var(--surface);
+			color: var(--ink-strong);
+			font-weight: 700;
+			box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+		}
+
+		.weight-sample {
+			background: var(--bg);
+			border: 1px solid var(--border);
+			border-radius: 12px;
+			padding: 12px 16px;
+			text-align: center;
+			font-size: 28px;
+			font-family: var(--font-quiz);
+			letter-spacing: 0.04em;
+		}
+		.weight-sample .ws-norm {
+			font-weight: var(--fw-normal);
+			color: var(--ink-soft);
+		}
+		.weight-sample .ws-focus {
+			font-weight: var(--fw-focus);
+			color: var(--ink-strong);
+		}
+
+		.preview-stage {
+			flex: 1 1 auto;
+			min-block-size: 220px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: var(--bg);
+			border-radius: 12px;
+			border: 1px solid var(--border);
+			padding: 16px;
+			overflow: hidden;
+		}
+
+		.form-grid {
+			display: grid;
+			grid-template-columns: 1fr 1fr 0.7fr;
+			gap: 8px;
+		}
+		@media (max-width: 480px) {
+			.form-grid {
+				grid-template-columns: 1fr;
+			}
+		}
+		.field-label {
+			display: block;
+			font-size: 13px;
+			font-weight: 700;
+			color: var(--ink-soft);
+			margin-bottom: 4px;
+		}
+
+		.inline-banner {
+			padding: 10px 12px;
+			border-radius: 10px;
+			font-size: 13.5px;
+			line-height: 1.5;
+		}
+		.inline-banner.ok {
+			background: var(--ok-soft);
+			color: var(--ok);
+		}
+		.inline-banner.warn {
+			background: var(--warn-soft);
+			color: var(--warn);
+		}
+		.inline-banner.danger {
+			background: var(--danger-soft);
+			color: var(--danger);
+		}
+
+		/* Toast notification */
+		.toast {
+			position: fixed;
+			left: 50%;
+			bottom: max(24px, calc(16px + env(safe-area-inset-bottom, 0px)));
+			transform: translateX(-50%) translateY(12px);
+			background: var(--ink-strong);
+			color: var(--bg);
+			padding: 9px 16px;
+			border-radius: 999px;
+			font-size: 14px;
+			max-width: calc(100vw - 32px);
+			text-align: center;
+			box-shadow: var(--shadow);
+			opacity: 0;
+			pointer-events: none;
+			transition: opacity 0.18s ease, transform 0.18s ease;
+			z-index: 999;
+		}
+		.toast.show {
+			opacity: 1;
+			transform: translateX(-50%) translateY(0);
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after {
+				transition-duration: 0.01ms !important;
+				animation-duration: 0.01ms !important;
+			}
+		}
+	</style>
+</head>
+<body>
+	<!-- ============================================================
+	     QUIZ STAGE VIEW
+	     ============================================================ -->
+	<section id="quizView" class="quiz-view" aria-label="發音挑戰主畫面">
+		<header id="stageTopbar" class="stage-topbar">
+			<div class="topbar-controls">
+				<button type="button" id="colorHintBtn" class="mini-btn" aria-pressed="false" title="切換當前題目的顏色提示（快捷鍵 C）">
+					<span class="color-dots" aria-hidden="true">
+						<i style="background: var(--c1);"></i>
+						<i style="background: var(--c2);"></i>
+					</span>
+					<span>提示色</span>
+				</button>
+				<button type="button" id="openSettingsBtn" class="mini-btn mini-icon-btn" aria-label="開啟設定" title="設定">
+					<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<circle cx="12" cy="12" r="3"/>
+						<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+					</svg>
+				</button>
+			</div>
+		</header>
+
+		<main id="stageViewport" class="stage-viewport">
+			<div id="loadingState" class="stage-card">
+				<h1>載入題庫中…</h1>
+				<p style="margin-bottom:0;">正在讀取最新條目與題庫設定。</p>
+			</div>
+
+			<div id="emptyState" class="stage-card hidden">
+				<h1>尚未入選任何題目</h1>
+				<p>目前正式題庫採精選白名單制。你可以先前往「選題管理」挑選並修剪題目，或暫時以全部一般區條目試玩。</p>
+				<div class="stage-card-actions">
+					<button type="button" id="emptyOpenCurationBtn" class="btn-primary">前往選題管理</button>
+					<button type="button" id="emptyTrialBtn" class="btn-soft">暫時用全部一般區試玩（186 題）</button>
+				</div>
+			</div>
+
+			<div id="errorState" class="stage-card hidden">
+				<h1>無法載入題庫</h1>
+				<p id="errorStateMsg">請確認網路連線後重試。</p>
+				<div class="stage-card-actions">
+					<button type="button" id="retryLoadBtn" class="btn-primary">重新載入</button>
+				</div>
+			</div>
+
+			<div id="wordBoard" class="word-board hidden" aria-live="polite"></div>
+		</main>
+	</section>
+
+	<!-- ============================================================
+	     CURATION VIEW (選題管理)
+	     ============================================================ -->
+	<section id="curationView" class="curation-view hidden" aria-label="選題管理介面">
+		<header class="curation-header">
+			<div class="curation-header-inner">
+				<div class="curation-title-group">
+					<button type="button" id="backToQuizBtn" class="btn-soft btn-sm">← 返回出題</button>
+					<h1>選題管理</h1>
+					<span id="curationSummary" class="curation-summary">已入選 0 題</span>
+				</div>
+				<div class="curation-hdr-actions">
+					<button type="button" id="openGhBtn" class="btn-soft btn-sm">
+						<span id="ghConnDot" class="status-dot" aria-hidden="true"></span>
+						<span>GitHub 設定</span>
+					</button>
+					<button type="button" id="publishBtn" class="btn-primary btn-sm">發佈</button>
+				</div>
+			</div>
+		</header>
+
+		<div class="curation-container">
+			<div class="curation-toolbar">
+				<div class="search-row">
+					<div class="search-input-wrap">
+						<input type="search" id="curationSearch" placeholder="搜尋詞彙、重點字或台羅拼音…" aria-label="搜尋條目">
+					</div>
+				</div>
+				<div id="filterTabs" class="filter-tabs" role="group" aria-label="條目篩選">
+					<button type="button" class="filter-tab" data-filter="all" aria-pressed="true">全部 <span class="tab-count" data-count="all"></span></button>
+					<button type="button" class="filter-tab" data-filter="enabled" aria-pressed="false">已入選 <span class="tab-count" data-count="enabled"></span></button>
+					<button type="button" class="filter-tab" data-filter="enabled-over3" aria-pressed="false">已入選且 &gt;3 詞 <span class="tab-count" data-count="enabled-over3"></span></button>
+					<button type="button" class="filter-tab" data-filter="main" aria-pressed="false">一般區 <span class="tab-count" data-count="main"></span></button>
+					<button type="button" class="filter-tab" data-filter="uncommon" aria-pressed="false">較不常見 <span class="tab-count" data-count="uncommon"></span></button>
+					<button type="button" class="filter-tab" data-filter="disabled" aria-pressed="false">未入選 <span class="tab-count" data-count="disabled"></span></button>
+				</div>
+				<div class="tool-row">
+					<div class="tool-row-left">
+						<button type="button" id="exportJsonBtn" class="btn-ghost btn-sm">匯出 JSON</button>
+						<button type="button" id="importJsonBtn" class="btn-ghost btn-sm">匯入 JSON</button>
+						<input type="file" id="importFileInput" accept="application/json,.json" class="hidden">
+					</div>
+					<div class="tool-row-right">
+						<span id="draftStatusText" class="curation-summary hidden">有未發佈草稿</span>
+						<button type="button" id="discardDraftBtn" class="btn-danger btn-sm hidden">捨棄草稿</button>
+					</div>
+				</div>
+			</div>
+
+			<div id="entryList" class="entry-list"></div>
+		</div>
+	</section>
+
+	<!-- ============================================================
+	     SETTINGS DIALOG
+	     ============================================================ -->
+	<dialog id="settingsDialog" closedby="any" aria-labelledby="settingsTitle">
+		<div class="dlg-header">
+			<h1 id="settingsTitle">顯示與題庫設定</h1>
+			<button type="button" class="btn-icon btn-ghost" data-close-dialog="settingsDialog" aria-label="關閉設定"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+		</div>
+		<div class="dlg-body">
+			<div class="settings-status-row">
+				<span id="settingsProgressText" class="settings-progress-text">載入中…</span>
+				<div class="settings-badges">
+					<span id="trialBadge" class="mode-badge trial hidden">試玩模式</span>
+					<span id="draftBadge" class="mode-badge draft hidden">草稿未發佈</span>
+				</div>
+			</div>
+
+			<div class="setting-group">
+				<span class="setting-label">快速操作</span>
+				<div style="display:flex; gap:8px; flex-wrap:wrap;">
+					<button type="button" id="openCurationBtn" class="btn-primary" style="flex:1 1 140px;">
+						<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+						</svg>
+						<span>選題管理</span>
+					</button>
+					<button type="button" id="fullscreenBtn" class="btn-soft" style="flex:1 1 120px;">
+						<svg id="fsEnterIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+						</svg>
+						<svg id="fsExitIcon" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+						</svg>
+						<span id="fsLabel">進入全螢幕</span>
+					</button>
+				</div>
+			</div>
+
+			<div class="setting-group">
+				<span class="setting-label">字重搭配（源石黑體）</span>
+				<div class="weight-sample" aria-hidden="true">
+					<span class="ws-norm">朗</span><span class="ws-focus">讀</span><span class="ws-norm">　中</span><span class="ws-focus">毒</span>
+				</div>
+				<div style="display:flex; flex-direction:column; gap:8px;">
+					<div>
+						<span class="field-label">一般字字重</span>
+						<div class="seg-control" role="group" aria-label="一般字字重">
+							<button type="button" class="seg-btn" data-fw-normal="300" aria-pressed="false">300 細體</button>
+							<button type="button" class="seg-btn" data-fw-normal="400" aria-pressed="true">400 標準</button>
+							<button type="button" class="seg-btn" data-fw-normal="500" aria-pressed="false">500 中等</button>
+						</div>
+					</div>
+					<div>
+						<span class="field-label">重點字字重</span>
+						<div class="seg-control" role="group" aria-label="重點字字重">
+							<button type="button" class="seg-btn" data-fw-focus="700" aria-pressed="true">700 粗體 (Bold)</button>
+							<button type="button" class="seg-btn" data-fw-focus="900" aria-pressed="false">900 特粗 (Heavy)</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="setting-group">
+				<span class="setting-label">外觀主題</span>
+				<div class="seg-control" role="group" aria-label="外觀主題">
+					<button type="button" class="seg-btn" data-theme="system" aria-pressed="true" id="themeSystemBtn">跟隨系統</button>
+					<button type="button" class="seg-btn" data-theme="light" aria-pressed="false">淺色高對比</button>
+					<button type="button" class="seg-btn" data-theme="dark" aria-pressed="false">深色模式</button>
+				</div>
+				<p class="setting-hint">戶外強光下可鎖定「淺色高對比」。</p>
+			</div>
+
+			<div class="setting-group">
+				<span class="setting-label">出題範圍</span>
+				<div class="seg-control" role="group" aria-label="出題範圍">
+					<button type="button" class="seg-btn" data-deck-mode="curated" aria-pressed="true" id="deckCuratedBtn">正式精選題庫</button>
+					<button type="button" class="seg-btn" data-deck-mode="trial" aria-pressed="false" id="deckTrialBtn">全部一般區試玩</button>
+				</div>
+			</div>
+
+			<div class="setting-group">
+				<span class="setting-label">題庫操作</span>
+				<div style="display:flex; gap:8px; flex-wrap:wrap;">
+					<button type="button" id="reshuffleBtn" class="btn-soft">重新洗牌</button>
+					<button type="button" id="syncRemoteBtn" class="btn-soft">重新同步遠端題庫</button>
+				</div>
+			</div>
+
+			<p class="setting-hint" style="text-align:center;">操作：左右滑動換題 · 雙擊揭曉答案 · 單擊顯示上方按鈕</p>
+		</div>
+		<div class="dlg-footer">
+			<button type="button" class="btn-primary" data-close-dialog="settingsDialog">完成</button>
+		</div>
+	</dialog>
+
+	<!-- ============================================================
+	     PREVIEW DIALOG (Curation single-entry live preview)
+	     ============================================================ -->
+	<dialog id="previewDialog" class="preview-dialog" closedby="any" aria-labelledby="previewTitle">
+		<div class="dlg-header">
+			<h1 id="previewTitle">題卡對齊預覽</h1>
+			<div style="display:flex; align-items:center; gap:6px;">
+				<button type="button" id="previewToggleRevealBtn" class="btn-soft btn-sm" aria-pressed="false">預覽揭曉答案</button>
+				<button type="button" class="btn-icon btn-ghost" data-close-dialog="previewDialog" aria-label="關閉預覽"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+			</div>
+		</div>
+		<div class="dlg-body" style="overflow:hidden;">
+			<div id="previewStage" class="preview-stage">
+				<div id="previewBoard" class="word-board"></div>
+			</div>
+		</div>
+	</dialog>
+
+	<!-- ============================================================
+	     GITHUB CONNECTION DIALOG (Shares misp_editor_cfg_v1 with edit.html)
+	     ============================================================ -->
+	<dialog id="ghDialog" closedby="any" aria-labelledby="ghTitle">
+		<div class="dlg-header">
+			<h1 id="ghTitle">GitHub 發佈設定</h1>
+			<button type="button" class="btn-icon btn-ghost" data-close-dialog="ghDialog" aria-label="關閉 GitHub 設定"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+		</div>
+		<form id="ghForm" class="dlg-body" autocomplete="on" onsubmit="return false;">
+			<p class="setting-hint">與 <span class="mono">edit.html</span> 共用同一組本機連線設定（<span class="mono">misp_editor_cfg_v1</span>），Token 只會儲存在此瀏覽器，不會寫入 repo。</p>
+			<div class="form-grid">
+				<div>
+					<label class="field-label" for="ghOwnerInput">Owner</label>
+					<input type="text" id="ghOwnerInput" class="mono" autocomplete="username">
+				</div>
+				<div>
+					<label class="field-label" for="ghRepoInput">Repository</label>
+					<input type="text" id="ghRepoInput" class="mono">
+				</div>
+				<div>
+					<label class="field-label" for="ghBranchInput">Branch</label>
+					<input type="text" id="ghBranchInput" class="mono">
+				</div>
+			</div>
+			<div>
+				<label class="field-label" for="ghPatInput">Fine-grained Personal Access Token</label>
+				<input type="password" id="ghPatInput" class="mono" placeholder="github_pat_..." autocomplete="current-password">
+			</div>
+			<div id="ghBanner" class="inline-banner hidden"></div>
+		</form>
+		<div class="dlg-footer">
+			<button type="button" id="ghTestBtn" class="btn-soft">測試並儲存連線</button>
+			<button type="button" class="btn-primary" data-close-dialog="ghDialog">完成</button>
+		</div>
+	</dialog>
+
+	<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+	<script src="parser.js"></script>
+	<script>
+	(function () {
+		'use strict';
+
+		// ============================================================
+		// PURE PARSING & CONFIG RESOLUTION CORE (exposed as window.QuizCore)
+		// ============================================================
+		const AUDIO_EXT_RE = /\.(mp3|wav|ogg|m4a|flac|aac|webm)$/i;
+
+		function findMatchingBracket(text, startIdx, openCh, closeCh) {
+			let depth = 0;
+			for (let i = startIdx; i < text.length; i += 1) {
+				if (text[i] === openCh) depth += 1;
+				else if (text[i] === closeCh) {
+					depth -= 1;
+					if (depth === 0) return i;
+				}
+			}
+			return -1;
+		}
+
+		function stripWordJoiner(str) {
+			return String(str || '').replace(/\u2060/g, '');
+		}
+
+		function parseSegmentsAndAudio(rawWord, defaultColor, parserRef) {
+			const segments = [];
+			let href = '';
+			let hrefEx = '';
+
+			function walk(str) {
+				let buf = '';
+				let i = 0;
+				const len = str.length;
+
+				function flushText() {
+					if (buf) {
+						segments.push({ text: buf, hl: false, color: defaultColor, tailo: '' });
+						buf = '';
+					}
+				}
+
+				while (i < len) {
+					const ch = str[i];
+					if (ch === '[') {
+						const closeBracket = findMatchingBracket(str, i, '[', ']');
+						if (closeBracket !== -1 && str[closeBracket + 1] === '(') {
+							const closeParen = str.indexOf(')', closeBracket + 2);
+							if (closeParen !== -1) {
+								const inner = str.slice(i + 1, closeBracket);
+								const audioSpec = str.slice(closeBracket + 2, closeParen);
+								const parsedAudio = parserRef.parseAudioSpec(audioSpec);
+								if (!href && parsedAudio.href) {
+									href = parsedAudio.href;
+									hrefEx = parsedAudio.hrefEx || '';
+								}
+								flushText();
+								walk(inner);
+								i = closeParen + 1;
+								continue;
+							}
+						}
+					}
+					if (ch === '{') {
+						const end = str.indexOf('}', i + 1);
+						if (end !== -1) {
+							// Completely strip inline {...} notes in both quiz and reveal views
+							i = end + 1;
+							continue;
+						}
+					}
+					if (ch === '*') {
+						const end = str.indexOf('*', i + 1);
+						if (end !== -1 && end > i + 1) {
+							flushText();
+							let body = str.slice(i + 1, end);
+							let color = defaultColor;
+							const colorMatch = body.match(/^([1-5]):([\s\S]*)$/);
+							if (colorMatch) {
+								color = Number(colorMatch[1]);
+								body = colorMatch[2];
+							}
+							const pipeIdx = body.indexOf('|');
+							const base = stripWordJoiner(pipeIdx !== -1 ? body.slice(0, pipeIdx) : body);
+							const tailo = pipeIdx !== -1 ? body.slice(pipeIdx + 1).trim() : '';
+							if (base) {
+								segments.push({ text: base, hl: true, color, tailo });
+							}
+							i = end + 1;
+							continue;
+						}
+					}
+					if (ch !== '\u2060') {
+						buf += ch;
+					}
+					i += 1;
+				}
+				flushText();
+			}
+
+			walk(String(rawWord || ''));
+
+			const plain = segments.map((s) => s.text).join('').trim();
+			const firstHlIdx = segments.findIndex((s) => s.hl);
+			let prefix = [];
+			let focus = null;
+			let suffix = [];
+			if (firstHlIdx !== -1) {
+				prefix = segments.slice(0, firstHlIdx);
+				focus = segments[firstHlIdx];
+				suffix = segments.slice(firstHlIdx + 1);
+			} else {
+				focus = { text: plain, hl: true, color: defaultColor, tailo: '' };
+			}
+
+			return {
+				raw: rawWord,
+				plain,
+				prefix,
+				focus,
+				focusText: focus.text,
+				color: focus.color,
+				explicitTailo: focus.tailo || '',
+				tailo: focus.tailo || '',
+				suffix,
+				href,
+				hrefEx,
+			};
+		}
+
+		function parseQuizItems(entriesText, parserRef) {
+			const P = parserRef || window.MispronunciationParser;
+			const blocks = P.parseEntries(entriesText);
+			const items = [];
+			const keyCounts = new Map();
+
+			for (const block of blocks) {
+				if (block.type !== 'entry') continue;
+				const isUncommon = String(block.section || '').includes('較不常見');
+				const subBlocks = String(block.raw || '').split(/^\s*---\s*$/m);
+
+				for (const sub of subBlocks) {
+					const lines = sub
+						.split('\n')
+						.map((l) => l.trim())
+						.filter((l) => l && !l.startsWith('>') && !l.startsWith('# '));
+					if (lines.length === 0) continue;
+
+					const words = [];
+					const wordIdCounts = new Map();
+					const groupTailo = new Map();
+
+					for (const line of lines) {
+						const tokens = P.tokenizeComparisonLine(line);
+						let colorIdx = 1;
+						for (const tok of tokens) {
+							if (tok.type === 'op') {
+								if (tok.value !== '=') {
+									colorIdx = Math.min(5, colorIdx + 1);
+								}
+								continue;
+							}
+							const parsed = parseSegmentsAndAudio(tok.value, colorIdx, P);
+							if (!parsed.plain) continue;
+							const prevCount = wordIdCounts.get(parsed.plain) || 0;
+							wordIdCounts.set(parsed.plain, prevCount + 1);
+							parsed.wordId = prevCount === 0 ? parsed.plain : `${parsed.plain}#${prevCount + 1}`;
+							if (parsed.explicitTailo && !groupTailo.has(parsed.color)) {
+								groupTailo.set(parsed.color, parsed.explicitTailo);
+							}
+							words.push(parsed);
+						}
+					}
+
+					if (words.length === 0) continue;
+
+					for (const w of words) {
+						w.tailo = w.explicitTailo || groupTailo.get(w.color) || '';
+					}
+
+					const baseKey = `${words[0].plain}#${words[0].focusText}`;
+					const seenKey = keyCounts.get(baseKey) || 0;
+					keyCounts.set(baseKey, seenKey + 1);
+					const key = seenKey === 0 ? baseKey : `${baseKey}#${seenKey + 1}`;
+
+					items.push({
+						key,
+						section: block.section || '',
+						isUncommon,
+						words,
+						searchText: words
+							.map((w) => `${w.plain} ${w.focusText} ${w.tailo}`)
+							.join(' ')
+							.toLowerCase(),
+					});
+				}
+			}
+
+			return items;
+		}
+
+		function normalizeConfig(raw) {
+			const out = { version: 1, entries: {} };
+			if (!raw || typeof raw !== 'object') return out;
+			const srcEntries = raw.entries && typeof raw.entries === 'object' ? raw.entries : {};
+			for (const [k, v] of Object.entries(srcEntries)) {
+				if (!v || typeof v !== 'object') continue;
+				const rec = {};
+				if (v.enabled === true) rec.enabled = true;
+				if (Array.isArray(v.words)) {
+					rec.words = [...new Set(v.words.map((w) => String(w || '').trim()).filter(Boolean))];
+				}
+				if (v.colorHint === true) rec.colorHint = true;
+				if (rec.enabled || rec.words || rec.colorHint) {
+					out.entries[k] = rec;
+				}
+			}
+			return out;
+		}
+
+		function resolveEntryConfig(items, rawConfig) {
+			const config = normalizeConfig(rawConfig);
+			const matchedConfigs = new Map();
+			const usedConfigKeys = new Set();
+			const unmatchedItems = [];
+
+			// Pass 1: exact key match
+			for (const item of items) {
+				if (Object.prototype.hasOwnProperty.call(config.entries, item.key)) {
+					matchedConfigs.set(item.key, { cfg: config.entries[item.key], matchedKey: item.key });
+					usedConfigKeys.add(item.key);
+				} else {
+					unmatchedItems.push(item);
+				}
+			}
+
+			// Pass 2: resilient fallback when first word changed in entries.txt
+			const remainingCfgKeys = Object.keys(config.entries).filter((k) => !usedConfigKeys.has(k));
+			if (remainingCfgKeys.length > 0 && unmatchedItems.length > 0) {
+				const candidates = [];
+				for (const cfgKey of remainingCfgKeys) {
+					const cfgVal = config.entries[cfgKey];
+					const parts = cfgKey.split('#');
+					const cfgFocus = parts[1] || '';
+					const savedWords = Array.isArray(cfgVal.words) ? cfgVal.words : [parts[0]];
+					const savedPlainSet = new Set(savedWords.map((w) => w.replace(/#\d+$/, '')));
+
+					for (const item of unmatchedItems) {
+						let overlap = 0;
+						const itemPlainSet = new Set(item.words.map((w) => w.plain));
+						for (const sp of savedPlainSet) {
+							if (sp && itemPlainSet.has(sp)) overlap += 1;
+						}
+						const focusMatch = cfgFocus && item.words.some((w) => w.focusText === cfgFocus);
+						if (overlap >= 2 || (overlap >= 1 && focusMatch)) {
+							candidates.push({ cfgKey, item, score: overlap * 10 + (focusMatch ? 3 : 0) });
+						}
+					}
+				}
+				candidates.sort((a, b) => b.score - a.score);
+				const assignedItems = new Set();
+				for (const c of candidates) {
+					if (usedConfigKeys.has(c.cfgKey) || assignedItems.has(c.item.key)) continue;
+					matchedConfigs.set(c.item.key, { cfg: config.entries[c.cfgKey], matchedKey: c.cfgKey });
+					usedConfigKeys.add(c.cfgKey);
+					assignedItems.add(c.item.key);
+				}
+			}
+
+			const resolved = new Map();
+			for (const item of items) {
+				const hit = matchedConfigs.get(item.key);
+				if (!hit) {
+					resolved.set(item.key, {
+						enabled: false,
+						keptWords: item.words.slice(),
+						keptSet: new Set(item.words.map((w) => w.wordId)),
+						colorHint: false,
+						isTrimmed: false,
+						hasKeepList: false,
+					});
+					continue;
+				}
+				const cfg = hit.cfg;
+				let keptWords = item.words.slice();
+				let hasKeepList = false;
+				if (Array.isArray(cfg.words)) {
+					hasKeepList = true;
+					const keepSet = new Set(cfg.words);
+					const filtered = item.words.filter((w) => keepSet.has(w.wordId));
+					if (filtered.length > 0) {
+						keptWords = filtered;
+					} else {
+						hasKeepList = false;
+					}
+				}
+				resolved.set(item.key, {
+					enabled: cfg.enabled === true,
+					keptWords,
+					keptSet: new Set(keptWords.map((w) => w.wordId)),
+					colorHint: cfg.colorHint === true,
+					isTrimmed: keptWords.length < item.words.length,
+					hasKeepList,
+				});
+			}
+
+			return resolved;
+		}
+
+		function serializeCleanConfig(items, resolvedMap) {
+			const entries = {};
+			for (const item of items) {
+				const st = resolvedMap.get(item.key);
+				if (!st) continue;
+				const rec = {};
+				if (st.enabled) rec.enabled = true;
+				if (st.hasKeepList && st.keptWords.length < item.words.length) {
+					rec.words = st.keptWords.map((w) => w.wordId);
+				}
+				if (st.colorHint) rec.colorHint = true;
+				if (rec.enabled || rec.words || rec.colorHint) {
+					entries[item.key] = rec;
+				}
+			}
+			return { version: 1, entries };
+		}
+
+		window.QuizCore = {
+			parseQuizItems,
+			normalizeConfig,
+			resolveEntryConfig,
+			serializeCleanConfig,
+		};
+
+		// ============================================================
+		// CONSTANTS & STORAGE KEYS
+		// ============================================================
+		const GH_CFG_KEY = 'misp_editor_cfg_v1';
+		const QUIZ_CONFIG_REPO_PATH = 'docs/mispronunciation/quiz-config.json';
+		const COLOR_SCHEME_KEY = 'misp_quiz_color_scheme';
+		const PREFS_KEY = 'misp_quiz_prefs_v1';
+		const DRAFT_KEY = 'misp_quiz_config_draft_v1';
+		const REMOTE_CACHE_KEY = 'misp_quiz_remote_cache_v1';
+
+		const DEFAULT_GH_CFG = {
+			owner: 'minnan-research',
+			repo: 'minnan-research.github.io',
+			branch: 'main',
+			pat: '',
+		};
+
+		const DEFAULT_PREFS = {
+			fwNormal: 400,
+			fwFocus: 700,
+			deckMode: 'curated', // 'curated' | 'trial'
+		};
+
+		// ============================================================
+		// STATE
+		// ============================================================
+		let ghCfg = loadJson(GH_CFG_KEY, DEFAULT_GH_CFG, true);
+		let prefs = loadJson(PREFS_KEY, DEFAULT_PREFS, true);
+		let colorSchemePref = loadColorSchemePref();
+
+		let entriesText = '';
+		let quizItems = [];
+		let itemByKey = new Map();
+		let baseConfig = { version: 1, entries: {} };
+		let currentConfig = { version: 1, entries: {} };
+		let resolvedMap = new Map();
+		let loadedConfigSha = '';
+		let isDirty = false;
+		let isOffline = false;
+
+		// Quiz playback state
+		let deckKeys = [];
+		let deckPos = -1;
+		let historyKeys = [];
+		let historyPos = -1;
+		let currentItem = null;
+		let isRevealed = false;
+		let liveColorHint = false;
+		let activeView = 'quiz'; // 'quiz' | 'curation'
+
+		// Curation view state
+		let activeFilter = 'all';
+		let searchQuery = '';
+		let previewItemKey = '';
+		let previewRevealed = false;
+
+		// Audio player state
+		const audio = new Audio();
+		audio.preload = 'none';
+		let currentEndedHandler = null;
+		let currentErrorHandler = null;
+		let activeAudioRow = null;
+		let playSeq = 0;
+		const audioBlobCache = new Map();
+		let audioCtx = null;
+		let activeBufferSource = null;
+
+		const prefersDarkMql = window.matchMedia('(prefers-color-scheme: dark)');
+
+		// ============================================================
+		// DOM HELPERS
+		// ============================================================
+		const $ = (id) => document.getElementById(id);
+
+		const SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+
+		function loadJson(key, fallback, merge = false) {
+			try {
+				const raw = localStorage.getItem(key);
+				if (!raw) return merge ? { ...fallback } : fallback;
+				const parsed = JSON.parse(raw);
+				if (merge && parsed && typeof parsed === 'object') {
+					return { ...fallback, ...parsed };
+				}
+				return parsed ?? fallback;
+			} catch {
+				return merge ? { ...fallback } : fallback;
+			}
+		}
+
+		function saveJson(key, value) {
+			try {
+				localStorage.setItem(key, JSON.stringify(value));
+			} catch {
+				// Ignore storage quota / privacy errors
+			}
+		}
+
+		let toastTimer = null;
+		function showToast(msg, ms = 2400) {
+			const el = $('toast');
+			el.textContent = msg;
+			el.classList.add('show');
+			clearTimeout(toastTimer);
+			toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+		}
+
+		// ============================================================
+		// THEME & FONT WEIGHTS
+		// ============================================================
+		function loadColorSchemePref() {
+			try {
+				const s = localStorage.getItem(COLOR_SCHEME_KEY);
+				return (s === 'light' || s === 'dark') ? s : 'system';
+			} catch {
+				return 'system';
+			}
+		}
+
+		function applyColorScheme(mode, persist = false) {
+			colorSchemePref = (mode === 'light' || mode === 'dark') ? mode : 'system';
+			const meta = document.querySelector('meta[name="color-scheme"]');
+			if (meta) {
+				meta.content = colorSchemePref === 'system' ? 'light dark' : colorSchemePref;
+			}
+			if (persist) {
+				try {
+					if (colorSchemePref === 'system') {
+						localStorage.removeItem(COLOR_SCHEME_KEY);
+					} else {
+						localStorage.setItem(COLOR_SCHEME_KEY, colorSchemePref);
+					}
+				} catch {}
+			}
+			updateThemeButtons();
+		}
+
+		function updateThemeButtons() {
+			const sysText = prefersDarkMql.matches ? '跟隨系統（深色）' : '跟隨系統（淺色）';
+			const sysBtn = $('themeSystemBtn');
+			if (sysBtn) sysBtn.textContent = sysText;
+			document.querySelectorAll('[data-theme]').forEach((btn) => {
+				btn.setAttribute('aria-pressed', String(btn.dataset.theme === colorSchemePref));
+			});
+		}
+
+		async function applyFontWeights(fwNormal, fwFocus, persist = false) {
+			prefs.fwNormal = [300, 400, 500].includes(fwNormal) ? fwNormal : 400;
+			prefs.fwFocus = fwFocus === 900 ? 900 : 700;
+			document.documentElement.style.setProperty('--fw-normal', String(prefs.fwNormal));
+			document.documentElement.style.setProperty('--fw-focus', String(prefs.fwFocus));
+			document.querySelectorAll('[data-fw-normal]').forEach((b) => {
+				b.setAttribute('aria-pressed', String(Number(b.dataset.fwNormal) === prefs.fwNormal));
+			});
+			document.querySelectorAll('[data-fw-focus]').forEach((b) => {
+				b.setAttribute('aria-pressed', String(Number(b.dataset.fwFocus) === prefs.fwFocus));
+			});
+			if (persist) saveJson(PREFS_KEY, prefs);
+
+			try {
+				if (document.fonts && document.fonts.load) {
+					await Promise.all([
+						document.fonts.load(`${prefs.fwNormal} 32px "GenSekiQuiz"`),
+						document.fonts.load(`${prefs.fwFocus} 32px "GenSekiQuiz"`),
+					]);
+				}
+			} catch {}
+			scheduleFit();
+		}
+
+		// ============================================================
+		// AUDIO PLAYBACK
+		// ============================================================
+		function guessAudioMime(href) {
+			const ext = (String(href || '').match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || '';
+			switch (ext) {
+				case 'mp3': return 'audio/mpeg';
+				case 'wav': return 'audio/wav';
+				case 'ogg': return 'audio/ogg';
+				case 'm4a': return 'audio/mp4';
+				case 'webm': return 'audio/webm';
+				case 'flac': return 'audio/flac';
+				case 'aac': return 'audio/aac';
+				default: return 'audio/mpeg';
+			}
+		}
+
+		function clearActiveAudioRow() {
+			if (activeAudioRow) {
+				activeAudioRow.classList.remove('is-playing');
+				activeAudioRow = null;
+			}
+		}
+
+		function detachAudioHandlers() {
+			if (currentEndedHandler) {
+				audio.removeEventListener('ended', currentEndedHandler);
+				currentEndedHandler = null;
+			}
+			if (currentErrorHandler) {
+				audio.removeEventListener('error', currentErrorHandler);
+				currentErrorHandler = null;
+			}
+		}
+
+		function stopAudio() {
+			playSeq += 1;
+			detachAudioHandlers();
+			if (activeBufferSource) {
+				try {
+					activeBufferSource.onended = null;
+					activeBufferSource.stop();
+				} catch {}
+				activeBufferSource = null;
+			}
+			try {
+				audio.pause();
+				audio.currentTime = 0;
+			} catch {}
+			clearActiveAudioRow();
+		}
+
+		function tryHtmlAudioSrc(src, seq, onEnded) {
+			return new Promise((resolve, reject) => {
+				if (seq !== playSeq) {
+					resolve(false);
+					return;
+				}
+				detachAudioHandlers();
+				let settled = false;
+				const finishOk = () => {
+					if (settled) return;
+					settled = true;
+					resolve(true);
+				};
+				const finishErr = (err) => {
+					if (settled) return;
+					settled = true;
+					detachAudioHandlers();
+					reject(err);
+				};
+
+				currentEndedHandler = () => {
+					if (seq !== playSeq) return;
+					detachAudioHandlers();
+					if (onEnded) onEnded();
+				};
+				currentErrorHandler = () => {
+					if (seq !== playSeq) return;
+					finishErr(audio.error || new Error('HTMLAudioElement load error'));
+				};
+				audio.addEventListener('ended', currentEndedHandler);
+				audio.addEventListener('error', currentErrorHandler);
+
+				audio.src = src;
+				let p;
+				try {
+					p = audio.play();
+				} catch (err) {
+					finishErr(err);
+					return;
+				}
+				if (p && typeof p.then === 'function') {
+					p.then(finishOk).catch((err) => {
+						if (err && err.name === 'AbortError') {
+							if (!settled) {
+								settled = true;
+								resolve(false);
+							}
+							return;
+						}
+						finishErr(err);
+					});
+				} else {
+					finishOk();
+				}
+			});
+		}
+
+		async function fetchAudioData(url, href) {
+			const cached = audioBlobCache.get(url);
+			if (cached) return cached;
+			const resp = await fetch(url, { credentials: 'same-origin' });
+			if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+			const arrayBuffer = await resp.arrayBuffer();
+			const blob = new Blob([arrayBuffer], { type: guessAudioMime(href) });
+			const blobUrl = URL.createObjectURL(blob);
+			const entry = { blobUrl, arrayBuffer };
+			audioBlobCache.set(url, entry);
+			return entry;
+		}
+
+		async function tryWebAudioBuffer(arrayBuffer, seq, onEnded) {
+			const AudioCtx = window.AudioContext || window.webkitAudioContext;
+			if (!AudioCtx) throw new Error('Web Audio API unavailable');
+			if (!audioCtx) audioCtx = new AudioCtx();
+			if (audioCtx.state === 'suspended') {
+				await audioCtx.resume();
+			}
+			const decoded = await audioCtx.decodeAudioData(arrayBuffer.slice(0));
+			if (seq !== playSeq) return false;
+			if (activeBufferSource) {
+				try {
+					activeBufferSource.onended = null;
+					activeBufferSource.stop();
+				} catch {}
+			}
+			const source = audioCtx.createBufferSource();
+			source.buffer = decoded;
+			source.connect(audioCtx.destination);
+			activeBufferSource = source;
+			source.onended = () => {
+				if (activeBufferSource === source) activeBufferSource = null;
+				if (seq !== playSeq) return;
+				if (onEnded) onEnded();
+			};
+			source.start(0);
+			return true;
+		}
+
+		async function playSingleClip(href, seq, onEnded) {
+			const url = 'audio/' + encodeURI(href);
+			let lastErr = null;
+
+			// 1. Direct <audio> playback
+			try {
+				const ok = await tryHtmlAudioSrc(url, seq, onEnded);
+				if (seq !== playSeq || ok) return true;
+			} catch (err) {
+				lastErr = err;
+				console.warn('Direct audio playback failed, falling back to fetch+Blob:', url, err);
+			}
+			if (seq !== playSeq) return false;
+
+			// 2. Fetch -> cached Blob URL -> <audio> playback
+			let fetched = null;
+			try {
+				fetched = await fetchAudioData(url, href);
+				if (seq !== playSeq) return false;
+				const ok = await tryHtmlAudioSrc(fetched.blobUrl, seq, onEnded);
+				if (seq !== playSeq || ok) return true;
+			} catch (err) {
+				lastErr = err;
+				console.warn('Blob audio playback failed, falling back to Web Audio API:', url, err);
+			}
+			if (seq !== playSeq) return false;
+
+			// 3. Web Audio API decodeAudioData fallback
+			if (fetched && fetched.arrayBuffer) {
+				try {
+					const ok = await tryWebAudioBuffer(fetched.arrayBuffer, seq, onEnded);
+					if (seq !== playSeq || ok) return true;
+				} catch (err) {
+					lastErr = err;
+					console.warn('Web Audio API fallback failed:', url, err);
+				}
+			}
+
+			if (seq === playSeq) {
+				clearActiveAudioRow();
+				console.warn('Unable to play audio clip:', url, lastErr);
+				showToast('無法播放此音檔');
+			}
+			return false;
+		}
+
+		function playWordAudio(word, rowEl) {
+			if (!word || !word.href || !AUDIO_EXT_RE.test(word.href)) return;
+			// Synchronously resume AudioContext inside user gesture if already created
+			if (audioCtx && audioCtx.state === 'suspended') {
+				try { audioCtx.resume().catch(() => {}); } catch {}
+			}
+			stopAudio();
+			const seq = playSeq;
+			activeAudioRow = rowEl;
+			rowEl.classList.add('is-playing');
+
+			const hasEx = Boolean(word.hrefEx && AUDIO_EXT_RE.test(word.hrefEx));
+			playSingleClip(word.href, seq, () => {
+				if (seq !== playSeq) return;
+				if (hasEx) {
+					playSingleClip(word.hrefEx, seq, () => {
+						if (seq === playSeq && activeAudioRow === rowEl) clearActiveAudioRow();
+					});
+				} else if (activeAudioRow === rowEl) {
+					clearActiveAudioRow();
+				}
+			});
+		}
+
+		// ============================================================
+		// WORD BOARD RENDERING & DYNAMIC AUTO-FIT
+		// ============================================================
+		function buildSegmentsNodes(segments, parentEl) {
+			for (const seg of segments) {
+				if (seg.hl) {
+					const span = document.createElement('span');
+					span.className = 'hl-extra';
+					span.dataset.color = String(seg.color);
+					span.textContent = seg.text;
+					parentEl.appendChild(span);
+				} else {
+					parentEl.appendChild(document.createTextNode(seg.text));
+				}
+			}
+		}
+
+		function renderWordBoard(boardEl, words, { revealed = false, showColors = false, allowAudio = true } = {}) {
+			boardEl.innerHTML = '';
+			boardEl.classList.toggle('is-revealed', revealed);
+			boardEl.classList.toggle('show-colors', showColors);
+
+			for (const w of words) {
+				const row = document.createElement('div');
+				const hasAudio = Boolean(w.href && AUDIO_EXT_RE.test(w.href));
+				row.className = hasAudio ? 'word-row has-audio' : 'word-row';
+
+				const pre = document.createElement('span');
+				pre.className = 'cell-pre';
+				buildSegmentsNodes(w.prefix, pre);
+
+				const focus = document.createElement('span');
+				focus.className = 'cell-focus';
+				focus.dataset.color = String(w.color);
+				focus.textContent = w.focusText;
+				if (w.tailo) {
+					const tailoSpan = document.createElement('span');
+					tailoSpan.className = 'tailo-label';
+					tailoSpan.dataset.color = String(w.color);
+					tailoSpan.textContent = w.tailo;
+					tailoSpan.setAttribute('aria-hidden', revealed ? 'false' : 'true');
+					focus.appendChild(tailoSpan);
+				}
+
+				const post = document.createElement('span');
+				post.className = 'cell-post';
+				buildSegmentsNodes(w.suffix, post);
+
+				const audioCell = document.createElement('span');
+				audioCell.className = 'cell-audio';
+				if (hasAudio) {
+					audioCell.innerHTML = SPEAKER_SVG;
+					audioCell.setAttribute('aria-hidden', 'true');
+				}
+
+				if (hasAudio && allowAudio) {
+					row.addEventListener('click', (e) => {
+						if (!boardEl.classList.contains('is-revealed')) return;
+						e.stopPropagation();
+						playWordAudio(w, row);
+					});
+					row.addEventListener('keydown', (e) => {
+						if (!boardEl.classList.contains('is-revealed')) return;
+						if (e.key === 'Enter' || e.key === ' ') {
+							e.preventDefault();
+							e.stopPropagation();
+							playWordAudio(w, row);
+						}
+					});
+				}
+
+				row.appendChild(pre);
+				row.appendChild(focus);
+				row.appendChild(post);
+				row.appendChild(audioCell);
+				boardEl.appendChild(row);
+			}
+		}
+
+		function syncAudioRowTabIndex(boardEl, revealed) {
+			boardEl.querySelectorAll('.word-row.has-audio').forEach((row) => {
+				if (revealed) {
+					row.setAttribute('role', 'button');
+					row.setAttribute('tabindex', '0');
+					row.setAttribute('aria-label', '播放此詞發音');
+				} else {
+					row.removeAttribute('role');
+					row.removeAttribute('tabindex');
+					row.removeAttribute('aria-label');
+				}
+			});
+		}
+
+		function measureBoardOverflow(boardEl, fontSizePx = 0) {
+			const bRect = boardEl.getBoundingClientRect();
+			const boardCenterX = (bRect.left + bRect.right) / 2;
+			const boardCenterY = (bRect.top + bRect.bottom) / 2;
+			let minLeft = bRect.left;
+			let maxRight = Math.max(bRect.right, bRect.right + 0.54 * fontSizePx);
+			let minTop = Math.min(bRect.top, bRect.top - 0.34 * fontSizePx);
+			let maxBottom = bRect.bottom;
+
+			// Always measure Tailo labels and speaker icons (even when hidden) so
+			// unrevealed and revealed states calculate the exact same font size.
+			for (const el of boardEl.querySelectorAll('.tailo-label')) {
+				const r = el.getBoundingClientRect();
+				if (r.left < minLeft) minLeft = r.left;
+				if (r.right > maxRight) maxRight = r.right;
+				if (r.top < minTop) minTop = r.top;
+				if (r.bottom > maxBottom) maxBottom = r.bottom;
+			}
+			for (const el of boardEl.querySelectorAll('.word-row.has-audio .cell-audio')) {
+				const r = el.getBoundingClientRect();
+				if (r.left < minLeft) minLeft = r.left;
+				if (r.right > maxRight) maxRight = r.right;
+				if (r.top < minTop) minTop = r.top;
+				if (r.bottom > maxBottom) maxBottom = r.bottom;
+			}
+
+			// Measure symmetrically around the 3-column board center horizontally AND
+			// vertically so speaker icons and top Tailo labels fit without shifting
+			// the Chinese characters off-center.
+			const halfW = Math.max(boardCenterX - minLeft, maxRight - boardCenterX);
+			const halfH = Math.max(boardCenterY - minTop, maxBottom - boardCenterY);
+			return {
+				w: Math.max(boardEl.scrollWidth, halfW * 2),
+				h: Math.max(boardEl.scrollHeight, halfH * 2),
+			};
+		}
+
+		function fitBoardToContainer(boardEl, containerEl, { padX = 20, padY = 18, maxCap = 220 } = {}) {
+			if (!boardEl || !containerEl || boardEl.classList.contains('hidden')) return;
+			const cRect = containerEl.getBoundingClientRect();
+			const availW = Math.max(120, cRect.width - padX * 2);
+			const availH = Math.max(100, cRect.height - padY * 2);
+
+			// Single unified 3-row budget for all cards so 1-3 word cards keep a
+			// consistent size whether or not they have Tailo or audio.
+			const THREE_ROW_EM = 5.28; // 3 * 1.16 + 2 * 0.56 + 2 * 0.34
+			const threeRowCap = availH / THREE_ROW_EM;
+
+			let lo = 18;
+			let hi = Math.min(maxCap, threeRowCap, Math.floor(Math.min(availW, availH) * 0.92));
+			if (hi < lo) hi = lo;
+
+			let best = lo;
+			for (let i = 0; i < 12; i += 1) {
+				const mid = (lo + hi) / 2;
+				boardEl.style.fontSize = `${mid.toFixed(1)}px`;
+				const { w, h } = measureBoardOverflow(boardEl, mid);
+				if (w <= availW && h <= availH) {
+					best = mid;
+					lo = mid;
+				} else {
+					hi = mid;
+				}
+			}
+			boardEl.style.fontSize = `${Math.floor(best * 0.98)}px`;
+		}
+
+		let fitRaf = 0;
+		function scheduleFit() {
+			cancelAnimationFrame(fitRaf);
+			fitRaf = requestAnimationFrame(() => {
+				if (activeView === 'quiz' && currentItem) {
+					fitBoardToContainer($('wordBoard'), $('stageViewport'), { padX: 20, padY: 18, maxCap: 220 });
+				}
+				if ($('previewDialog').open && previewItemKey) {
+					fitBoardToContainer($('previewBoard'), $('previewStage'), { padX: 20, padY: 20, maxCap: 150 });
+				}
+			});
+		}
+
+		if (typeof ResizeObserver !== 'undefined') {
+			const ro = new ResizeObserver(() => scheduleFit());
+			ro.observe($('stageViewport'));
+			ro.observe($('previewStage'));
+		}
+		window.addEventListener('resize', scheduleFit);
+		if (document.fonts && document.fonts.ready) {
+			document.fonts.ready.then(() => scheduleFit());
+		}
+
+		// ============================================================
+		// DECK & QUIZ LOGIC
+		// ============================================================
+		function getPoolItems() {
+			if (prefs.deckMode === 'trial') {
+				return quizItems.filter((it) => !it.isUncommon);
+			}
+			return quizItems.filter((it) => {
+				const st = resolvedMap.get(it.key);
+				return st && st.enabled;
+			});
+		}
+
+		function getCuratedCount() {
+			let count = 0;
+			for (const it of quizItems) {
+				const st = resolvedMap.get(it.key);
+				if (st && st.enabled) count += 1;
+			}
+			return count;
+		}
+
+		function shuffleArray(arr) {
+			const copy = arr.slice();
+			for (let i = copy.length - 1; i > 0; i -= 1) {
+				const j = Math.floor(Math.random() * (i + 1));
+				[copy[i], copy[j]] = [copy[j], copy[i]];
+			}
+			return copy;
+		}
+
+		function rebuildDeck({ keepCurrent = false, toastMsg = '' } = {}) {
+			stopAudio();
+			const pool = getPoolItems();
+			const poolKeys = pool.map((it) => it.key);
+
+			if (poolKeys.length === 0) {
+				deckKeys = [];
+				deckPos = -1;
+				historyKeys = [];
+				historyPos = -1;
+				currentItem = null;
+				renderQuizStage();
+				return;
+			}
+
+			if (keepCurrent && currentItem && poolKeys.includes(currentItem.key)) {
+				const rest = shuffleArray(poolKeys.filter((k) => k !== currentItem.key));
+				deckKeys = [currentItem.key, ...rest];
+				deckPos = 0;
+				historyKeys = [currentItem.key];
+				historyPos = 0;
+				renderQuizStage({ preserveReveal: true });
+			} else {
+				const lastKey = currentItem ? currentItem.key : null;
+				deckKeys = shuffleArray(poolKeys);
+				if (deckKeys.length >= 2 && lastKey && deckKeys[0] === lastKey) {
+					const swapIdx = 1 + Math.floor(Math.random() * (deckKeys.length - 1));
+					[deckKeys[0], deckKeys[swapIdx]] = [deckKeys[swapIdx], deckKeys[0]];
+				}
+				deckPos = 0;
+				historyKeys = [deckKeys[0]];
+				historyPos = 0;
+				loadCardByKey(deckKeys[0]);
+			}
+
+			if (toastMsg) showToast(toastMsg);
+		}
+
+		// ============================================================
+		// AUTO-HIDING FLOATING TOP BAR
+		// ============================================================
+		let topbarHideTimer = 0;
+		let singleTapTimer = 0;
+
+		function hideTopbar() {
+			clearTimeout(topbarHideTimer);
+			topbarHideTimer = 0;
+			const bar = $('stageTopbar');
+			if (bar) bar.classList.remove('is-visible');
+		}
+
+		function showTopbar({ autoHide = true } = {}) {
+			const bar = $('stageTopbar');
+			if (!bar) return;
+			bar.classList.add('is-visible');
+			clearTimeout(topbarHideTimer);
+			topbarHideTimer = 0;
+			if (autoHide) {
+				topbarHideTimer = setTimeout(() => {
+					bar.classList.remove('is-visible');
+					topbarHideTimer = 0;
+				}, 3500);
+			}
+		}
+
+		function toggleTopbar() {
+			const bar = $('stageTopbar');
+			if (!bar) return;
+			if (bar.classList.contains('is-visible')) {
+				hideTopbar();
+			} else {
+				showTopbar({ autoHide: true });
+			}
+		}
+
+		function loadCardByKey(key, { preserveReveal = false } = {}) {
+			stopAudio();
+			clearTimeout(singleTapTimer);
+			singleTapTimer = 0;
+			lastTap = null;
+			if (!preserveReveal) hideTopbar();
+
+			const item = itemByKey.get(key) || null;
+			currentItem = item;
+			if (!item) {
+				renderQuizStage();
+				return;
+			}
+			const st = resolvedMap.get(item.key);
+			if (!preserveReveal) {
+				isRevealed = false;
+				liveColorHint = Boolean(st && st.colorHint);
+			}
+			renderQuizStage({ preserveReveal });
+		}
+
+		function nextCard() {
+			const pool = getPoolItems();
+			if (pool.length === 0) return;
+
+			if (historyPos < historyKeys.length - 1) {
+				historyPos += 1;
+				loadCardByKey(historyKeys[historyPos]);
+				return;
+			}
+
+			const poolSet = new Set(pool.map((it) => it.key));
+			// Advance through shuffled deck, skipping any removed entries
+			let nextKey = '';
+			while (deckPos + 1 < deckKeys.length) {
+				deckPos += 1;
+				if (poolSet.has(deckKeys[deckPos])) {
+					nextKey = deckKeys[deckPos];
+					break;
+				}
+			}
+
+			if (!nextKey) {
+				// Reshuffle for a new round, avoiding immediate back-to-back repeat
+				const prevKey = currentItem ? currentItem.key : null;
+				deckKeys = shuffleArray(pool.map((it) => it.key));
+				if (deckKeys.length >= 2 && prevKey && deckKeys[0] === prevKey) {
+					const swapIdx = 1 + Math.floor(Math.random() * (deckKeys.length - 1));
+					[deckKeys[0], deckKeys[swapIdx]] = [deckKeys[swapIdx], deckKeys[0]];
+				}
+				deckPos = 0;
+				nextKey = deckKeys[0];
+				if (pool.length >= 2) showToast('已抽完一輪，重新洗牌');
+			}
+
+			historyKeys.push(nextKey);
+			if (historyKeys.length > 100) historyKeys.shift();
+			historyPos = historyKeys.length - 1;
+			loadCardByKey(nextKey);
+		}
+
+		function prevCard() {
+			if (historyPos <= 0) {
+				showToast('已經是第一題');
+				return;
+			}
+			historyPos -= 1;
+			loadCardByKey(historyKeys[historyPos]);
+		}
+
+		function toggleReveal() {
+			if (!currentItem) return;
+			isRevealed = !isRevealed;
+			if (!isRevealed) stopAudio();
+			const board = $('wordBoard');
+			board.classList.toggle('is-revealed', isRevealed);
+			board.querySelectorAll('.tailo-label').forEach((el) => {
+				el.setAttribute('aria-hidden', isRevealed ? 'false' : 'true');
+			});
+			syncAudioRowTabIndex(board, isRevealed);
+		}
+
+		function toggleLiveColorHint() {
+			if (!currentItem) return;
+			liveColorHint = !liveColorHint;
+			$('wordBoard').classList.toggle('show-colors', liveColorHint);
+			$('colorHintBtn').setAttribute('aria-pressed', String(liveColorHint));
+			showTopbar({ autoHide: true });
+		}
+
+		function renderQuizStage({ preserveReveal = false } = {}) {
+			const loading = $('loadingState');
+			const empty = $('emptyState');
+			const err = $('errorState');
+			const board = $('wordBoard');
+
+			loading.classList.add('hidden');
+			err.classList.add('hidden');
+
+			const curatedCount = getCuratedCount();
+			const mainCount = quizItems.filter((it) => !it.isUncommon).length;
+			$('emptyTrialBtn').textContent = `暫時用全部一般區試玩（${mainCount} 題）`;
+			$('deckCuratedBtn').textContent = `正式精選題庫（${curatedCount} 題）`;
+			$('deckTrialBtn').textContent = `全部一般區試玩（${mainCount} 題）`;
+
+			document.querySelectorAll('[data-deck-mode]').forEach((b) => {
+				b.setAttribute('aria-pressed', String(b.dataset.deckMode === prefs.deckMode));
+			});
+
+			$('trialBadge').classList.toggle('hidden', prefs.deckMode !== 'trial');
+			$('draftBadge').classList.toggle('hidden', !isDirty);
+
+			const pool = getPoolItems();
+			if (pool.length === 0 || !currentItem) {
+				empty.classList.remove('hidden');
+				board.classList.add('hidden');
+				$('colorHintBtn').disabled = true;
+				$('settingsProgressText').textContent = prefs.deckMode === 'trial' ? '目前進度：0 / 0' : '已入選 0 題';
+				hideTopbar();
+				return;
+			}
+
+			empty.classList.add('hidden');
+			board.classList.remove('hidden');
+			$('colorHintBtn').disabled = false;
+
+			const st = resolvedMap.get(currentItem.key);
+			const words = st ? st.keptWords : currentItem.words;
+			if (!preserveReveal) {
+				$('colorHintBtn').setAttribute('aria-pressed', String(liveColorHint));
+			}
+
+			const displayIdx = Math.min(pool.length, Math.max(1, deckPos + 1));
+			$('settingsProgressText').textContent = `目前進度：${displayIdx} / ${pool.length}`;
+
+			renderWordBoard(board, words, {
+				revealed: isRevealed,
+				showColors: liveColorHint,
+				allowAudio: true,
+			});
+			syncAudioRowTabIndex(board, isRevealed);
+			scheduleFit();
+		}
+
+		// ============================================================
+		// GESTURES (SINGLE-TAP TOPBAR, DOUBLE-TAP REVEAL, SWIPE NAV)
+		// ============================================================
+		let gestureStart = null;
+		let lastTap = null;
+
+		const stageEl = $('stageViewport');
+		stageEl.addEventListener('pointerdown', (e) => {
+			if (e.pointerType === 'mouse' && e.button !== 0) return;
+			if (e.target.closest('button, a, .stage-card')) return;
+			if (isRevealed && e.target.closest('.word-row.has-audio')) return;
+			gestureStart = {
+				id: e.pointerId,
+				x: e.clientX,
+				y: e.clientY,
+				t: performance.now(),
+			};
+		});
+
+		stageEl.addEventListener('pointercancel', () => {
+			gestureStart = null;
+		});
+
+		stageEl.addEventListener('pointerup', (e) => {
+			if (!gestureStart || gestureStart.id !== e.pointerId) return;
+			const dx = e.clientX - gestureStart.x;
+			const dy = e.clientY - gestureStart.y;
+			const dt = performance.now() - gestureStart.t;
+			gestureStart = null;
+
+			if (!currentItem) return;
+
+			// Swipe navigation
+			if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+				clearTimeout(singleTapTimer);
+				singleTapTimer = 0;
+				lastTap = null;
+				hideTopbar();
+				if (dx < 0) nextCard();
+				else prevCard();
+				return;
+			}
+
+			// Tap detection:
+			// - Single tap toggles floating top bar (after 260ms disambiguation)
+			// - Double tap (within 320ms & 48px) toggles reveal and hides top bar
+			if (Math.abs(dx) < 16 && Math.abs(dy) < 16 && dt < 500) {
+				const now = performance.now();
+				if (
+					lastTap &&
+					now - lastTap.t <= 320 &&
+					Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) <= 48
+				) {
+					clearTimeout(singleTapTimer);
+					singleTapTimer = 0;
+					lastTap = null;
+					toggleReveal();
+					hideTopbar();
+				} else {
+					lastTap = { t: now, x: e.clientX, y: e.clientY };
+					clearTimeout(singleTapTimer);
+					singleTapTimer = setTimeout(() => {
+						singleTapTimer = 0;
+						lastTap = null;
+						toggleTopbar();
+					}, 260);
+				}
+			}
+		});
+
+		document.addEventListener('keydown', (e) => {
+			if (activeView !== 'quiz') return;
+			if (document.querySelector('dialog[open]')) return;
+			if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+			if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+			if (e.key === 'ArrowRight') {
+				e.preventDefault();
+				nextCard();
+			} else if (e.key === 'ArrowLeft') {
+				e.preventDefault();
+				prevCard();
+			} else if (e.code === 'Space') {
+				e.preventDefault();
+				toggleReveal();
+			} else if (e.key === 'c' || e.key === 'C') {
+				e.preventDefault();
+				toggleLiveColorHint();
+			} else if (e.key === 'f' || e.key === 'F') {
+				e.preventDefault();
+				toggleFullscreen();
+			}
+		});
+
+		// ============================================================
+		// FULLSCREEN
+		// ============================================================
+		function updateFullscreenIcon() {
+			const btn = $('fullscreenBtn');
+			if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) {
+				btn.classList.add('hidden');
+				return;
+			}
+			const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+			$('fsEnterIcon').classList.toggle('hidden', isFs);
+			$('fsExitIcon').classList.toggle('hidden', !isFs);
+			const lbl = $('fsLabel');
+			if (lbl) lbl.textContent = isFs ? '退出全螢幕' : '進入全螢幕';
+			btn.setAttribute('aria-label', isFs ? '退出全螢幕' : '進入全螢幕');
+		}
+
+		function toggleFullscreen() {
+			const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+			try {
+				if (isFs) {
+					if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+					else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+				} else {
+					const el = document.documentElement;
+					if (el.requestFullscreen) el.requestFullscreen().catch(() => showToast('此瀏覽器不支援網頁全螢幕，可「加到主畫面」全螢幕開啟'));
+					else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+				}
+			} catch {
+				showToast('此瀏覽器不支援全螢幕切換');
+			}
+		}
+
+		document.addEventListener('fullscreenchange', () => {
+			updateFullscreenIcon();
+			scheduleFit();
+		});
+		document.addEventListener('webkitfullscreenchange', () => {
+			updateFullscreenIcon();
+			scheduleFit();
+		});
+
+		// ============================================================
+		// VIEW SWITCHING
+		// ============================================================
+		function showView(view) {
+			activeView = view;
+			stopAudio();
+			$('quizView').classList.toggle('hidden', view !== 'quiz');
+			$('curationView').classList.toggle('hidden', view !== 'curation');
+
+			if (view === 'curation') {
+				updateGhDot();
+				renderCuration();
+				window.scrollTo({ top: 0 });
+			} else {
+				// Return to quiz stage — refresh deck if curated pool changed
+				const pool = getPoolItems();
+				if (currentItem && pool.some((it) => it.key === currentItem.key)) {
+					const st = resolvedMap.get(currentItem.key);
+					liveColorHint = Boolean(st && st.colorHint);
+					renderQuizStage({ preserveReveal: false });
+				} else {
+					rebuildDeck();
+				}
+				scheduleFit();
+			}
+		}
+
+		// ============================================================
+		// CURATION & DRAFT MANAGEMENT
+		// ============================================================
+		function recomputeResolved() {
+			resolvedMap = resolveEntryConfig(quizItems, currentConfig);
+		}
+
+		function checkDirty() {
+			const a = JSON.stringify(serializeCleanConfig(quizItems, resolveEntryConfig(quizItems, baseConfig)));
+			const b = JSON.stringify(serializeCleanConfig(quizItems, resolvedMap));
+			isDirty = a !== b;
+			$('draftBadge').classList.toggle('hidden', !isDirty);
+			$('draftStatusText').classList.toggle('hidden', !isDirty);
+			$('discardDraftBtn').classList.toggle('hidden', !isDirty);
+		}
+
+		function persistDraft() {
+			const clean = serializeCleanConfig(quizItems, resolvedMap);
+			currentConfig = clean;
+			checkDirty();
+			if (isDirty) {
+				saveJson(DRAFT_KEY, { savedAt: Date.now(), config: clean });
+			} else {
+				try { localStorage.removeItem(DRAFT_KEY); } catch {}
+			}
+		}
+
+		function getFilterStats() {
+			const counts = {
+				all: quizItems.length,
+				enabled: 0,
+				'enabled-over3': 0,
+				main: 0,
+				uncommon: 0,
+				disabled: 0,
+			};
+			for (const item of quizItems) {
+				const st = resolvedMap.get(item.key);
+				const enabled = Boolean(st && st.enabled);
+				if (enabled) {
+					counts.enabled += 1;
+					if (st.keptWords.length > 3) counts['enabled-over3'] += 1;
+				} else {
+					counts.disabled += 1;
+				}
+				if (item.isUncommon) counts.uncommon += 1;
+				else counts.main += 1;
+			}
+			return counts;
+		}
+
+		function matchesFilter(item, st) {
+			if (activeFilter === 'enabled') return st.enabled;
+			if (activeFilter === 'enabled-over3') return st.enabled && st.keptWords.length > 3;
+			if (activeFilter === 'main') return !item.isUncommon;
+			if (activeFilter === 'uncommon') return item.isUncommon;
+			if (activeFilter === 'disabled') return !st.enabled;
+			return true;
+		}
+
+		function renderCuration() {
+			const counts = getFilterStats();
+			$('curationSummary').textContent = `已入選 ${counts.enabled} 題（超過 3 詞：${counts['enabled-over3']}）`;
+			for (const [k, v] of Object.entries(counts)) {
+				const el = document.querySelector(`[data-count="${k}"]`);
+				if (el) el.textContent = String(v);
+			}
+			document.querySelectorAll('.filter-tab').forEach((btn) => {
+				btn.setAttribute('aria-pressed', String(btn.dataset.filter === activeFilter));
+			});
+			checkDirty();
+
+			const kw = searchQuery.trim().toLowerCase();
+			const list = $('entryList');
+			list.innerHTML = '';
+
+			const filtered = quizItems.filter((item) => {
+				const st = resolvedMap.get(item.key);
+				if (!matchesFilter(item, st)) return false;
+				if (kw && !item.searchText.includes(kw)) return false;
+				return true;
+			});
+
+			if (filtered.length === 0) {
+				const emptyEl = document.createElement('div');
+				emptyEl.className = 'list-empty';
+				emptyEl.textContent = kw ? '找不到符合關鍵字的條目。' : '此篩選分類目前沒有條目。';
+				list.appendChild(emptyEl);
+				return;
+			}
+
+			const frag = document.createDocumentFragment();
+			for (const item of filtered) {
+				const st = resolvedMap.get(item.key);
+				frag.appendChild(buildEntryCard(item, st));
+			}
+			list.appendChild(frag);
+		}
+
+		function buildEntryCard(item, st) {
+			const card = document.createElement('article');
+			card.className = `entry-card ${st.enabled ? 'is-enabled' : 'is-disabled'}`;
+			card.dataset.key = item.key;
+
+			const head = document.createElement('div');
+			head.className = 'entry-card-head';
+
+			const left = document.createElement('div');
+			left.className = 'entry-card-left';
+
+			const enableLabel = document.createElement('label');
+			enableLabel.className = 'enable-label';
+			const checkbox = document.createElement('input');
+			checkbox.type = 'checkbox';
+			checkbox.checked = st.enabled;
+			checkbox.addEventListener('change', () => {
+				st.enabled = checkbox.checked;
+				if (st.enabled && prefs.deckMode === 'trial' && getCuratedCount() === 1) {
+					// Gently keep user's choice; they can switch in settings or empty state
+				}
+				persistDraft();
+				renderCuration();
+			});
+			enableLabel.appendChild(checkbox);
+			enableLabel.appendChild(document.createTextNode(st.enabled ? '已入選' : '入選'));
+			left.appendChild(enableLabel);
+
+			const countPill = document.createElement('span');
+			const isOver3 = st.enabled && st.keptWords.length > 3;
+			countPill.className = isOver3 ? 'pill warn' : 'pill';
+			countPill.textContent = st.isTrimmed
+				? `${st.keptWords.length} / ${item.words.length} 詞`
+				: `${item.words.length} 詞`;
+			left.appendChild(countPill);
+
+			if (item.isUncommon) {
+				const secPill = document.createElement('span');
+				secPill.className = 'pill uncommon';
+				secPill.textContent = '較不常見';
+				left.appendChild(secPill);
+			}
+
+			const right = document.createElement('div');
+			right.className = 'entry-card-right';
+
+			const colorBtn = document.createElement('button');
+			colorBtn.type = 'button';
+			colorBtn.className = 'color-toggle-pill';
+			colorBtn.setAttribute('aria-pressed', String(st.colorHint));
+			colorBtn.textContent = st.colorHint ? '顏色提示：開' : '顏色提示：關';
+			colorBtn.addEventListener('click', () => {
+				st.colorHint = !st.colorHint;
+				persistDraft();
+				renderCuration();
+			});
+			right.appendChild(colorBtn);
+
+			const previewBtn = document.createElement('button');
+			previewBtn.type = 'button';
+			previewBtn.className = 'btn-soft btn-sm';
+			previewBtn.textContent = '預覽';
+			previewBtn.addEventListener('click', () => openPreviewDialog(item.key));
+			right.appendChild(previewBtn);
+
+			head.appendChild(left);
+			head.appendChild(right);
+			card.appendChild(head);
+
+			const pillsWrap = document.createElement('div');
+			pillsWrap.className = 'word-pills';
+			for (const w of item.words) {
+				const isKept = st.keptSet.has(w.wordId);
+				const pill = document.createElement('button');
+				pill.type = 'button';
+				pill.className = isKept ? 'word-pill' : 'word-pill is-excluded';
+				pill.dataset.color = String(w.color);
+				pill.setAttribute('aria-pressed', String(isKept));
+				pill.title = isKept ? '點擊劃掉此詞' : '點擊恢復此詞';
+
+				const textWrap = document.createElement('span');
+				textWrap.className = 'wp-text';
+				for (const seg of w.prefix) textWrap.appendChild(document.createTextNode(seg.text));
+				const focusSpan = document.createElement('span');
+				focusSpan.className = 'wp-focus';
+				focusSpan.textContent = w.focusText;
+				textWrap.appendChild(focusSpan);
+				for (const seg of w.suffix) {
+					if (seg.hl) {
+						const ex = document.createElement('span');
+						ex.className = 'wp-focus';
+						ex.textContent = seg.text;
+						textWrap.appendChild(ex);
+					} else {
+						textWrap.appendChild(document.createTextNode(seg.text));
+					}
+				}
+				pill.appendChild(textWrap);
+
+				if (w.tailo) {
+					const tSpan = document.createElement('span');
+					tSpan.className = 'wp-tailo';
+					tSpan.textContent = w.tailo;
+					pill.appendChild(tSpan);
+				}
+
+				if (w.href) {
+					const aWrap = document.createElement('span');
+					aWrap.className = 'wp-audio';
+					aWrap.innerHTML = SPEAKER_SVG;
+					aWrap.setAttribute('aria-hidden', 'true');
+					pill.appendChild(aWrap);
+				}
+
+				pill.addEventListener('click', () => {
+					if (isKept) {
+						if (st.keptWords.length <= 1) {
+							showToast('每題至少需保留 1 個詞');
+							return;
+						}
+						// Trimming a word on an unselected entry auto-enables it
+						if (!st.enabled) {
+							st.enabled = true;
+							showToast('已自動入選此條目');
+						}
+						st.keptSet.delete(w.wordId);
+						st.keptWords = item.words.filter((x) => st.keptSet.has(x.wordId));
+						st.hasKeepList = true;
+						st.isTrimmed = st.keptWords.length < item.words.length;
+					} else {
+						st.keptSet.add(w.wordId);
+						st.keptWords = item.words.filter((x) => st.keptSet.has(x.wordId));
+						st.isTrimmed = st.keptWords.length < item.words.length;
+						if (!st.isTrimmed) st.hasKeepList = false;
+					}
+					persistDraft();
+					renderCuration();
+				});
+
+				pillsWrap.appendChild(pill);
+			}
+			card.appendChild(pillsWrap);
+
+			return card;
+		}
+
+		// ============================================================
+		// PREVIEW DIALOG
+		// ============================================================
+		function openPreviewDialog(key) {
+			const item = itemByKey.get(key);
+			if (!item) return;
+			previewItemKey = key;
+			previewRevealed = false;
+			renderPreviewBoard();
+			$('previewDialog').showModal();
+			scheduleFit();
+		}
+
+		function renderPreviewBoard() {
+			const item = itemByKey.get(previewItemKey);
+			if (!item) return;
+			const st = resolvedMap.get(item.key);
+			const words = st ? st.keptWords : item.words;
+			$('previewTitle').textContent = `題卡對齊預覽（${words.length} 詞）`;
+			const revBtn = $('previewToggleRevealBtn');
+			revBtn.setAttribute('aria-pressed', String(previewRevealed));
+			revBtn.textContent = previewRevealed ? '切回出題畫面' : '預覽揭曉答案';
+
+			const board = $('previewBoard');
+			renderWordBoard(board, words, {
+				revealed: previewRevealed,
+				showColors: Boolean(st && st.colorHint),
+				allowAudio: true,
+			});
+			syncAudioRowTabIndex(board, previewRevealed);
+			scheduleFit();
+		}
+
+		// ============================================================
+		// GITHUB API & PUBLISH
+		// ============================================================
+		function updateGhDot() {
+			$('ghConnDot').classList.toggle('connected', Boolean(ghCfg.pat));
+		}
+
+		function setGhBanner(type, text) {
+			const el = $('ghBanner');
+			if (!text) {
+				el.className = 'inline-banner hidden';
+				el.textContent = '';
+				return;
+			}
+			el.className = `inline-banner ${type}`;
+			el.textContent = text;
+		}
+
+		function b64DecodeUtf8(b64) {
+			const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+			const bytes = new Uint8Array(bin.length);
+			for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+			return new TextDecoder().decode(bytes);
+		}
+
+		function b64EncodeUtf8(str) {
+			const bytes = new TextEncoder().encode(str);
+			let bin = '';
+			const chunk = 0x8000;
+			for (let i = 0; i < bytes.length; i += chunk) {
+				bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+			}
+			return btoa(bin);
+		}
+
+		async function ghFetch(path, opts = {}) {
+			const url = `https://api.github.com/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}${path}`;
+			const headers = {
+				Accept: 'application/vnd.github+json',
+				'X-GitHub-Api-Version': '2022-11-28',
+				...(opts.headers || {}),
+			};
+			if (ghCfg.pat) headers.Authorization = `Bearer ${ghCfg.pat}`;
+			const resp = await fetch(url, { ...opts, headers });
+			const text = await resp.text();
+			let data = null;
+			try { data = text ? JSON.parse(text) : null; } catch {}
+			if (!resp.ok) {
+				const err = new Error((data && data.message) || `HTTP ${resp.status}`);
+				err.status = resp.status;
+				throw err;
+			}
+			return data;
+		}
+
+		function openGhDialog() {
+			$('ghOwnerInput').value = ghCfg.owner || DEFAULT_GH_CFG.owner;
+			$('ghRepoInput').value = ghCfg.repo || DEFAULT_GH_CFG.repo;
+			$('ghBranchInput').value = ghCfg.branch || DEFAULT_GH_CFG.branch;
+			$('ghPatInput').value = ghCfg.pat || '';
+			setGhBanner('', '');
+			$('ghDialog').showModal();
+		}
+
+		async function testAndSaveGh() {
+			ghCfg = {
+				owner: $('ghOwnerInput').value.trim() || DEFAULT_GH_CFG.owner,
+				repo: $('ghRepoInput').value.trim() || DEFAULT_GH_CFG.repo,
+				branch: $('ghBranchInput').value.trim() || DEFAULT_GH_CFG.branch,
+				pat: $('ghPatInput').value.trim(),
+			};
+			if (!ghCfg.pat) {
+				saveJson(GH_CFG_KEY, ghCfg);
+				updateGhDot();
+				setGhBanner('warn', '已清除 Token（本機設定已更新）。');
+				return;
+			}
+			const btn = $('ghTestBtn');
+			btn.disabled = true;
+			btn.textContent = '連線測試中…';
+			try {
+				const repoData = await ghFetch('');
+				saveJson(GH_CFG_KEY, ghCfg);
+				updateGhDot();
+				const canPush = repoData && repoData.permissions && repoData.permissions.push;
+				setGhBanner(canPush ? 'ok' : 'warn', canPush
+					? `連線成功：${repoData.full_name}（已儲存至本機）`
+					: `已連上 ${repoData.full_name}，但請確認 Token 有 Contents 寫入權限。`);
+			} catch (err) {
+				setGhBanner('danger', `連線失敗：${err.message}`);
+			} finally {
+				btn.disabled = false;
+				btn.textContent = '測試並儲存連線';
+			}
+		}
+
+		async function publishConfigToGitHub() {
+			if (!ghCfg.pat) {
+				openGhDialog();
+				showToast('請先填入 GitHub Token');
+				return;
+			}
+			const cleanObj = serializeCleanConfig(quizItems, resolvedMap);
+			const serialized = JSON.stringify(cleanObj, null, 2) + '\n';
+			if (!isDirty) {
+				showToast('目前沒有需要發佈的變更');
+				return;
+			}
+
+			const btn = $('publishBtn');
+			btn.disabled = true;
+			btn.textContent = '發佈中…';
+
+			try {
+				let remoteSha = '';
+				try {
+					const existing = await ghFetch(`/contents/${QUIZ_CONFIG_REPO_PATH}?ref=${encodeURIComponent(ghCfg.branch)}`);
+					remoteSha = existing && existing.sha ? existing.sha : '';
+				} catch (err) {
+					if (err.status !== 404) throw err;
+				}
+
+				if (loadedConfigSha && remoteSha && remoteSha !== loadedConfigSha) {
+					const ok = confirm('GitHub 上的 quiz-config.json 已被其他裝置更新過。要以目前版本覆寫嗎？（按「取消」可先返回重新同步）');
+					if (!ok) return;
+				}
+
+				const body = {
+					message: 'chore(mispronunciation): update quiz-config.json',
+					content: b64EncodeUtf8(serialized),
+					branch: ghCfg.branch,
+				};
+				if (remoteSha) body.sha = remoteSha;
+
+				const putResp = await ghFetch(`/contents/${QUIZ_CONFIG_REPO_PATH}`, {
+					method: 'PUT',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(body),
+				});
+
+				loadedConfigSha = (putResp && putResp.content && putResp.content.sha) || '';
+				baseConfig = normalizeConfig(cleanObj);
+				currentConfig = normalizeConfig(cleanObj);
+				try { localStorage.removeItem(DRAFT_KEY); } catch {}
+				saveJson(REMOTE_CACHE_KEY, {
+					savedAt: Date.now(),
+					entriesText,
+					config: cleanObj,
+					configSha: loadedConfigSha,
+				});
+				recomputeResolved();
+				checkDirty();
+				showToast('已發佈！GitHub Pages 約需 1 分鐘同步', 3600);
+			} catch (err) {
+				showToast(`發佈失敗：${err.message}`, 4000);
+			} finally {
+				btn.disabled = false;
+				btn.textContent = '發佈';
+			}
+		}
+
+		// ============================================================
+		// DATA LOADING & OFFLINE CACHE
+		// ============================================================
+		function hydrateData(text, cfgObj, { applyDraft = true } = {}) {
+			entriesText = text;
+			quizItems = parseQuizItems(entriesText, window.MispronunciationParser);
+			itemByKey = new Map(quizItems.map((it) => [it.key, it]));
+			baseConfig = normalizeConfig(cfgObj);
+			currentConfig = normalizeConfig(cfgObj);
+
+			if (applyDraft) {
+				const draft = loadJson(DRAFT_KEY, null);
+				if (draft && draft.config && typeof draft.config === 'object') {
+					const baseSer = JSON.stringify(serializeCleanConfig(quizItems, resolveEntryConfig(quizItems, baseConfig)));
+					const draftNorm = normalizeConfig(draft.config);
+					const draftSer = JSON.stringify(serializeCleanConfig(quizItems, resolveEntryConfig(quizItems, draftNorm)));
+					if (baseSer !== draftSer) {
+						currentConfig = draftNorm;
+						showToast('已還原上次未發佈的選題草稿');
+					}
+				}
+			}
+
+			recomputeResolved();
+			checkDirty();
+			rebuildDeck();
+			if (activeView === 'curation') renderCuration();
+		}
+
+		async function loadData({ preferGitHub = false, applyDraft = true } = {}) {
+			$('loadingState').classList.remove('hidden');
+			$('errorState').classList.add('hidden');
+			$('emptyState').classList.add('hidden');
+			$('wordBoard').classList.add('hidden');
+			isOffline = false;
+
+			try {
+				let loadedEntries = '';
+				let loadedCfg = { version: 1, entries: {} };
+				let remoteSha = '';
+
+				if (preferGitHub && ghCfg.pat) {
+					const [eData, cData] = await Promise.all([
+						ghFetch(`/contents/docs/mispronunciation/entries.txt?ref=${encodeURIComponent(ghCfg.branch)}`),
+						ghFetch(`/contents/${QUIZ_CONFIG_REPO_PATH}?ref=${encodeURIComponent(ghCfg.branch)}`).catch((err) => {
+							if (err.status === 404) return null;
+							throw err;
+						}),
+					]);
+					loadedEntries = b64DecodeUtf8(eData.content || '');
+					if (cData && cData.content) {
+						loadedCfg = JSON.parse(b64DecodeUtf8(cData.content));
+						remoteSha = cData.sha || '';
+					}
+				} else {
+					const [eResp, cResp] = await Promise.all([
+						fetch('entries.txt', { cache: 'no-cache' }),
+						fetch('quiz-config.json', { cache: 'no-cache' }).catch(() => null),
+					]);
+					if (!eResp.ok) throw new Error(`無法載入 entries.txt (HTTP ${eResp.status})`);
+					loadedEntries = await eResp.text();
+					if (cResp && cResp.ok) {
+						loadedCfg = await cResp.json().catch(() => ({ version: 1, entries: {} }));
+					}
+				}
+
+				loadedConfigSha = remoteSha;
+				saveJson(REMOTE_CACHE_KEY, {
+					savedAt: Date.now(),
+					entriesText: loadedEntries,
+					config: loadedCfg,
+					configSha: remoteSha,
+				});
+				hydrateData(loadedEntries, loadedCfg, { applyDraft });
+			} catch (err) {
+				const cached = loadJson(REMOTE_CACHE_KEY, null);
+				if (cached && cached.entriesText) {
+					isOffline = true;
+					loadedConfigSha = cached.configSha || '';
+					hydrateData(cached.entriesText, cached.config || { version: 1, entries: {} }, { applyDraft });
+					showToast('目前離線，已改用本機快取題庫', 3400);
+				} else {
+					$('loadingState').classList.add('hidden');
+					hideTopbar();
+					$('errorState').classList.remove('hidden');
+					$('errorStateMsg').textContent = `讀取失敗：${err.message}`;
+				}
+			}
+		}
+
+		// ============================================================
+		// DIALOG HELPERS (including Safari fallback for closedby="any")
+		// ============================================================
+		document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const dlg = $(btn.dataset.closeDialog);
+				if (dlg && dlg.open) dlg.close();
+			});
+		});
+
+		$('previewDialog').addEventListener('close', () => stopAudio());
+
+		if (!('closedBy' in HTMLDialogElement.prototype)) {
+			const isOutside = (e, dialog) => {
+				const r = dialog.getBoundingClientRect();
+				return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+			};
+			for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+				let pressedOutside = false;
+				dialog.addEventListener('pointerdown', (e) => {
+					pressedOutside = isOutside(e, dialog);
+				});
+				dialog.addEventListener('pointerup', (e) => {
+					if (pressedOutside && isOutside(e, dialog)) dialog.close();
+					pressedOutside = false;
+				});
+			}
+		}
+
+		// ============================================================
+		// EVENT WIRING
+		// ============================================================
+		$('colorHintBtn').addEventListener('click', toggleLiveColorHint);
+		$('fullscreenBtn').addEventListener('click', toggleFullscreen);
+		$('openSettingsBtn').addEventListener('click', () => {
+			clearTimeout(topbarHideTimer);
+			topbarHideTimer = 0;
+			updateThemeButtons();
+			$('settingsDialog').showModal();
+		});
+		$('settingsDialog').addEventListener('close', () => {
+			if (activeView === 'quiz') hideTopbar();
+		});
+		$('openCurationBtn').addEventListener('click', () => {
+			if ($('settingsDialog').open) $('settingsDialog').close();
+			showView('curation');
+		});
+		$('emptyOpenCurationBtn').addEventListener('click', () => showView('curation'));
+		$('emptyTrialBtn').addEventListener('click', () => {
+			prefs.deckMode = 'trial';
+			saveJson(PREFS_KEY, prefs);
+			rebuildDeck({ toastMsg: '已切換為一般區試玩模式' });
+		});
+		$('retryLoadBtn').addEventListener('click', () => loadData());
+
+		$('backToQuizBtn').addEventListener('click', () => showView('quiz'));
+		$('openGhBtn').addEventListener('click', openGhDialog);
+		$('ghTestBtn').addEventListener('click', testAndSaveGh);
+		$('publishBtn').addEventListener('click', publishConfigToGitHub);
+		$('previewToggleRevealBtn').addEventListener('click', () => {
+			previewRevealed = !previewRevealed;
+			if (!previewRevealed) stopAudio();
+			renderPreviewBoard();
+		});
+
+		document.querySelectorAll('[data-fw-normal]').forEach((btn) => {
+			btn.addEventListener('click', () => applyFontWeights(Number(btn.dataset.fwNormal), prefs.fwFocus, true));
+		});
+		document.querySelectorAll('[data-fw-focus]').forEach((btn) => {
+			btn.addEventListener('click', () => applyFontWeights(prefs.fwNormal, Number(btn.dataset.fwFocus), true));
+		});
+		document.querySelectorAll('[data-theme]').forEach((btn) => {
+			btn.addEventListener('click', () => applyColorScheme(btn.dataset.theme, true));
+		});
+		document.querySelectorAll('[data-deck-mode]').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const mode = btn.dataset.deckMode === 'trial' ? 'trial' : 'curated';
+				if (mode === prefs.deckMode) return;
+				prefs.deckMode = mode;
+				saveJson(PREFS_KEY, prefs);
+				rebuildDeck({ toastMsg: mode === 'trial' ? '已切換為一般區試玩' : '已切換為正式精選題庫' });
+			});
+		});
+
+		$('reshuffleBtn').addEventListener('click', () => {
+			rebuildDeck({ toastMsg: '已重新洗牌' });
+			if ($('settingsDialog').open) $('settingsDialog').close();
+		});
+
+		$('syncRemoteBtn').addEventListener('click', async () => {
+			if (isDirty) {
+				const ok = confirm('目前有尚未發佈的選題草稿，重新同步會保留遠端最新設定並覆蓋草稿。確定嗎？');
+				if (!ok) return;
+				try { localStorage.removeItem(DRAFT_KEY); } catch {}
+			}
+			if ($('settingsDialog').open) $('settingsDialog').close();
+			await loadData({ preferGitHub: Boolean(ghCfg.pat), applyDraft: false });
+			showToast(isOffline ? '離線狀態，無法連線同步' : '已同步遠端題庫');
+		});
+
+		// Curation filters & search
+		document.querySelectorAll('.filter-tab').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				activeFilter = btn.dataset.filter || 'all';
+				renderCuration();
+			});
+		});
+
+		let searchTimer = 0;
+		$('curationSearch').addEventListener('input', (e) => {
+			clearTimeout(searchTimer);
+			searchQuery = e.target.value;
+			searchTimer = setTimeout(() => renderCuration(), 80);
+		});
+
+		$('discardDraftBtn').addEventListener('click', () => {
+			if (!confirm('確定要捨棄所有尚未發佈的選題變更嗎？')) return;
+			try { localStorage.removeItem(DRAFT_KEY); } catch {}
+			currentConfig = normalizeConfig(baseConfig);
+			recomputeResolved();
+			renderCuration();
+			showToast('已捨棄未發佈草稿');
+		});
+
+		$('exportJsonBtn').addEventListener('click', () => {
+			const clean = serializeCleanConfig(quizItems, resolvedMap);
+			const blob = new Blob([JSON.stringify(clean, null, 2) + '\n'], { type: 'application/json' });
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.href = url;
+			a.download = 'quiz-config.json';
+			document.body.appendChild(a);
+			a.click();
+			a.remove();
+			URL.revokeObjectURL(url);
+			showToast('已匯出 quiz-config.json');
+		});
+
+		$('importJsonBtn').addEventListener('click', () => $('importFileInput').click());
+		$('importFileInput').addEventListener('change', async (e) => {
+			const file = e.target.files && e.target.files[0];
+			e.target.value = '';
+			if (!file) return;
+			try {
+				const text = await file.text();
+				const parsed = JSON.parse(text);
+				if (!parsed || typeof parsed !== 'object' || !parsed.entries || typeof parsed.entries !== 'object') {
+					throw new Error('JSON 格式需包含 entries 物件');
+				}
+				currentConfig = normalizeConfig(parsed);
+				recomputeResolved();
+				persistDraft();
+				renderCuration();
+				showToast('已匯入設定並存為草稿');
+			} catch (err) {
+				showToast(`匯入失敗：${err.message}`, 3600);
+			}
+		});
+
+		// Cross-tab color scheme & system scheme change listeners (never removes stored override)
+		window.addEventListener('storage', (e) => {
+			if (e.key === COLOR_SCHEME_KEY) {
+				applyColorScheme(loadColorSchemePref(), false);
+			} else if (e.key === GH_CFG_KEY) {
+				ghCfg = loadJson(GH_CFG_KEY, DEFAULT_GH_CFG, true);
+				updateGhDot();
+			}
+		});
+		if (prefersDarkMql.addEventListener) {
+			prefersDarkMql.addEventListener('change', () => updateThemeButtons());
+		}
+
+		// ============================================================
+		// INIT
+		// ============================================================
+		updateThemeButtons();
+		updateFullscreenIcon();
+		updateGhDot();
+		applyFontWeights(prefs.fwNormal, prefs.fwFocus, false);
+		loadData({ preferGitHub: false, applyDraft: true });
+	})();
+	</script>
+</body>
+</html>

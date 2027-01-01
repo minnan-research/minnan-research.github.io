@@ -1,0 +1,22 @@
+{
+	"id": "/mispronunciation/quiz.html",
+	"name": "發音挑戰 · 閩南語常見發音錯誤",
+	"short_name": "台語發音挑戰",
+	"start_url": "./quiz.html",
+	"scope": "./",
+	"icons": [
+		{
+			"src": "android-chrome-192x192.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "android-chrome-512x512.png",
+			"sizes": "512x512",
+			"type": "image/png"
+		}
+	],
+	"display": "standalone",
+	"background_color": "#faf9f6",
+	"theme_color": "#faf9f6"
+}
