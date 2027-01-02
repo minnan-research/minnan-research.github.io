@@ -999,9 +999,16 @@
 			gap: 8px;
 		}
 
+		.curation-hint {
+			margin: 0;
+			font-size: 12.5px;
+			color: var(--ink-muted);
+			line-height: 1.45;
+		}
+
 		.word-pill {
 			min-block-size: 40px;
-			padding: 5px 12px;
+			padding: 5px 12px 5px 9px;
 			border-radius: 10px;
 			background: var(--bg);
 			border: 1px solid var(--border-strong);
@@ -1011,7 +1018,42 @@
 			display: inline-flex;
 			align-items: baseline;
 			gap: 5px;
-			transition: opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+			cursor: grab;
+			user-select: none;
+			-webkit-user-select: none;
+			transition: opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+		}
+
+		.word-pill:active {
+			cursor: grabbing;
+		}
+
+		.word-pill .wp-grip {
+			width: 10px;
+			height: 14px;
+			opacity: 0.38;
+			align-self: center;
+			flex-shrink: 0;
+			margin-right: 1px;
+			display: inline-flex;
+			align-items: center;
+			color: var(--ink-muted);
+		}
+
+		.word-pill.sortable-ghost {
+			opacity: 0.25;
+			border-style: dashed;
+			border-color: var(--accent);
+		}
+
+		.word-pill.sortable-chosen {
+			border-color: var(--accent);
+			box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+		}
+
+		.word-pill.sortable-drag {
+			opacity: 0.96;
+			cursor: grabbing;
 		}
 
 		.word-pill .wp-text {
@@ -1374,6 +1416,7 @@
 						<button type="button" id="discardDraftBtn" class="btn-danger btn-sm hidden">捨棄草稿</button>
 					</div>
 				</div>
+				<p class="curation-hint">點擊詞彙可劃掉／恢復；拖曳詞彙（觸控長按）可調整順序。</p>
 			</div>
 
 			<div id="entryList" class="entry-list"></div>
@@ -1532,6 +1575,7 @@
 	<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 	<script src="parser.js"></script>
+	<script src="Sortable.min.js"></script>
 	<script>
 	(function () {
 		'use strict';
@@ -1804,11 +1848,13 @@
 			const resolved = new Map();
 			for (const item of items) {
 				const hit = matchedConfigs.get(item.key);
+				const allIds = item.words.map((w) => w.wordId);
 				if (!hit) {
 					resolved.set(item.key, {
 						enabled: false,
 						keptWords: item.words.slice(),
-						keptSet: new Set(item.words.map((w) => w.wordId)),
+						keptSet: new Set(allIds),
+						displayOrder: allIds,
 						colorHint: false,
 						isTrimmed: false,
 						hasKeepList: false,
@@ -1818,20 +1864,28 @@
 				const cfg = hit.cfg;
 				let keptWords = item.words.slice();
 				let hasKeepList = false;
+				let displayOrder = allIds;
 				if (Array.isArray(cfg.words)) {
-					hasKeepList = true;
-					const keepSet = new Set(cfg.words);
-					const filtered = item.words.filter((w) => keepSet.has(w.wordId));
-					if (filtered.length > 0) {
-						keptWords = filtered;
-					} else {
-						hasKeepList = false;
+					const wordById = new Map(item.words.map((w) => [w.wordId, w]));
+					const orderedKept = cfg.words
+						.map((id) => wordById.get(id))
+						.filter(Boolean);
+					if (orderedKept.length > 0) {
+						keptWords = orderedKept;
+						const keptIds = keptWords.map((w) => w.wordId);
+						const keptIdSet = new Set(keptIds);
+						displayOrder = [
+							...keptIds,
+							...item.words.filter((w) => !keptIdSet.has(w.wordId)).map((w) => w.wordId),
+						];
+						hasKeepList = !isDefaultWordOrder(keptWords, item.words);
 					}
 				}
 				resolved.set(item.key, {
 					enabled: cfg.enabled === true,
 					keptWords,
 					keptSet: new Set(keptWords.map((w) => w.wordId)),
+					displayOrder,
 					colorHint: cfg.colorHint === true,
 					isTrimmed: keptWords.length < item.words.length,
 					hasKeepList,
@@ -1841,6 +1895,14 @@
 			return resolved;
 		}
 
+		function isDefaultWordOrder(keptWords, entryWords) {
+			if (keptWords.length !== entryWords.length) return false;
+			for (let i = 0; i < keptWords.length; i += 1) {
+				if (keptWords[i].wordId !== entryWords[i].wordId) return false;
+			}
+			return true;
+		}
+
 		function serializeCleanConfig(items, resolvedMap) {
 			const entries = {};
 			for (const item of items) {
@@ -1848,7 +1910,7 @@
 				if (!st) continue;
 				const rec = {};
 				if (st.enabled) rec.enabled = true;
-				if (st.hasKeepList && st.keptWords.length < item.words.length) {
+				if (st.hasKeepList && !isDefaultWordOrder(st.keptWords, item.words)) {
 					rec.words = st.keptWords.map((w) => w.wordId);
 				}
 				if (st.colorHint) rec.colorHint = true;
@@ -1863,6 +1925,7 @@
 			parseQuizItems,
 			normalizeConfig,
 			resolveEntryConfig,
+			isDefaultWordOrder,
 			serializeCleanConfig,
 		};
 
@@ -1921,6 +1984,8 @@
 		let searchQuery = '';
 		let previewItemKey = '';
 		let previewRevealed = false;
+		let curationSortables = [];
+		let suppressPillClickUntil = 0;
 
 		// Audio player state
 		const audio = new Audio();
@@ -1941,6 +2006,7 @@
 		const $ = (id) => document.getElementById(id);
 
 		const SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+		const GRIP_SVG = '<svg viewBox="0 0 10 14" width="10" height="14" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="2.5" r="1.25"/><circle cx="7.5" cy="2.5" r="1.25"/><circle cx="2.5" cy="7" r="1.25"/><circle cx="7.5" cy="7" r="1.25"/><circle cx="2.5" cy="11.5" r="1.25"/><circle cx="7.5" cy="11.5" r="1.25"/></svg>';
 
 		function loadJson(key, fallback, merge = false) {
 			try {
@@ -2912,7 +2978,7 @@
 			return true;
 		}
 
-		function renderCuration() {
+		function updateCurationHeaderAndTabs() {
 			const counts = getFilterStats();
 			$('curationSummary').textContent = `已入選 ${counts.enabled} 題（超過 3 詞：${counts['enabled-over3']}）`;
 			for (const [k, v] of Object.entries(counts)) {
@@ -2923,6 +2989,15 @@
 				btn.setAttribute('aria-pressed', String(btn.dataset.filter === activeFilter));
 			});
 			checkDirty();
+		}
+
+		function renderCuration() {
+			curationSortables.forEach((s) => {
+				try { s.destroy(); } catch {}
+			});
+			curationSortables = [];
+
+			updateCurationHeaderAndTabs();
 
 			const kw = searchQuery.trim().toLowerCase();
 			const list = $('entryList');
@@ -2969,9 +3044,6 @@
 			checkbox.checked = st.enabled;
 			checkbox.addEventListener('change', () => {
 				st.enabled = checkbox.checked;
-				if (st.enabled && prefs.deckMode === 'trial' && getCuratedCount() === 1) {
-					// Gently keep user's choice; they can switch in settings or empty state
-				}
 				persistDraft();
 				renderCuration();
 			});
@@ -3020,16 +3092,64 @@
 			head.appendChild(right);
 			card.appendChild(head);
 
+			const wordById = new Map(item.words.map((w) => [w.wordId, w]));
+			if (!Array.isArray(st.displayOrder) || st.displayOrder.length !== item.words.length) {
+				const keptIds = st.keptWords.map((w) => w.wordId);
+				const keptIdSet = new Set(keptIds);
+				st.displayOrder = [
+					...keptIds,
+					...item.words.filter((w) => !keptIdSet.has(w.wordId)).map((w) => w.wordId),
+				];
+			}
+
+			const applyOrderChange = (newOrder, { autoEnable = true, focusWordId = '' } = {}) => {
+				const wasEnabled = st.enabled;
+				st.displayOrder = newOrder;
+				st.keptWords = newOrder
+					.filter((id) => st.keptSet.has(id))
+					.map((id) => wordById.get(id));
+				st.isTrimmed = st.keptWords.length < item.words.length;
+				st.hasKeepList = !isDefaultWordOrder(st.keptWords, item.words);
+				if (autoEnable && !st.enabled) {
+					st.enabled = true;
+					showToast('已自動入選此條目');
+				}
+				persistDraft();
+				if (!wasEnabled && st.enabled) {
+					renderCuration();
+				} else if (focusWordId) {
+					renderCuration();
+				} else {
+					updateCurationHeaderAndTabs();
+				}
+				if (focusWordId) {
+					const targetCard = document.querySelector(`.entry-card[data-key="${CSS.escape(item.key)}"]`);
+					const targetPill = targetCard && targetCard.querySelector(`.word-pill[data-word-id="${CSS.escape(focusWordId)}"]`);
+					if (targetPill) targetPill.focus();
+				}
+			};
+
 			const pillsWrap = document.createElement('div');
 			pillsWrap.className = 'word-pills';
-			for (const w of item.words) {
+			for (const wordId of st.displayOrder) {
+				const w = wordById.get(wordId);
+				if (!w) continue;
 				const isKept = st.keptSet.has(w.wordId);
 				const pill = document.createElement('button');
 				pill.type = 'button';
 				pill.className = isKept ? 'word-pill' : 'word-pill is-excluded';
 				pill.dataset.color = String(w.color);
+				pill.dataset.wordId = w.wordId;
 				pill.setAttribute('aria-pressed', String(isKept));
-				pill.title = isKept ? '點擊劃掉此詞' : '點擊恢復此詞';
+				pill.title = isKept
+					? '點擊劃掉此詞；拖曳（或 Alt+方向鍵）可排序'
+					: '點擊恢復此詞；拖曳（或 Alt+方向鍵）可排序';
+
+				const grip = document.createElement('span');
+				grip.className = 'wp-grip';
+				grip.innerHTML = GRIP_SVG;
+				grip.setAttribute('aria-hidden', 'true');
+				pill.appendChild(grip);
 
 				const textWrap = document.createElement('span');
 				textWrap.className = 'wp-text';
@@ -3066,6 +3186,7 @@
 				}
 
 				pill.addEventListener('click', () => {
+					if (performance.now() < suppressPillClickUntil) return;
 					if (isKept) {
 						if (st.keptWords.length <= 1) {
 							showToast('每題至少需保留 1 個詞');
@@ -3077,22 +3198,66 @@
 							showToast('已自動入選此條目');
 						}
 						st.keptSet.delete(w.wordId);
-						st.keptWords = item.words.filter((x) => st.keptSet.has(x.wordId));
-						st.hasKeepList = true;
+						st.keptWords = st.displayOrder
+							.filter((id) => st.keptSet.has(id))
+							.map((id) => wordById.get(id));
 						st.isTrimmed = st.keptWords.length < item.words.length;
+						st.hasKeepList = !isDefaultWordOrder(st.keptWords, item.words);
 					} else {
 						st.keptSet.add(w.wordId);
-						st.keptWords = item.words.filter((x) => st.keptSet.has(x.wordId));
+						st.keptWords = st.displayOrder
+							.filter((id) => st.keptSet.has(id))
+							.map((id) => wordById.get(id));
 						st.isTrimmed = st.keptWords.length < item.words.length;
-						if (!st.isTrimmed) st.hasKeepList = false;
+						st.hasKeepList = !isDefaultWordOrder(st.keptWords, item.words);
 					}
 					persistDraft();
 					renderCuration();
 				});
 
+				pill.addEventListener('keydown', (e) => {
+					if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+					const idx = st.displayOrder.indexOf(w.wordId);
+					const nextIdx = e.key === 'ArrowLeft' ? idx - 1 : idx + 1;
+					if (idx === -1 || nextIdx < 0 || nextIdx >= st.displayOrder.length) return;
+					e.preventDefault();
+					const newOrder = st.displayOrder.slice();
+					[newOrder[idx], newOrder[nextIdx]] = [newOrder[nextIdx], newOrder[idx]];
+					applyOrderChange(newOrder, { autoEnable: true, focusWordId: w.wordId });
+				});
+
 				pillsWrap.appendChild(pill);
 			}
 			card.appendChild(pillsWrap);
+
+			if (window.Sortable && item.words.length > 1) {
+				const sortable = new Sortable(pillsWrap, {
+					draggable: '.word-pill',
+					animation: 150,
+					delay: 180,
+					delayOnTouchOnly: true,
+					touchStartThreshold: 6,
+					forceFallback: true,
+					fallbackOnBody: true,
+					fallbackTolerance: 4,
+					ghostClass: 'sortable-ghost',
+					chosenClass: 'sortable-chosen',
+					dragClass: 'sortable-drag',
+					onStart() {
+						suppressPillClickUntil = performance.now() + 600;
+					},
+					onEnd(evt) {
+						suppressPillClickUntil = performance.now() + 300;
+						if (evt.oldIndex === evt.newIndex) return;
+						const newOrder = [...pillsWrap.querySelectorAll('.word-pill')]
+							.map((el) => el.dataset.wordId)
+							.filter((id) => wordById.has(id));
+						if (newOrder.length !== item.words.length) return;
+						applyOrderChange(newOrder, { autoEnable: true });
+					},
+				});
+				curationSortables.push(sortable);
+			}
 
 			return card;
 		}
